@@ -110,15 +110,6 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2025/01/01/welcome/</loc>
-    
-    <lastmod>2026-03-08</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/courses/index.html</loc>
     
     <lastmod>2026-03-08</lastmod>
@@ -250,13 +241,6 @@
   
   <url>
     <loc>https://mrrostam.github.io/tags/inference/</loc>
-    <lastmod>2026-03-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/tags/introduction/</loc>
     <lastmod>2026-03-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>

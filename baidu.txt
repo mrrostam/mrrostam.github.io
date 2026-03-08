@@ -1,4 +1,3 @@
-https://mrrostam.github.io/2025/01/01/welcome/
 https://mrrostam.github.io/2026/01/20/quantizing-your-own-model/
 https://mrrostam.github.io/2026/01/05/quantization-making-small-models-smaller/
 https://mrrostam.github.io/2025/12/05/reward-modeling-from-scratch/
