@@ -1,0 +1,8 @@
+https://mrrostam.github.io/2025/01/01/welcome/
+https://mrrostam.github.io/2026/01/20/quantizing-your-own-model/
+https://mrrostam.github.io/2026/01/05/quantization-making-small-models-smaller/
+https://mrrostam.github.io/2025/12/05/reward-modeling-from-scratch/
+https://mrrostam.github.io/2025/11/26/merging-lora-serving-locally/
+https://mrrostam.github.io/2025/11/13/dpo-preference-optimization/
+https://mrrostam.github.io/2025/10/31/why-i-write/
+https://mrrostam.github.io/2025/11/01/sft-lora-fine-tuning/

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Quantizing Your Own Fine-Tuned Model with llama.cpp - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="You can find almost any popular model pre-quantized on Hugging Face in every GGUF variant imaginable. But the moment you fine-tune your own model, you are on your own. Nobody has uploaded a Q4_K_M of"><meta property="og:type" content="article"><meta property="og:title" content="Quantizing Your Own Fine-Tuned Model with llama.cpp"><meta property="og:url" content="https://mrrostam.github.io/2026/01/20/quantizing-your-own-model/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="You can find almost any popular model pre-quantized on Hugging Face in every GGUF variant imaginable. But the moment you fine-tune your own model, you are on your own. Nobody has uploaded a Q4_K_M of"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/img/og_image.png"><meta property="article:published_time" content="2026-01-20T08:00:00.000Z"><meta property="article:modified_time" content="2026-02-05T08:00:00.000Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="llm"><meta property="article:tag" content="quantization"><meta property="article:tag" content="inference"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/img/og_image.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2026/01/20/quantizing-your-own-model/"},"headline":"Quantizing Your Own Fine-Tuned Model with llama.cpp","image":["https://mrrostam.github.io/img/og_image.png"],"datePublished":"2026-01-20T08:00:00.000Z","dateModified":"2026-02-05T08:00:00.000Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"You can find almost any popular model pre-quantized on Hugging Face in every GGUF variant imaginable. But the moment you fine-tune your own model, you are on your own. Nobody has uploaded a Q4_K_M of"}</script><link rel="canonical" href="https://mrrostam.github.io/2026/01/20/quantizing-your-own-model/"><link rel="icon" href="/images/favicon.ico"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/styles/atom-one-light.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro"><link data-pjax rel="stylesheet" href="/css/default.css"><style>body>.footer,body>.navbar,body>.section{opacity:0}</style><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/css/lightgallery.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/css/justifiedGallery.min.css"><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:2px}</style><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          const id = '#' + CSS.escape(location.hash.substring(1));
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      switchTab();
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head><body class="is-2-column"><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><div class="navbar-start"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item search" title="Search" href="javascript:;"><i class="fas fa-search"></i></a></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2026-01-20T08:00:00.000Z" title="1/20/2026, 8:00:00 AM">2026-01-20</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-02-05T08:00:00.000Z" title="2/5/2026, 8:00:00 AM">2026-02-05</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">5 minutes read (About 786 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">Quantizing Your Own Fine-Tuned Model with llama.cpp</h1><div class="content"><p>You can find almost any popular model pre-quantized on <a target="_blank" rel="noopener" href="https://huggingface.co/models?sort=trending&search=gguf">Hugging Face</a> in every GGUF variant imaginable. But the moment you fine-tune your own model, you are on your own. Nobody has uploaded a Q4_K_M of your custom checkpoint. If you want to run it through <a target="_blank" rel="noopener" href="https://ollama.com/">Ollama</a> or <a target="_blank" rel="noopener" href="https://github.com/ggerganov/llama.cpp">llama.cpp</a> and actually use your GPU efficiently, you need to quantize it yourself.</p>
+<p>This post walks through the full pipeline: taking the merged safetensors model from <a href="/2025/11/26/merging-lora-serving-locally/">the merging post</a>, converting it to GGUF, quantizing it at different levels, and measuring what you lose. If you want to understand the theory behind these quantization types, see <a href="/2026/01/05/quantization-making-small-models-smaller/">the quantization post</a>.</p>
+<span id="more"></span>
+
+<div class="toc">
+
+<!-- toc -->
+
+<ul>
+<li><a href="#starting-point">Starting Point</a></li>
+<li><a href="#setting-up-llama-cpp">Setting Up llama.cpp</a></li>
+<li><a href="#step-1-convert-to-gguf-fp16">Step 1: Convert to GGUF (FP16)</a></li>
+<li><a href="#step-2-quantize">Step 2: Quantize</a></li>
+<li><a href="#step-3-compare-sizes">Step 3: Compare Sizes</a></li>
+<li><a href="#step-4-measure-speed">Step 4: Measure Speed</a></li>
+<li><a href="#serving-with-ollama">Serving with Ollama</a></li>
+<li><a href="#the-pipeline">The Pipeline</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+<!-- tocstop -->
+
+</div>
+
+<h2><span id="starting-point">Starting Point</span><a href="#starting-point" class="header-anchor"></a></h2><p>I am picking up where the merging post left off. We have a merged TinyLlama model in <code>output/merged/</code> as safetensors, fine-tuned with LoRA to output structured JSON. The full code is at <a target="_blank" rel="noopener" href="https://github.com/mrrostam/blog-code/quantize">github.com&#x2F;mrrostam&#x2F;blog-code&#x2F;quantize</a>.</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">ls</span> output/merged/</span><br><span class="line"><span class="comment"># config.json  generation_config.json  model.safetensors</span></span><br><span class="line"><span class="comment"># tokenizer.json  tokenizer_config.json  chat_template.jinja</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">du</span> -sh output/merged/model.safetensors</span><br><span class="line"><span class="comment"># 2.1G (float32 weights for TinyLlama 1.1B)</span></span><br></pre></td></tr></table></figure>
+
+<h2><span id="setting-up-llama-cpp">Setting Up llama.cpp</span><a href="#setting-up-llama-cpp" class="header-anchor"></a></h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> https://github.com/ggml-org/llama.cpp</span><br><span class="line"><span class="built_in">cd</span> llama.cpp</span><br><span class="line">cmake -B build</span><br><span class="line">cmake --build build --config Release -j</span><br></pre></td></tr></table></figure>
+
+<p>On Apple Silicon, this builds with Metal support by default. On Linux with CUDA:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cmake -B build -DGGML_CUDA=ON</span><br><span class="line">cmake --build build --config Release -j</span><br></pre></td></tr></table></figure>
+
+<h2><span id="step-1-convert-to-gguf-fp16">Step 1: Convert to GGUF (FP16)</span><a href="#step-1-convert-to-gguf-fp16" class="header-anchor"></a></h2><p>The first step converts from Hugging Face safetensors format to GGUF. This does not quantize yet, it just changes the container format and converts weights to float16:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">python llama.cpp/convert_hf_to_gguf.py output/merged/ \</span><br><span class="line">    --outfile output/gguf/model-f16.gguf \</span><br><span class="line">    --outtype f16</span><br></pre></td></tr></table></figure>
+
+<p>This gives you a baseline GGUF file at full float16 precision.</p>
+<h2><span id="step-2-quantize">Step 2: Quantize</span><a href="#step-2-quantize" class="header-anchor"></a></h2><p>Now quantize the FP16 GGUF to different levels using <code>llama-quantize</code>:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> quant <span class="keyword">in</span> Q8_0 Q6_K Q5_K_M Q4_K_M Q4_0 Q3_K_M Q2_K; <span class="keyword">do</span></span><br><span class="line">    ./llama.cpp/build/bin/llama-quantize \</span><br><span class="line">        output/gguf/model-f16.gguf \</span><br><span class="line">        <span class="string">&quot;output/gguf/model-<span class="variable">$&#123;quant&#125;</span>.gguf&quot;</span> \</span><br><span class="line">        <span class="string">&quot;<span class="variable">$quant</span>&quot;</span></span><br><span class="line"><span class="keyword">done</span></span><br></pre></td></tr></table></figure>
+
+<p>Each run takes a few seconds for a 1.1B model. Larger models take proportionally longer but it is still fast compared to GPTQ (which needs a calibration dataset and GPU).</p>
+<h2><span id="step-3-compare-sizes">Step 3: Compare Sizes</span><a href="#step-3-compare-sizes" class="header-anchor"></a></h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">ls</span> -lhS output/gguf/</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Quant</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>model-f16.gguf</td>
+<td>FP16</td>
+<td>2.1 GB</td>
+</tr>
+<tr>
+<td>model-Q8_0.gguf</td>
+<td>Q8_0</td>
+<td>1.1 GB</td>
+</tr>
+<tr>
+<td>model-Q6_K.gguf</td>
+<td>Q6_K</td>
+<td>893 MB</td>
+</tr>
+<tr>
+<td>model-Q5_K_M.gguf</td>
+<td>Q5_K_M</td>
+<td>782 MB</td>
+</tr>
+<tr>
+<td>model-Q4_K_M.gguf</td>
+<td>Q4_K_M</td>
+<td>668 MB</td>
+</tr>
+<tr>
+<td>model-Q4_0.gguf</td>
+<td>Q4_0</td>
+<td>616 MB</td>
+</tr>
+<tr>
+<td>model-Q3_K_M.gguf</td>
+<td>Q3_K_M</td>
+<td>535 MB</td>
+</tr>
+<tr>
+<td>model-Q2_K.gguf</td>
+<td>Q2_K</td>
+<td>432 MB</td>
+</tr>
+</tbody></table>
+<p>Q4_K_M is about 3x smaller than FP16. Q2_K is nearly 5x smaller.</p>
+<h2><span id="step-4-measure-speed">Step 4: Measure Speed</span><a href="#step-4-measure-speed" class="header-anchor"></a></h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> f <span class="keyword">in</span> output/gguf/model-f16.gguf output/gguf/model-Q4_K_M.gguf; <span class="keyword">do</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;=== <span class="subst">$(basename $f)</span> ===&quot;</span></span><br><span class="line">    ./llama.cpp/build/bin/llama-bench -m <span class="string">&quot;<span class="variable">$f</span>&quot;</span> -p 512 -n 128 -ngl 99</span><br><span class="line"><span class="keyword">done</span></span><br></pre></td></tr></table></figure>
+
+<p>The <code>-ngl 99</code> flag offloads all layers to GPU (Metal on Mac, CUDA on Linux). On my M2 MacBook:</p>
+<table>
+<thead>
+<tr>
+<th>Quant</th>
+<th>Prompt eval (tok&#x2F;s)</th>
+<th>Generation (tok&#x2F;s)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FP16</td>
+<td>~350</td>
+<td>~45</td>
+</tr>
+<tr>
+<td>Q4_K_M</td>
+<td>~800</td>
+<td>~85</td>
+</tr>
+</tbody></table>
+<p>Q4_K_M is roughly 2x faster for both prompt processing and generation, because less data needs to move through memory bandwidth.</p>
+<h2><span id="serving-with-ollama">Serving with Ollama</span><a href="#serving-with-ollama" class="header-anchor"></a></h2><p>Once you have a GGUF file, getting it into Ollama is two commands:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;FROM ./output/gguf/model-Q4_K_M.gguf&#x27;</span> &gt; Modelfile</span><br><span class="line">ollama create my-json-model -f Modelfile</span><br></pre></td></tr></table></figure>
+
+<p>Then use it:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ollama run my-json-model <span class="string">&quot;Describe Go in structured format.&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>Or through the API:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">curl http://localhost:11434/api/generate -d <span class="string">&#x27;&#123;</span></span><br><span class="line"><span class="string">  &quot;model&quot;: &quot;my-json-model&quot;,</span></span><br><span class="line"><span class="string">  &quot;prompt&quot;: &quot;Describe Kafka in structured format.&quot;,</span></span><br><span class="line"><span class="string">  &quot;stream&quot;: false</span></span><br><span class="line"><span class="string">&#125;&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<h2><span id="the-pipeline">The Pipeline</span><a href="#the-pipeline" class="header-anchor"></a></h2><p>To summarize, going from a fine-tuned model to fast local inference:</p>
+<ol>
+<li><strong>Merge</strong> LoRA adapter into base model (covered in <a href="/2025/11/26/merging-lora-serving-locally/">the merging post</a>)</li>
+<li><strong>Convert</strong> safetensors to GGUF with <code>convert_hf_to_gguf.py</code></li>
+<li><strong>Quantize</strong> with <code>llama-quantize</code> (pick Q4_K_M as default)</li>
+<li><strong>Serve</strong> with Ollama or llama.cpp</li>
+</ol>
+<p>The entire process takes under a minute for a 1B model. For a 7B model, expect a few minutes. No GPU needed for the quantization step itself (unlike GPTQ or AWQ).</p>
+<h2><span id="references">References</span><a href="#references" class="header-anchor"></a></h2><ol>
+<li><a target="_blank" rel="noopener" href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>: C&#x2F;C++ inference engine with GGUF conversion and quantization.</li>
+<li><a target="_blank" rel="noopener" href="https://ollama.com/">Ollama</a>: Local LLM runner built on llama.cpp.</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/ggerganov/ggml/blob/master/docs/gguf.md">GGUF format specification</a>: File format documentation.</li>
+</ol>
+</div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/machine-learning/">machine-learning</a><a class="link-muted mr-2" rel="tag" href="/tags/llm/">llm</a><a class="link-muted mr-2" rel="tag" href="/tags/quantization/">quantization</a><a class="link-muted mr-2" rel="tag" href="/tags/inference/">inference</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/01/05/quantization-making-small-models-smaller/"><span class="level-item">How LLM Quantization Actually Works</span><i class="level-item fas fa-chevron-right"></i></a></div></nav><!--!--></div><!--!--><div class="column column-right is-4-tablet is-4-desktop is-4-widescreen  order-3"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><figure class="image is-128x128 mx-auto mb-2"><img class="avatar is-rounded" src="/images/profile.png" alt="Pouya (Reza) Rostam"></figure><p class="title is-size-4 is-block" style="line-height:inherit;">Pouya (Reza) Rostam</p><p class="is-size-6 is-block">Applied Scientist | LLMs, Fine-tuning &amp; ML Systems</p><p class="is-size-6 is-flex justify-content-center"><i class="fas fa-map-marker-alt mr-1"></i><span>Vancouver, BC, Canada</span></p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">Posts</p><a href="/archives/"><p class="title">8</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">Categories</p><a href="/categories/"><p class="title">2</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">Tags</p><a href="/tags/"><p class="title">11</p></a></div></div></nav><div class="level"><a class="level-item button is-primary is-rounded" href="https://github.com/mrrostam" target="_blank" rel="me noopener">Follow</a></div><div class="level is-mobile is-multiline"><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Github" href="https://github.com/mrrostam"><i class="fab fa-github"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Linkedin" href="https://www.linkedin.com/in/mrrostam"><i class="fab fa-linkedin"></i></a></div></div></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a><p class="is-size-7"><span>&copy; 2026 Reza Rostam</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p><p class="is-size-7">© 2025 Reza Rostam</p></div><div class="level-end"></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.3.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/moment@2.22.2/min/moment-with-locales.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.4/dist/clipboard.min.js" defer></script><script>moment.locale("en");</script><script>var IcarusThemeSettings = {
+            article: {
+                highlight: {
+                    clipboard: true,
+                    fold: 'unfolded'
+                }
+            }
+        };</script><script data-pjax src="/js/column.js"></script><script src="/js/animation.js"></script><a id="back-to-top" title="Back to top" href="javascript:;"><i class="fas fa-chevron-up"></i></a><script data-pjax src="/js/back_to_top.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/js/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js" defer></script><script>window.addEventListener("load", () => {
+            if (typeof $.fn.lightGallery === 'function') {
+                $('.article').lightGallery({ selector: '.gallery-item' });
+            }
+            if (typeof $.fn.justifiedGallery === 'function') {
+                if ($('.justified-gallery > p > .gallery-item').length) {
+                    $('.justified-gallery > p > .gallery-item').unwrap();
+                }
+                $('.justified-gallery').justifiedGallery();
+            }
+        });</script><!--!--><script type="text/javascript" id="MathJax-script" async>MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      },
+      svg: {
+        fontCache: 'global'
+      },
+      chtml: {
+        matchFontHeight: false
+      }
+    };</script><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="Type something..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax src="/js/insight.js" defer></script><script data-pjax>document.addEventListener('DOMContentLoaded', function () {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"Type something...","untitled":"(Untitled)","posts":"Posts","pages":"Pages","categories":"Categories","tags":"Tags"});
+        });</script></body></html>
