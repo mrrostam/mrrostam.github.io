@@ -1,0 +1,57 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\definecolor{chosengreen}{HTML}{16A34A}
+\definecolor{rejectedred}{HTML}{DC2626}
+\definecolor{chosengreenlight}{HTML}{86EFAC}
+\definecolor{rejectedredlight}{HTML}{FCA5A5}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+    width=14cm, height=7.5cm,
+    ybar=1pt,
+    bar width=11pt,
+    ylabel={Reward Score},
+    symbolic x coords={Python, Redis, Kafka},
+    xtick=data,
+    x tick label style={font=\sffamily\bfseries},
+    enlarge x limits=0.25,
+    ymin=-12, ymax=14,
+    grid=major,
+    grid style={gray!15},
+    legend style={at={(0.5,1.02)}, anchor=south, font=\small\sffamily, legend columns=4},
+    extra y ticks={0},
+    extra y tick style={grid=major, grid style={black!40}},
+    nodes near coords,
+    nodes near coords style={font=\tiny\sffamily, /pgf/number format/fixed, /pgf/number format/precision=1},
+    every node near coord/.append style={anchor=south},
+]
+
+% RM Chosen
+\addplot[fill=chosengreen!70, draw=chosengreen] coordinates {
+    (Python, 10.1) (Redis, 9.8) (Kafka, 9.7)
+};
+\addlegendentry{RM: JSON}
+
+% RM Rejected
+\addplot[fill=rejectedred!70, draw=rejectedred] coordinates {
+    (Python, -8.1) (Redis, -9.4) (Kafka, -8.9)
+};
+\addlegendentry{RM: prose}
+
+% DPO Chosen
+\addplot[fill=chosengreen!30, draw=chosengreen, postaction={pattern=north east lines, pattern color=chosengreen!50}] coordinates {
+    (Python, 3.0) (Redis, 3.1) (Kafka, 2.7)
+};
+\addlegendentry{DPO: JSON}
+
+% DPO Rejected
+\addplot[fill=rejectedred!30, draw=rejectedred, postaction={pattern=north east lines, pattern color=rejectedred!50}] coordinates {
+    (Python, -2.7) (Redis, -1.9) (Kafka, -1.3)
+};
+\addlegendentry{DPO: prose}
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

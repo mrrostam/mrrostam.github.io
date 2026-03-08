@@ -1,0 +1,48 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usepackage{pifont}
+\usetikzlibrary{positioning}
+\definecolor{basered}{HTML}{DC2626}
+\definecolor{ftgreen}{HTML}{16A34A}
+\definecolor{basebg}{HTML}{FEF2F2}
+\definecolor{ftbg}{HTML}{F0FDF4}
+\begin{document}
+\begin{tikzpicture}[
+    lbl/.style={font=\bfseries\sffamily\small},
+]
+% Base model
+\node[rounded corners=6pt, fill=basebg, draw=basered!40, line width=1pt, inner sep=12pt] (base) at (-4.5,0) {
+\begin{minipage}{7.5cm}
+\sffamily\small\textbf{Prompt:} Describe Go in structured format.\par
+\vspace{6pt}
+\ttfamily\small\color{black!70}
+\verb|```|\\
+\verb|Package main|\\[2pt]
+\verb|import (|\\
+\verb|    "fmt"|\\
+\verb|    "time"|\\
+\verb|)|\\[2pt]
+\verb|type Go struct {|\\
+\verb|    name string|\\
+\verb|    age  int|\\
+\verb|}|\\
+\verb|...|
+\end{minipage}
+};
+\node[lbl, above=2pt of base, text=basered] {\ding{55}~Base Model};
+
+% Finetuned
+\node[rounded corners=6pt, fill=ftbg, draw=ftgreen!40, line width=1pt, inner sep=12pt] (ft) at (4.5,0) {
+\begin{minipage}{7.5cm}
+\sffamily\small\textbf{Prompt:} Describe Go in structured format.\par
+\vspace{6pt}
+\ttfamily\small\color{black!70}
+\verb|{"name": "Go",|\\
+\verb| "category": "programming language",|\\
+\verb| "features": ["dynamic typing",|\\
+\verb|   "interpreter"]}|
+\end{minipage}
+};
+\node[lbl, above=2pt of ft, text=ftgreen] {\ding{51}~Fine-tuned (LoRA)};
+\end{tikzpicture}
+\end{document}

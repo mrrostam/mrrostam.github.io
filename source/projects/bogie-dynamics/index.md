@@ -3,20 +3,12 @@ title: MD523 Bogie Dynamic Analysis
 layout: page
 ---
 
-**Type:** Project
+**Type:** Undergraduate project
 
 ## Overview
 
-Created an accurate model of the MD523 bogie in ADAMS/Rail and conducted comprehensive dynamic analysis.
+Built a detailed multibody dynamics model of the MD523 bogie in ADAMS/Rail and simulated its behavior across 4 distinct rail quality classes (from well-maintained to degraded track).
 
-## Methodology
-
-- Built detailed model from manufacturing documents
-- Simulated performance across **4 distinct rail classes**
-- Included passenger car as representative wagon
-
-## Deliverables
-
-Deep insights into MD523 bogie behavior under various conditions, providing groundwork for future design improvements and optimizations.
+The model was constructed from manufacturing documents and included a full passenger car as the representative wagon. The simulations characterized ride comfort, stability limits, and wheel-rail contact forces under realistic operating conditions, providing data for future design improvements.
 
 [← Back to Projects](/projects/)

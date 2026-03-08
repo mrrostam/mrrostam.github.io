@@ -1,14 +1,15 @@
 ---
 title: Teaching
 layout: page
+toc: false
 ---
 
 ## Lead Instructor
 
 | Course | Institution |
 |--------|-------------|
-| Python Programming | McMaster MMRI |
-| MATLAB Programming | McMaster MMRI |
+| Python Programming | [McMaster Manufacturing Research Institute](https://www.mmri.ca/) |
+| MATLAB Programming | [McMaster Manufacturing Research Institute](https://www.mmri.ca/) |
 | MATLAB & Simulink for Engineers | Sharif University |
 
 ---

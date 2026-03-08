@@ -3,29 +3,29 @@ title: Train Monitoring System
 layout: page
 ---
 
-**Type:** Project  
-**Company:** FanKavan Aral  
+**Company:** FanKavan Aral
 **Period:** 2015-2016
+**Type:** Industrial R&D
 
-## Overview
+## Problem
 
-Designed and developed an advanced portable data-logger for monitoring key train performance metrics to improve safety and reliability.
+Iran Railways needed a way to monitor ride comfort and wheelset health in real time, without taking trains out of service. Existing diagnostic procedures required scheduled inspections at maintenance depots, meaning problems could go undetected between visits.
 
-## Capabilities
+## What I Built
 
-- **Vertical acceleration** measurement
-- **Axial acceleration** measurement  
-- **Wheelset temperature** monitoring
-- Real-time data transmission to control center
+A portable data logger that mounts directly on the bogie and continuously records:
+- **Vertical and axial acceleration** (ride comfort and track quality indicators)
+- **Wheelset temperature** (bearing health indicator)
+- **Real-time transmission** to a central control center
+
+## What Was Novel
+
+The system was designed to be self-contained and portable, unlike fixed monitoring installations. It could be moved between trains and bogies without modification, enabling fleet-wide diagnostics with a small number of units. The onboard processing filtered and compressed sensor data before transmission, allowing real-time monitoring over low-bandwidth railway communication links.
 
 ## Impact
 
-- Reduced diagnostic times by **80%**
-- Improved safety compliance
-- Enabled predictive maintenance
-
-## Technical Details
-
-The system captures and records acceleration data and temperature readings, enabling real-time analysis of train performance and automatic alerts for anomalies.
+- Reduced diagnostic times by **80%** compared to depot-based inspection
+- Improved safety compliance through continuous monitoring
+- Enabled predictive maintenance by identifying degradation trends before failure
 
 [← Back to Projects](/projects/)

@@ -1,0 +1,55 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{trainblue}{HTML}{2563EB}
+\definecolor{valorange}{HTML}{EA580C}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+    width=14cm, height=7cm,
+    xlabel={Step},
+    ylabel={Bradley-Terry Loss (log scale)},
+    xmin=0, xmax=85,
+    ymode=log,
+    ymin=1e-7, ymax=1,
+    grid=major,
+    grid style={gray!20},
+    legend pos=north east,
+    legend style={font=\small},
+    thick,
+    extra x ticks={40,80},
+    extra x tick labels={Epoch 1, Epoch 2},
+    extra x tick style={grid=major, grid style={black!30, dashed}, tick label style={anchor=south, yshift=3pt, font=\footnotesize\itshape}},
+]
+\addplot[trainblue, line width=1.2pt, opacity=0.8, no markers]
+    coordinates {
+(1,0.524820)(2,0.000429)(3,0.000357)(4,0.000060)(5,0.000073)
+(6,0.000019)(7,0.000026)(8,0.000012)(9,0.000004)(10,0.000012)
+(11,0.000004)(12,0.000002)(13,0.000005)(14,0.000003)(15,0.000002)
+(16,0.000003)(17,0.000001)(18,0.000001)(19,0.0000005)(20,0.000001)
+(21,0.000001)(22,0.0000005)(23,0.0000005)(24,0.000001)(25,0.0000005)
+(26,0.000003)(27,0.0000005)(28,0.000001)(29,0.000001)(30,0.000001)
+(31,0.0000005)(32,0.0000005)(33,0.0000005)(34,0.000001)(35,0.0000005)
+(36,0.0000003)(37,0.0000003)(38,0.0000003)(39,0.0000003)(40,0.0000003)
+(41,0.0000003)(42,0.0000003)(43,0.0000003)(44,0.0000003)(45,0.0000003)
+(46,0.0000003)(47,0.0000003)(48,0.000001)(49,0.0000003)(50,0.000001)
+(51,0.0000003)(52,0.0000003)(53,0.0000003)(54,0.0000003)(55,0.0000003)
+(56,0.0000003)(57,0.0000003)(58,0.000001)(59,0.0000003)(60,0.0000003)
+(61,0.0000003)(62,0.0000003)(63,0.0000003)(64,0.0000003)(65,0.0000003)
+(66,0.0000003)(67,0.0000003)(68,0.0000003)(69,0.000001)(70,0.0000003)
+(71,0.0000003)(72,0.0000003)(73,0.0000003)(74,0.0000003)(75,0.0000003)
+(76,0.0000003)(77,0.0000003)(78,0.0000003)(79,0.0000003)(80,0.0000003)
+    };
+\addlegendentry{Train}
+
+\addplot[valorange, mark=square*, mark size=3, line width=1.5pt, dashed]
+    coordinates {(40,0.0000003) (80,0.0000003)};
+\addlegendentry{Validation}
+
+% Annotation
+\node[font=\footnotesize\sffamily, text=black!50, anchor=west] at (5, 0.08) {3 orders of magnitude in 2 steps};
+\draw[->, gray!50, thin] (5, 0.04) -- (2.2, 0.0008);
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

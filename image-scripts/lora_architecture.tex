@@ -1,0 +1,61 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+
+\definecolor{frozen}{RGB}{70,130,180}
+\definecolor{loraA}{RGB}{230,126,34}
+\definecolor{loraB}{RGB}{39,174,96}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Stealth,
+    block/.style={draw, rounded corners=3pt, minimum width=2cm, minimum height=1cm,
+                  font=\sffamily, thick, fill=#1!10, draw=#1},
+    every node/.style={font=\sffamily},
+    line/.style={thick, ->, >=Stealth},
+]
+
+% Input
+\node (x) at (0,0) {\large $x$};
+
+% Fork point
+\coordinate (fork) at (1.5,0);
+
+% Frozen W path (top)
+\node[block=frozen] (W) at (4, 1.6) {\large $W$};
+\node[anchor=south, font=\sffamily\scriptsize, frozen] at (W.north) {frozen};
+
+% LoRA path (bottom)
+\node[block=loraA] (A) at (3, -1.6) {\large $A$};
+\node[block=loraB] (B) at (5.8, -1.6) {\large $B$};
+\node[anchor=north, font=\sffamily\scriptsize, loraA] at (A.south) {$d_{in} \times r$};
+\node[anchor=north, font=\sffamily\scriptsize, loraB] at (B.south) {$r \times d_{out}$};
+
+% Sum node
+\node[draw, circle, thick, inner sep=3pt, minimum size=0.7cm] (sum) at (7.5, 0) {\large $+$};
+
+% Output
+\node (h) at (9.2,0) {\large $h$};
+
+% Arrows - input to fork
+\draw[line] (x) -- (fork);
+
+% Fork to frozen path
+\draw[line, frozen] (fork) |- (W);
+\draw[line, frozen] (W) -| (sum);
+
+% Fork to LoRA path
+\draw[line, loraA] (fork) |- (A);
+\draw[line, loraB] (A) -- (B);
+\draw[line, loraB] (B) -| node[right, pos=0.3, font=\sffamily\scriptsize, loraB] {$\times\;\alpha / r$} (sum);
+
+% Output arrow
+\draw[line] (sum) -- (h);
+
+% Brace for LoRA
+\draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick, loraA]
+    ($(A.south west)+(0,-0.55)$) -- ($(B.south east)+(0,-0.55)$)
+    node[midway, below=8pt, font=\sffamily\small] {LoRA (trainable)};
+
+\end{tikzpicture}
+\end{document}

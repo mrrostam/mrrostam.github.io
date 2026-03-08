@@ -1,0 +1,68 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{baseblue}{HTML}{DBEAFE}
+\definecolor{loragreen}{HTML}{D1FAE5}
+\definecolor{mergedpurple}{HTML}{EDE9FE}
+
+\begin{document}
+\begin{tikzpicture}[
+    every node/.style={font=\sffamily},
+    block/.style={draw, rounded corners=4pt, thick, minimum height=0.8cm, font=\sffamily\small},
+    arr/.style={-{Stealth[length=5pt]}, thick, gray!60},
+    plus/.style={circle, draw=gray!60, thick, inner sep=1.5pt, font=\sffamily\small},
+]
+
+% === LEFT: During Training ===
+\node[font=\sffamily\bfseries, text=black!60] at (0, 4.2) {During Training};
+
+% Input
+\node[font=\small, text=black!60] (xin) at (0, 3.2) {$x$};
+
+% Fork
+\coordinate (fork) at (0, 2.6);
+\draw[arr] (xin) -- (fork);
+
+% W path (left)
+\node[block, fill=baseblue, draw=blue!30, minimum width=2cm] (W) at (-1.5, 1.5) {$W$ \footnotesize(frozen)};
+\draw[arr] (fork) -| (W);
+
+% LoRA path (right)
+\node[block, fill=loragreen, draw=green!40, minimum width=1.2cm] (A) at (1.5, 2.0) {$A$};
+\node[block, fill=loragreen, draw=green!40, minimum width=1.2cm] (B) at (1.5, 1.0) {$B$};
+\draw[arr] (fork) -| (A);
+\draw[arr] (A) -- (B);
+\node[font=\tiny, text=green!60!black, right=3pt of A] {$r \times d_{\text{in}}$};
+\node[font=\tiny, text=green!60!black, right=3pt of B] {$d_{\text{out}} \times r$};
+
+% Sum
+\node[plus] (sum) at (0, 0) {$+$};
+\draw[arr] (W) |- (sum);
+\draw[arr] (B) |- (sum);
+
+% Output
+\node[font=\small, text=black!60] (hout) at (0, -0.8) {$h$};
+\draw[arr] (sum) -- (hout);
+
+% === MERGE ARROW ===
+\draw[-{Stealth[length=8pt]}, very thick, black!40] (3.5, 1.5) -- node[above, font=\sffamily\small\bfseries, text=black!50] {merge} (5.5, 1.5);
+
+% === RIGHT: After Merging ===
+\node[font=\sffamily\bfseries, text=black!60] at (8, 4.2) {After Merging};
+
+% Input
+\node[font=\small, text=black!60] (xin2) at (8, 3.2) {$x$};
+
+% Merged W
+\node[block, fill=mergedpurple, draw=purple!30, minimum width=2.8cm] (Wm) at (8, 1.5) {$W + \frac{\alpha}{r}BA$};
+
+% Output
+\node[font=\small, text=black!60] (hout2) at (8, -0.2) {$h$};
+\draw[arr] (xin2) -- (Wm);
+\draw[arr] (Wm) -- (hout2);
+
+\node[font=\footnotesize, text=black!50] at (8, -0.9) {single weight matrix, no adapter};
+
+\end{tikzpicture}
+\end{document}

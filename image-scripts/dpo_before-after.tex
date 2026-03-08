@@ -1,0 +1,48 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\definecolor{basered}{HTML}{DC2626}
+\definecolor{dpogreen}{HTML}{16A34A}
+\definecolor{basebg}{HTML}{FEF2F2}
+\definecolor{dpobg}{HTML}{F0FDF4}
+\definecolor{promptgray}{HTML}{F3F4F6}
+\begin{document}
+\begin{tikzpicture}[
+    lbl/.style={font=\bfseries\sffamily\small},
+]
+
+% Prompt
+\node[rounded corners=6pt, fill=promptgray, draw=black!15, line width=1pt, inner sep=12pt] (prompt) at (0, 3.2) {
+\begin{minipage}{14cm}
+\sffamily\small\textbf{Prompt:} Describe Kafka in structured format. \hfill\textit{\color{black!40}(not in training data)}
+\end{minipage}
+};
+
+% Base model
+\node[rounded corners=6pt, fill=basebg, draw=basered!40, line width=1pt, inner sep=12pt] (base) at (-4, 0) {
+\begin{minipage}{6cm}
+\sffamily\small\color{black!70}
+Kafka is a distributed messaging\\
+system that allows for the efficient\\
+distribution of messages across a\\
+cluster of servers...
+\end{minipage}
+};
+\node[lbl, above=2pt of base, text=basered] {Base Model};
+
+% DPO model
+\node[rounded corners=6pt, fill=dpobg, draw=dpogreen!40, line width=1pt, inner sep=12pt] (dpo) at (4, 0) {
+\begin{minipage}{6cm}
+\ttfamily\small\color{black!70}
+\verb|{"name": "Kafka",|\\
+\verb| "description": "A distributed|\\
+\verb|   messaging system",|\\
+\verb| "features": ["High|\\
+\verb|   throughput", "Fast message|\\
+\verb|   delivery"]}|
+\end{minipage}
+};
+\node[lbl, above=2pt of dpo, text=dpogreen] {After DPO};
+
+\end{tikzpicture}
+\end{document}

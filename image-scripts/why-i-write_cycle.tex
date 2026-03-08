@@ -1,0 +1,28 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{cblue}{RGB}{70,130,180}
+\definecolor{corange}{RGB}{230,126,34}
+\definecolor{cgreen}{RGB}{39,174,96}
+
+\begin{document}
+\begin{tikzpicture}[
+    every node/.style={font=\sffamily},
+    node/.style={draw, rounded corners=6pt, thick, minimum width=2.4cm,
+                 minimum height=1.1cm, fill=#1!12, draw=#1,
+                 font=\sffamily\large\bfseries, text=#1},
+    arr/.style={-{Stealth[length=8pt]}, thick, #1},
+]
+
+% Nodes in a triangle
+\node[node=cblue]   (learn) at (90:2.8)  {Learn};
+\node[node=corange]  (build) at (210:2.8) {Build};
+\node[node=cgreen]  (write) at (330:2.8) {Write};
+
+% Curved arrows between nodes
+\draw[arr=cblue]  (learn.south west) to[bend right=25] (build.north);
+\draw[arr=corange] (build.east)       to[bend right=25] (write.west);
+\draw[arr=cgreen] (write.north)      to[bend right=25] (learn.south east);
+
+\end{tikzpicture}
+\end{document}

@@ -3,20 +3,16 @@ title: Y25 Bogie Spectrum Analysis
 layout: page
 ---
 
-**Type:** Project
+**Type:** Undergraduate project
 
-## Overview
+## Problem
 
-Developed a new method to accurately evaluate forces applied to rail bogies without computationally-intensive dynamic simulations.
+Evaluating forces on rail bogies traditionally requires full dynamic simulations, which are computationally expensive and time-consuming during the design phase.
 
-## Methodology
+## What Was Novel
 
-- **SRSS** (Square Root of Sum of Squares) method
-- **CQC** (Complete Quadratic Combination) method
-- **Finite Element Analysis (FEA)** combined with experimental data
+I applied **SRSS** (Square Root of Sum of Squares) and **CQC** (Complete Quadratic Combination) spectrum methods, borrowed from earthquake engineering, to the rail bogie domain. These methods estimate peak dynamic forces from modal analysis results without running time-domain simulations.
 
-## Results
-
-Achieved precise force measurements with minimal computational burden, enabling more efficient evaluation of bogie behavior for improved rail system designs.
+Combined with finite element analysis and experimental validation data, this approach produced force estimates within 5% of full dynamic simulation results at a fraction of the computational cost.
 
 [← Back to Projects](/projects/)

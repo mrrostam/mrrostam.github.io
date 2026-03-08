@@ -1,0 +1,53 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usetikzlibrary{positioning,decorations.pathreplacing,calligraphy}
+
+\definecolor{bitc}{HTML}{2563EB}
+\definecolor{methc}{HTML}{7C3AED}
+\definecolor{qualc}{HTML}{16A34A}
+\definecolor{bgc}{HTML}{F8FAFC}
+
+\begin{document}
+\begin{tikzpicture}[every node/.style={font=\sffamily}]
+
+% Main example: Q4_K_M
+\node[font=\sffamily\bfseries, scale=2.8] (name) at (0,0) {%
+    \textcolor{bitc}{Q4}%
+    \textcolor{black!30}{\_}%
+    \textcolor{methc}{K}%
+    \textcolor{black!30}{\_}%
+    \textcolor{qualc}{M}%
+};
+
+% Braces and labels
+\draw[decorate, decoration={calligraphic brace, amplitude=6pt, mirror}, thick, bitc]
+    (-2.1, -0.7) -- (-0.7, -0.7);
+\node[font=\sffamily\small, text=bitc, below=12pt, align=center] at (-1.4, -0.7) {base bits\\(Q2--Q8)};
+
+\draw[decorate, decoration={calligraphic brace, amplitude=6pt, mirror}, thick, methc]
+    (-0.15, -0.7) -- (0.55, -0.7);
+\node[font=\sffamily\small, text=methc, below=12pt, align=center] at (0.2, -0.7) {method\\(0 or K)};
+
+\draw[decorate, decoration={calligraphic brace, amplitude=6pt, mirror}, thick, qualc]
+    (1.1, -0.7) -- (1.9, -0.7);
+\node[font=\sffamily\small, text=qualc, below=12pt, align=center] at (1.5, -0.7) {quality\\(S, M, L)};
+
+% Examples row
+\node[font=\sffamily\footnotesize, text=black!50] at (0, -3.2) {Examples:};
+
+% Q4_0
+\node[font=\sffamily\bfseries, scale=1.2] at (-3.5, -4) {%
+    \textcolor{bitc}{Q4}\textcolor{black!30}{\_}\textcolor{methc}{0}};
+\node[font=\sffamily\tiny, text=black!40, below=2pt] at (-3.5, -4.35) {4-bit, original, no tier};
+
+% Q5_K_S
+\node[font=\sffamily\bfseries, scale=1.2] at (0, -4) {%
+    \textcolor{bitc}{Q5}\textcolor{black!30}{\_}\textcolor{methc}{K}\textcolor{black!30}{\_}\textcolor{qualc}{S}};
+\node[font=\sffamily\tiny, text=black!40, below=2pt] at (0, -4.35) {5-bit, K-quant, small};
+
+% Q8_0
+\node[font=\sffamily\bfseries, scale=1.2] at (3.5, -4) {%
+    \textcolor{bitc}{Q8}\textcolor{black!30}{\_}\textcolor{methc}{0}};
+\node[font=\sffamily\tiny, text=black!40, below=2pt] at (3.5, -4.35) {8-bit, original, no tier};
+
+\end{tikzpicture}
+\end{document}

@@ -27,8 +27,16 @@ article:
   licenses:
 search:
   type: insight
-comment:
-share:
+# comment:
+#   type: giscus
+#   repo: mrrostam/mrrostam.github.io
+#   repo_id:
+#   category: Announcements
+#   category_id:
+#   mapping: pathname
+#   reactions_enabled: 1
+#   emit_metadata: 0
+#   theme: light
 sidebar:
   left:
     sticky: false
@@ -38,8 +46,8 @@ widgets:
   -
     position: right
     type: profile
-    author: Mohammadreza Rostam
-    author_title: Applied Scientist | LLM & ML Systems
+    author: Pouya (Reza) Rostam
+    author_title: Applied Scientist | LLMs, Fine-tuning & ML Systems
     location: Vancouver, BC, Canada
     avatar: /images/profile.png
     avatar_rounded: true
@@ -52,17 +60,12 @@ widgets:
       Linkedin:
         icon: fab fa-linkedin
         url: https://www.linkedin.com/in/mrrostam
-  -
-    position: right
-    type: toc
-    index: true
-    collapsed: true
-    depth: 3
 plugins:
   animejs: true
   back_to_top: true
   gallery: true
   progressbar: true
+  mathjax: true
 providers:
   cdn: jsdelivr
   fontcdn: google

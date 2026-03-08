@@ -1,0 +1,46 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usepackage{pifont}
+\usetikzlibrary{positioning}
+\definecolor{chosengreen}{HTML}{16A34A}
+\definecolor{rejectedred}{HTML}{DC2626}
+\definecolor{chosenbg}{HTML}{F0FDF4}
+\definecolor{rejectedbg}{HTML}{FEF2F2}
+\definecolor{promptgray}{HTML}{F9FAFB}
+\begin{document}
+\begin{tikzpicture}[
+    lbl/.style={font=\bfseries\sffamily\small},
+]
+% Prompt
+\node[rounded corners=6pt, fill=promptgray, draw=black!15, line width=1pt, inner sep=12pt] (prompt) at (0, 3) {
+\begin{minipage}{14cm}
+\sffamily\small\textbf{Prompt:} Describe Python in structured format.
+\end{minipage}
+};
+
+% Chosen
+\node[rounded corners=6pt, fill=chosenbg, draw=chosengreen!40, line width=1pt, inner sep=12pt] (chosen) at (-4, 0) {
+\begin{minipage}{6cm}
+\ttfamily\small\color{black!70}
+\verb|{"name": "Python",|\\
+\verb| "category": "programming|\\
+\verb|   language",|\\
+\verb| "features": ["dynamic|\\
+\verb|   typing", "GC"]}|
+\end{minipage}
+};
+\node[lbl, above=2pt of chosen, text=chosengreen] {\ding{51}~Chosen ($y_w$)};
+
+% Rejected
+\node[rounded corners=6pt, fill=rejectedbg, draw=rejectedred!40, line width=1pt, inner sep=12pt] (rejected) at (4, 0) {
+\begin{minipage}{6cm}
+\sffamily\small\color{black!70}
+Python is a popular programming\\
+language. It supports dynamic\\
+typing, GC and more.
+\end{minipage}
+};
+\node[lbl, above=2pt of rejected, text=rejectedred] {\ding{55}~Rejected ($y_l$)};
+
+\end{tikzpicture}
+\end{document}

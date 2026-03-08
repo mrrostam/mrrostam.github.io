@@ -1,6 +1,7 @@
 ---
 title: Courses
 layout: page
+toc: false
 ---
 
 ## Machine Learning & AI
@@ -22,7 +23,7 @@ layout: page
 | Modelling of Dynamic Systems | UBC MECH 529 |
 | Multivariable Feedback and Robust Control | UBC MECH 528 |
 | [Self-Tuning and Adaptive Control](https://ece.ubc.ca/courses/elec-574/) | UBC EECE 574 |
-| Optimal Control | — |
+| Optimal Control | UBC MECH 590 |
 
 ---
 

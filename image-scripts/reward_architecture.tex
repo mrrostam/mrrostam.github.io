@@ -1,0 +1,46 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{inputblue}{HTML}{DBEAFE}
+\definecolor{tfgreen}{HTML}{D1FAE5}
+\definecolor{headpurple}{HTML}{EDE9FE}
+\definecolor{scorered}{HTML}{FEE2E2}
+
+\begin{document}
+\begin{tikzpicture}[
+    every node/.style={font=\sffamily},
+    block/.style={draw, rounded corners=4pt, thick, minimum width=3cm,
+                  minimum height=0.9cm, font=\sffamily\small},
+    arr/.style={-{Stealth[length=6pt]}, thick, gray!60},
+]
+
+% Input (top)
+\node[block, fill=inputblue, draw=blue!30] (input) at (0, 0) {prompt + response};
+
+% Transformer
+\node[block, fill=tfgreen, draw=green!40, below=0.7cm of input] (tf) {Transformer body};
+\node[font=\footnotesize\sffamily, text=black!50, right=0.3cm of tf] {(frozen LM, no head)};
+
+% Hidden states
+\node[block, fill=tfgreen!50, draw=green!30, below=0.7cm of tf, minimum width=5cm] (hidden) {$h_1 \quad h_2 \quad \cdots \quad h_{T-2} \quad \mathbf{h_{T-1}} \quad h_{\text{pad}}$};
+
+% Extract last real token
+\node[block, fill=headpurple, draw=purple!30, below=0.7cm of hidden] (extract) {last non-padding token $\mathbf{h_{T-1}}$};
+
+% Reward head
+\node[block, fill=headpurple!70, draw=purple!40, below=0.7cm of extract] (head) {Linear$(d, 1)$};
+\node[font=\footnotesize\sffamily, text=black!50, right=0.3cm of head] {reward head};
+
+% Scalar output
+\node[block, fill=scorered, draw=red!30, below=0.7cm of head, minimum width=1.5cm] (score) {$r(x, y)$};
+
+% Arrows
+\draw[arr] (input) -- (tf);
+\draw[arr] (tf) -- (hidden);
+\draw[arr] (hidden) -- (extract);
+\draw[arr] (extract) -- (head);
+\draw[arr] (head) -- (score);
+
+\end{tikzpicture}
+\end{document}

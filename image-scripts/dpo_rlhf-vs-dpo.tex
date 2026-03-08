@@ -1,0 +1,44 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+
+\definecolor{sftblue}{RGB}{70,130,180}
+\definecolor{rmorange}{RGB}{230,126,34}
+\definecolor{ppored}{RGB}{220,38,38}
+\definecolor{dpogreen}{RGB}{39,174,96}
+\definecolor{graybox}{RGB}{243,244,246}
+
+\begin{document}
+\begin{tikzpicture}[
+    every node/.style={font=\sffamily},
+    step/.style={draw, rounded corners=4pt, thick, minimum width=2.8cm,
+                 minimum height=1cm, fill=#1!12, draw=#1,
+                 font=\sffamily\small\bfseries, text=#1},
+    arr/.style={-{Stealth[length=7pt]}, thick, gray!70},
+    lbl/.style={font=\sffamily\footnotesize, text=black!60},
+]
+
+% RLHF pipeline (top)
+\node[font=\sffamily\bfseries\large, text=black!70] at (3.5, 2) {Standard RLHF};
+\node[step=sftblue]  (sft1) at (0, 0.8)  {SFT};
+\node[step=rmorange]  (rm)   at (3.5, 0.8)  {Reward Model};
+\node[step=ppored]   (ppo)  at (7, 0.8)  {PPO};
+\draw[arr] (sft1) -- (rm);
+\draw[arr] (rm) -- (ppo);
+\node[lbl, below=1pt of sft1] {demonstrations};
+\node[lbl, below=1pt of rm] {preferences};
+\node[lbl, below=1pt of ppo] {RL optimization};
+
+% DPO pipeline (bottom)
+\node[font=\sffamily\bfseries\large, text=black!70] at (3.5, -1.2) {DPO};
+\node[step=sftblue]  (sft2) at (0, -2.4)  {SFT};
+\node[step=dpogreen] (dpo)  at (3.5, -2.4)  {DPO Loss};
+\draw[arr] (sft2) -- (dpo);
+\node[lbl, below=1pt of sft2] {demonstrations};
+\node[lbl, below=1pt of dpo] {preferences (direct)};
+
+% Strikethrough on RM and PPO equivalent
+\node[font=\sffamily\footnotesize, text=dpogreen, right=6pt of dpo] {no reward model, no RL};
+
+\end{tikzpicture}
+\end{document}

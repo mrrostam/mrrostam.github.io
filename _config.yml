@@ -41,6 +41,7 @@ relative_link: false
 future: true
 syntax_highlighter: highlight.js
 highlight:
+  enable: true
   line_number: true
   auto_detect: false
   tab_replace: ''
@@ -71,7 +72,7 @@ time_format: HH:mm:ss
 updated_option: 'mtime'
 
 # Pagination
-per_page: 10
+per_page: 0
 pagination_dir: page
 
 # Include / Exclude file(s)
@@ -87,3 +88,30 @@ deploy:
   type: git
   repo: https://github.com/mrrostam/mrrostam.github.io.git
   branch: main
+
+mathjax:
+  tags: none
+  single_dollars: true
+  cjk_width: 0.9
+  normal_width: 0.6
+  append_css: true
+  every_page: false
+
+# Sitemap
+sitemap:
+  path: sitemap.xml
+
+# Mermaid diagrams
+mermaid:
+  enable: true
+
+# Table of Contents
+toc:
+  maxdepth: 3
+  class: toc
+  slugify: transliteration
+  anchor:
+    position: after
+    symbol: ''
+
+

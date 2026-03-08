@@ -1,28 +1,29 @@
 ---
 title: About Me
 layout: page
+toc: false
 ---
 
-Hi! I'm **Mohammadreza Rostam** (Pouya). I'm an Applied Scientist at Amazon working on LLMs and ML systems for Alexa.
+Hi! I'm **Pouya (Reza) Rostam**. I'm an Applied Scientist at Amazon working on LLMs and ML systems for Alexa.
 
 ---
 
 ### 💼 Experience
 
 **[Amazon](https://www.amazon.com)** — Applied Scientist *(2024 - Present)*  
-Building LLM-powered systems for Alexa internationalization and agentic workflows.
+Pioneered CI/CD paradigm for LLM development, reducing dev-to-prod cycle by weeks. Developed automated prompt engineering framework enabling optimization across 8 languages. Built agentic system for automated analysis of customer interactions, reducing investigation time from days to hours.
 
 **[Picovoice](https://picovoice.ai)** — Senior Deep Learning Researcher *(2022 - 2024)*  
-Led development of [Eagle](https://picovoice.ai/platform/eagle/) (speaker recognition) and [Falcon](https://picovoice.ai/platform/falcon/) (diarization) engines. CUDA optimization for [picoLLM](https://github.com/Picovoice/picollm).
+Led CUDA kernel development for [picoLLM](https://github.com/Picovoice/picollm) inference engine, achieving 3x speedup. Led end-to-end development of [Eagle](https://picovoice.ai/platform/eagle/) (speaker recognition) and [Falcon](https://picovoice.ai/platform/falcon/) (diarization) engines from concept to market. Led TTS research team of 3.
 
 **[Picovoice](https://picovoice.ai)** — Software Engineer & Embedded Lead *(2020 - 2022)*  
-Ported voice AI to MCUs and WebAssembly. Built [Shepherd](https://picovoice.ai/docs/picovoice-shepherd/), a no-code platform for embedded voice AI.
+Ported voice AI to MCUs and WebAssembly, cutting resource consumption by 40%. Built [Shepherd](https://picovoice.ai/docs/picovoice-shepherd/), a no-code platform for embedded voice AI. Architected CI/CD that reduced release cycles from weeks to days.
+
+**[McMaster Manufacturing Research Institute](https://www.eng.mcmaster.ca/mcmaster-manufacturing-research-institute-mmri)** — Instructor *(2022)*  
+Designed and delivered modules in Python & MATLAB programming, earning 90% student satisfaction.
 
 **[UBC](https://ubc.ca)** — Graduate Research Assistant *(2016 - 2020)*  
-Control systems research at the [Control Engineering Laboratory](http://cel.mech.ubc.ca/).
-
-**[FanKavan Aral](http://www.aral-group.com/?lang=en)** — R&D Engineer *(2015 - 2016)*  
-Designed train monitoring and diagnostic systems for railway applications.
+Researched hybrid Gaussian process methods for robust model predictive control at the [Control Engineering Laboratory](http://cel.mech.ubc.ca/). Managed an industrial research partnership and mentored 6 students.
 
 ---
 
@@ -38,14 +39,17 @@ Thesis: Control of Adaptive Optics Systems Using Transverse Actuators
 
 ### 🔬 Expertise
 
-**AI & Machine Learning**  
-LLMs · Fine-tuning · RAG · Prompt Engineering · Agentic Systems · Transformers · GANs · PyTorch · LangChain
+**NLP & AI**  
+Speech Processing · Transformers · RAG · Text Classification · Information Extraction · LLMs · Fine-tuning
 
-**Systems & Performance**  
-CUDA · C/C++ · Rust · Embedded Systems · WebAssembly · Low-level Optimization
+**Frameworks & Libraries**  
+PyTorch · LangChain · LangGraph · Hugging Face · NumPy · Pandas
+
+**Performance & Systems**  
+CUDA · C/C++ · Rust · Assembly · WebAssembly
 
 **Cloud & MLOps**  
-AWS (Bedrock, SageMaker, Lambda, Step Functions, OpenSearch) · Docker · Kubernetes
+AWS · CloudFormation · Serverless · Docker · Kubernetes · CI/CD
 
 ---
 

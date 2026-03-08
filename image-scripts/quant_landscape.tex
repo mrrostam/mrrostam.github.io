@@ -1,0 +1,73 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usetikzlibrary{positioning,fit}
+
+\definecolor{stdc}{HTML}{94A3B8}
+\definecolor{w8c}{HTML}{7C3AED}
+\definecolor{w4c}{HTML}{2563EB}
+\definecolor{w2c}{HTML}{EA580C}
+\definecolor{w1c}{HTML}{DC2626}
+\definecolor{ggc}{HTML}{0D9488}
+
+\begin{document}
+\begin{tikzpicture}[
+    every node/.style={font=\sffamily},
+    mbox/.style={draw=#1, fill=#1!12, rounded corners=3pt, thick,
+                 minimum height=1cm, inner sep=8pt,
+                 font=\sffamily\small\bfseries, text=#1!80!black},
+]
+
+% Bit-width positions on x-axis
+\def\bita{0}      % 1.58
+\def\bitb{2}      % 2
+\def\bitc{5}      % 3
+\def\bitd{8}      % 4
+\def\bite{11}     % 5
+\def\bitf{15.5}   % 8
+\def\bitg{19}     % 16
+\def\bith{22}     % 32
+
+% X axis
+\draw[-latex, thick, gray!40] (-1.5, 0) -- (24, 0);
+\foreach \x/\lbl in {\bita/1.58, \bitb/2, \bitc/3, \bitd/4, \bite/5, \bitf/8, \bitg/16, \bith/32} {
+    \draw[gray!40] (\x, -0.15) -- (\x, 0.15);
+    \node[font=\sffamily\footnotesize, text=gray!50, below=4pt] at (\x, -0.15) {\lbl};
+}
+\node[font=\sffamily\footnotesize, text=gray!50] at (11, -1) {bits per weight};
+
+% Row positions (y)
+\def\rA{8.5}  % GGUF
+\def\rB{6.5}  % GPTQ
+\def\rC{4.8}  % AWQ
+\def\rD{3.1}  % SmoothQuant / LLM.int8()  +  FP16/32
+\def\rE{1.4}  % QuIP# / AQLM  +  BitNet
+
+% GGUF: 2-8 bit range
+\node[mbox=ggc, minimum width={(\bitf-\bitb+1.5)*1cm}] at ({(\bitb+\bitf)/2}, \rA) {GGUF~~~(Q2\_K \,--\, Q8\_0)};
+\node[font=\sffamily\tiny, text=ggc!70!black] at ({(\bitb+\bitf)/2}, \rA-0.85) {CPU / mixed~~~$\cdot$~~~llama.cpp / Ollama};
+
+% GPTQ: 3-4 bit
+\node[mbox=w4c, minimum width=3.5cm] at ({(\bitc+\bitd)/2}, \rB) {GPTQ};
+\node[font=\sffamily\tiny, text=w4c!70!black] at ({(\bitc+\bitd)/2}, \rB-0.85) {GPU~~~$\cdot$~~~Hessian-based};
+
+% AWQ: 4 bit
+\node[mbox=w4c, minimum width=3cm] at (\bitd, \rC) {AWQ};
+\node[font=\sffamily\tiny, text=w4c!70!black] at (\bitd, \rC-0.85) {GPU~~~$\cdot$~~~activation-aware};
+
+% SmoothQuant + LLM.int8(): 8 bit
+\node[mbox=w8c, minimum width=5cm] at (\bitf, \rD) {SmoothQuant / LLM.int8()};
+\node[font=\sffamily\tiny, text=w8c!70!black] at (\bitf, \rD-0.85) {W8A8~~~$\cdot$~~~weights + activations};
+
+% FP16/32 reference
+\node[mbox=stdc, minimum width=4cm] at ({(\bitg+\bith)/2}, \rD) {FP16 / FP32};
+\node[font=\sffamily\tiny, text=stdc!60!black] at ({(\bitg+\bith)/2}, \rD-0.85) {baseline};
+
+% QuIP# / AQLM: 2 bit
+\node[mbox=w2c, minimum width=3.5cm] at (\bitb, \rE) {QuIP\# / AQLM};
+\node[font=\sffamily\tiny, text=w2c!70!black] at (\bitb, \rE-0.85) {codebook-based};
+
+% BitNet: 1.58 bit
+\node[mbox=w1c, minimum width=2.5cm] at (\bita, \rE) {BitNet};
+\node[font=\sffamily\tiny, text=w1c!70!black] at (\bita, \rE-0.85) {ternary~~~$\cdot$~~~train from scratch};
+
+\end{tikzpicture}
+\end{document}
