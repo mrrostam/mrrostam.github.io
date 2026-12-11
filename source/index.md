@@ -4,20 +4,17 @@ layout: page
 toc: false
 ---
 
-Hi! I'm **Pouya (Reza) Rostam**. I'm an Applied Scientist at Amazon working on LLMs and ML systems for Alexa.
+Hi! I'm **Pouya (Reza) Rostam**. I'm an Applied Scientist at Amazon in Seattle, working on LLM post-training, alignment, and evaluation for Alexa International.
 
 ---
 
 ### 💼 Experience
 
-**[Amazon](https://www.amazon.com)** — Applied Scientist *(2024 - Present)*  
-Pioneered CI/CD paradigm for LLM development, reducing dev-to-prod cycle by weeks. Developed automated prompt engineering framework enabling optimization across 8 languages. Built agentic system for automated analysis of customer interactions, reducing investigation time from days to hours.
+**[Amazon](https://www.amazon.com)** — Applied Scientist, Alexa *(2024 - Present)*  
+LLM post-training, alignment, and evaluation for Alexa International across new languages and locales. Previously built production LLM systems for Alexa Daily Essentials: multilingual conversational experiences, agentic workflows, an LLM CI/CD pipeline that cut dev-to-prod by weeks, and an agent that cut customer-interaction investigations from days to hours.
 
-**[Picovoice](https://picovoice.ai)** — Senior Deep Learning Researcher *(2022 - 2024)*  
-Led CUDA kernel development for [picoLLM](https://github.com/Picovoice/picollm) inference engine, achieving 3x speedup. Led end-to-end development of [Eagle](https://picovoice.ai/platform/eagle/) (speaker recognition) and [Falcon](https://picovoice.ai/platform/falcon/) (diarization) engines from concept to market. Led TTS research team of 3.
-
-**[Picovoice](https://picovoice.ai)** — Software Engineer & Embedded Lead *(2020 - 2022)*  
-Ported voice AI to MCUs and WebAssembly, cutting resource consumption by 40%. Built [Shepherd](https://picovoice.ai/docs/picovoice-shepherd/), a no-code platform for embedded voice AI. Architected CI/CD that reduced release cycles from weeks to days.
+**[Picovoice](https://picovoice.ai)** — Senior Deep Learning Researcher, previously Software Engineer & Embedded Lead *(2020 - 2024)*  
+Led CUDA kernels for the [picoLLM](https://github.com/Picovoice/picollm) inference engine (3x speedup) and built the [Eagle](https://picovoice.ai/platform/eagle/) speaker-recognition and [Falcon](https://picovoice.ai/platform/falcon/) diarization engines from concept to market. Led a 3-person TTS research team, ported voice AI to MCUs and WebAssembly (40% fewer resources), and built the [Shepherd](https://picovoice.ai/docs/picovoice-shepherd/) no-code platform.
 
 **[McMaster Manufacturing Research Institute](https://www.eng.mcmaster.ca/mcmaster-manufacturing-research-institute-mmri)** — Instructor *(2022)*  
 Designed and delivered modules in Python & MATLAB programming, earning 90% student satisfaction.
@@ -40,10 +37,10 @@ Thesis: Control of Adaptive Optics Systems Using Transverse Actuators
 ### 🔬 Expertise
 
 **NLP & AI**  
-Speech Processing · Transformers · RAG · Text Classification · Information Extraction · LLMs · Fine-tuning
+LLM Post-training · Alignment & RL · LLM Evaluation · Fine-tuning · Agents & Tool Use · RAG · Speech Processing · Transformers
 
 **Frameworks & Libraries**  
-PyTorch · LangChain · LangGraph · Hugging Face · NumPy · Pandas
+PyTorch · Hugging Face (Transformers, TRL, PEFT) · verl · DeepSpeed · FSDP · vLLM · llama.cpp · LangChain · LangGraph · NumPy · Pandas
 
 **Performance & Systems**  
 CUDA · C/C++ · Rust · Assembly · WebAssembly
