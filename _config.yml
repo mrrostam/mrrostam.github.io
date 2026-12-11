@@ -1,11 +1,11 @@
 # Hexo Configuration
 title: Mohammadreza Rostam's Website
 subtitle: ''
-description: Applied Scientist at Amazon and PhD in Control Engineering from UBC, specializing in deep learning, signal processing, and control systems engineering
+description: Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.
 keywords:
 author: Reza Rostam
 language: en
-timezone: America/Vancouver
+timezone: America/Los_Angeles
 
 # URL
 url: https://mrrostam.github.io
@@ -84,10 +84,14 @@ ignore:
 theme: icarus
 
 # Deployment
-deploy:
-  type: git
-  repo: https://github.com/mrrostam/mrrostam.github.io.git
-  branch: main
+# Deployed by .github/workflows/deploy.yml to the gh-pages branch; `hexo deploy` is not used.
+
+# RSS / Atom feed
+feed:
+  type: atom
+  path: atom.xml
+  limit: 20
+  content: false
 
 mathjax:
   tags: none

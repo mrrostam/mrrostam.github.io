@@ -1,72 +1,93 @@
-version: 5.1.1
+version: 7.0.0
 variant: default
+appearance: auto
 logo: /images/ricon.png
 head:
-  favicon: /images/favicon.ico
-  manifest:
-    icons:
+    favicon: /images/favicon.ico
+    open_graph:
+        image: /images/profile.png
+    rss: /atom.xml
+    manifest:
+        icons: 
 navbar:
-  menu:
-    About: /
-    Blog: /archives
-    Projects: /projects
-    Courses: /courses
-    Teaching: /teaching
-    Resume: /others/Rostam_resume.pdf
-  links:
+    sticky: mobile
+    menu:
+        About: /
+        Blog: /archives
+        Projects: /projects
+        Courses: /courses
+        Teaching: /teaching
+        Resume: /others/Rostam_resume.pdf
+    links:
+        GitHub:
+            icon: fab fa-github
+            url: https://github.com/mrrostam
+        RSS:
+            icon: fas fa-rss
+            url: /atom.xml
 footer:
-  links:
-  copyright: © 2025 Reza Rostam
+    links: 
+    copyright: © 2026 Reza Rostam
 article:
-  highlight:
-    theme: atom-one-light
-    clipboard: true
-    fold: unfolded
-  readtime: true
-  update_time: true
-  licenses:
+    highlight:
+        theme: atom-one-light
+        clipboard: true
+        fold: unfolded
+    readtime: true
+    outdated_notice:
+        enable: false
+    update_time: true
+    licenses: 
 search:
-  type: insight
-# comment:
-#   type: giscus
-#   repo: mrrostam/mrrostam.github.io
-#   repo_id:
-#   category: Announcements
-#   category_id:
-#   mapping: pathname
-#   reactions_enabled: 1
-#   emit_metadata: 0
-#   theme: light
+    type: insight
+comment:
+    type: giscus
+    repo: mrrostam/mrrostam.github.io
+    repoId: R_kgDOJORqqg
+    category: Announcements
+    categoryId: DIC_kwDOJORqqs4DNOQi
+    mapping: pathname
+    reactionsEnabled: true
+    inputPosition: top
+    lazy: true
+share:
+    type: web_share
 sidebar:
-  left:
-    sticky: false
-  right:
-    sticky: false
+    left:
+        sticky: false
+    right:
+        sticky: false
 widgets:
-  -
-    position: right
-    type: profile
-    author: Pouya (Reza) Rostam
-    author_title: Applied Scientist | LLMs, Fine-tuning & ML Systems
-    location: Vancouver, BC, Canada
-    avatar: /images/profile.png
-    avatar_rounded: true
-    gravatar:
-    follow_link: https://github.com/mrrostam
-    social_links:
-      Github:
-        icon: fab fa-github
-        url: https://github.com/mrrostam
-      Linkedin:
-        icon: fab fa-linkedin
-        url: https://www.linkedin.com/in/mrrostam
+    -
+        position: right
+        type: profile
+        author: Pouya (Reza) Rostam
+        author_title: Applied Scientist | LLM Post-training, Alignment & Evaluation
+        location: Seattle, WA, USA
+        avatar: /images/profile.png
+        avatar_rounded: true
+        gravatar: 
+        follow_link: https://github.com/mrrostam
+        social_links:
+            Github:
+                icon: fab fa-github
+                url: https://github.com/mrrostam
+            Linkedin:
+                icon: fab fa-linkedin
+                url: https://www.linkedin.com/in/mrrostam
+            Google Scholar:
+                icon: fas fa-graduation-cap
+                url: https://scholar.google.com/citations?user=JblhTUUAAAAJ
+            RSS:
+                icon: fas fa-rss
+                url: /atom.xml
 plugins:
-  animejs: true
-  back_to_top: true
-  gallery: true
-  progressbar: true
-  mathjax: true
+    animejs: true
+    back_to_top: true
+    gallery: true
+    progressbar: true
+    mathjax: true
 providers:
-  cdn: jsdelivr
-  fontcdn: google
-  iconcdn: fontawesome
+    cdn: jsdelivr
+    fontcdn: google
+    iconcdn: fontawesome
