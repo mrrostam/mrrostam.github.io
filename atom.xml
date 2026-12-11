@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>Reza Rostam</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <id>https://mrrostam.github.io/</id>
+  <link href="https://mrrostam.github.io/" rel="alternate"/>
+  <link href="https://mrrostam.github.io/atom.xml" rel="self"/>
+  <rights>All rights reserved 2026, Reza Rostam</rights>
+  <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
+  <title>Mohammadreza Rostam's Website</title>
+  <updated>2026-02-05T08:00:00.000Z</updated>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="quantization" scheme="https://mrrostam.github.io/tags/quantization/"/>
+    <category term="inference" scheme="https://mrrostam.github.io/tags/inference/"/>
+    <id>https://mrrostam.github.io/2026/01/20/quantizing-your-own-model/</id>
+    <link href="https://mrrostam.github.io/2026/01/20/quantizing-your-own-model/"/>
+    <published>2026-01-20T08:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>You can find almost any popular model pre-quantized on <a href="https://huggingface.co/models?sort=trending&search=gguf">Hugging Face</a> in every GGUF variant imaginable. But the moment you fine-tune your own model, you are on your own. Nobody has uploaded a Q4_K_M of your custom checkpoint. If you want to run it through <a href="https://ollama.com/">Ollama</a> or <a href="https://github.com/ggerganov/llama.cpp">llama.cpp</a> and actually use your GPU efficiently, you need to quantize it yourself.</p>
+<p>This post walks through the full pipeline: taking the merged safetensors model from <a href="/2025/11/26/merging-lora-serving-locally/">the merging post</a>, converting it to GGUF, quantizing it at different levels, and measuring what you lose. If you want to understand the theory behind these quantization types, see <a href="/2026/01/05/quantization-making-small-models-smaller/">the quantization post</a>.</p>]]>
+    </summary>
+    <title>Quantizing Your Own Fine-Tuned Model with llama.cpp</title>
+    <updated>2026-02-05T08:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="quantization" scheme="https://mrrostam.github.io/tags/quantization/"/>
+    <category term="inference" scheme="https://mrrostam.github.io/tags/inference/"/>
+    <id>https://mrrostam.github.io/2026/01/05/quantization-making-small-models-smaller/</id>
+    <link href="https://mrrostam.github.io/2026/01/05/quantization-making-small-models-smaller/"/>
+    <published>2026-01-05T08:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>I got interested in quantization from two directions. At work, I spent time inside <a href="https://picovoice.ai/platform/picollm/">picoLLM</a>‘s inference engine, digging into how its compression algorithm squeezes models down for on-device deployment. Outside of work, every time a new local model drops, I find myself staring at a list of <a href="https://github.com/ggerganov/ggml/blob/master/docs/gguf.md">GGUF</a> variants on <a href="https://ollama.com/">Ollama</a> or <a href="https://github.com/ggerganov/llama.cpp">llama.cpp</a> trying to pick between Q4_K_M, Q5_K_S, Q8_0, and wondering what I am actually trading off. This post is what I have learned about quantization through those experiences.</p>]]>
+    </summary>
+    <title>How LLM Quantization Actually Works</title>
+    <updated>2026-01-22T08:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="rlhf" scheme="https://mrrostam.github.io/tags/rlhf/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <id>https://mrrostam.github.io/2025/12/05/reward-modeling-from-scratch/</id>
+    <link href="https://mrrostam.github.io/2025/12/05/reward-modeling-from-scratch/"/>
+    <published>2025-12-05T08:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>In <a href="/2025/11/13/dpo-preference-optimization/">the DPO post</a>, I used DPO to skip the reward model entirely. DPO’s whole selling point is that you don’t need one. But building a reward model completes the picture of how RLHF actually works, and it lets us do something interesting: compare the explicit reward model’s scores to DPO’s implicit reward and see if they agree.</p>]]>
+    </summary>
+    <title>Reward Modeling: Scoring LLM Outputs</title>
+    <updated>2025-12-19T08:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="fine-tuning" scheme="https://mrrostam.github.io/tags/fine-tuning/"/>
+    <category term="deployment" scheme="https://mrrostam.github.io/tags/deployment/"/>
+    <id>https://mrrostam.github.io/2025/11/26/merging-lora-serving-locally/</id>
+    <link href="https://mrrostam.github.io/2025/11/26/merging-lora-serving-locally/"/>
+    <published>2025-11-26T08:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>In the <a href="/2025/11/01/sft-lora-fine-tuning/">SFT</a> and <a href="/2025/11/13/dpo-preference-optimization/">DPO</a> posts, I trained LoRA adapters using pure PyTorch. The adapters are tiny (~4MB), but at inference time you still need to load the base model, inject the LoRA wrappers, and load the adapter weights. What if you just want a single, standalone model you can run anywhere?</p>
+<p>Merging folds the adapter back into the base weights permanently. The result is a standard model file with no adapter machinery required.</p>]]>
+    </summary>
+    <title>Merging LoRA Adapters and Serving Locally</title>
+    <updated>2025-12-10T08:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="fine-tuning" scheme="https://mrrostam.github.io/tags/fine-tuning/"/>
+    <category term="rlhf" scheme="https://mrrostam.github.io/tags/rlhf/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <id>https://mrrostam.github.io/2025/11/13/dpo-preference-optimization/</id>
+    <link href="https://mrrostam.github.io/2025/11/13/dpo-preference-optimization/"/>
+    <published>2025-11-13T08:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>In <a href="/2025/11/01/sft-lora-fine-tuning/">my previous post</a>, I used SFT with LoRA to teach a small model to respond in structured JSON. It worked, but SFT is imitation learning: you show the model exactly what to produce, and it copies the pattern. What if instead of demonstrating the right answer, you just tell the model which answer you <em>prefer</em>?</p>
+<p>That is the idea behind RLHF, and it is how most production LLMs are aligned after pretraining. The traditional approach uses PPO with a separate reward model, which is notoriously finicky. DPO (Direct Preference Optimization) sidesteps all of that, collapsing the reward model and RL loop into a single supervised loss function.</p>]]>
+    </summary>
+    <title>Teaching a Small LLM to Prefer JSON Over Prose</title>
+    <updated>2025-11-28T08:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="fine-tuning" scheme="https://mrrostam.github.io/tags/fine-tuning/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <id>https://mrrostam.github.io/2025/11/01/sft-lora-fine-tuning/</id>
+    <link href="https://mrrostam.github.io/2025/11/01/sft-lora-fine-tuning/"/>
+    <published>2025-11-01T07:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>Small language models are getting remarkably capable. Alibaba’s <a href="https://artificialanalysis.ai/articles/qwen3-5-small-models">Qwen3.5 small model series</a>, ranging from 0.6B to 7B parameters, runs on a laptop and punches well above its weight on benchmarks. I have been building a personal GTD system powered by these small, local models. The models <em>understood</em> my tasks, but they weren’t <em>reliable</em>: they’d return prose instead of the structured JSON the pipeline expected, or hallucinate values outside the expected schema. I didn’t need a smarter model, I needed a more obedient one.</p>
+<p>Fine-tuning was the obvious fix, and I took it as an excuse to go deep: no frameworks, no abstractions, just PyTorch, LoRA, and a laptop.</p>]]>
+    </summary>
+    <title>Fine-Tuning a Small LLM from Scratch with LoRA</title>
+    <updated>2025-11-14T08:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="General" scheme="https://mrrostam.github.io/categories/General/"/>
+    <category term="writing" scheme="https://mrrostam.github.io/tags/writing/"/>
+    <category term="learning" scheme="https://mrrostam.github.io/tags/learning/"/>
+    <id>https://mrrostam.github.io/2025/10/31/why-i-write/</id>
+    <link href="https://mrrostam.github.io/2025/10/31/why-i-write/"/>
+    <published>2025-10-31T07:00:00.000Z</published>
+    <summary>
+      <![CDATA[<blockquote>
+<p><em>“I hear and I forget. I see and I remember. I do and I understand.”</em> – Confucius</p>
+</blockquote>
+<p>There is a gap]]>
+    </summary>
+    <title>Why I Write These Posts</title>
+    <updated>2025-11-17T08:00:00.000Z</updated>
+  </entry>
+</feed>
