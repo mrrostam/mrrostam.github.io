@@ -4,13 +4,13 @@ layout: page
 toc: false
 ---
 
-**[Actium](https://theactium.com/)**
-An AI planning assistant that listens where you already talk, even a busy group chat. It catches tasks from your chats, files them by life area, and builds your day around everything already on your calendar. I co-built Actium before joining Amazon, designing its entire agentic workflow and evaluation pipeline.
+**[AI-Powered Smart Shopping Assistant](/projects/shopping-assistant/)**
+LLM-powered shopping assistant that replaces keyword search with semantic understanding. Used a fine-tuned small LLM for intent classification and a custom RAG pipeline with pre-computed category embeddings for low-latency retrieval.
 
 ---
 
-**[AI-Powered Smart Shopping Assistant](/projects/shopping-assistant/)**
-LLM-powered shopping assistant that replaces keyword search with semantic understanding. Used a fine-tuned small LLM for intent classification and a custom RAG pipeline with pre-computed category embeddings for low-latency retrieval.
+**[Actium](https://theactium.com/)**
+An AI planning assistant that listens where you already talk, even a busy group chat. It catches tasks from your chats, files them by life area, and builds your day around everything already on your calendar. As co-builder, I designed its entire agentic workflow and evaluation pipeline.
 
 ---
 
