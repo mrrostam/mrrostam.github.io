@@ -8,3 +8,6 @@ public/
 _multiconfig.yml
 _config.icarus.yml.example
 .omc/
+
+# Local notes and tool state (not part of the site)
+plans/
