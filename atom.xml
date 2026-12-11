@@ -10,7 +10,48 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-02-05T08:00:00.000Z</updated>
+  <updated>2026-12-11T17:37:45.192Z</updated>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <category term="post-training" scheme="https://mrrostam.github.io/tags/post-training/"/>
+    <category term="distillation" scheme="https://mrrostam.github.io/tags/distillation/"/>
+    <category term="continual-learning" scheme="https://mrrostam.github.io/tags/continual-learning/"/>
+    <id>https://mrrostam.github.io/2026/12/11/sdft-self-distillation-fine-tuning/</id>
+    <link href="https://mrrostam.github.io/2026/12/11/sdft-self-distillation-fine-tuning/"/>
+    <published>2026-12-11T08:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>Supervised fine-tuning teaches a model a new task and, in the process, makes it a little worse at everything else. Shenfeld et al. (2026) propose a simple fix called <strong>self-distillation fine-tuning (SDFT)</strong>. Don’t train the model on the demonstrations directly. Instead, show the demonstration to the model <em>in its prompt</em>, and use that demonstration-aware version of the model as a teacher for itself.</p>
+<p>I implemented SDFT from scratch in PyTorch and ran it against SFT on two tasks. On one it behaved as advertised. On the other it collapsed into refusing to answer. Tracking down why, and fixing it with a one-line change, taught me more than the success did.</p>]]>
+    </summary>
+    <title>Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks</title>
+    <updated>2026-12-11T17:37:45.192Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <category term="post-training" scheme="https://mrrostam.github.io/tags/post-training/"/>
+    <category term="model-merging" scheme="https://mrrostam.github.io/tags/model-merging/"/>
+    <id>https://mrrostam.github.io/2026/12/10/model-merging-after-post-training/</id>
+    <link href="https://mrrostam.github.io/2026/12/10/model-merging-after-post-training/"/>
+    <published>2026-12-10T08:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>You fine-tuned one model for tool calling and another for text-to-SQL. Now you want one model that does both, without training a third time. Or you fine-tuned one model, it got better at the new task, and it got slightly worse at everything else.</p>
+<p>Model merging tackles both problems with plain arithmetic on weights. No data and no gradients: you add, scale, and prune parameter differences. This post runs the main merging methods on a real setup and reports what they actually did.</p>]]>
+    </summary>
+    <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
+    <updated>2026-12-11T17:37:45.192Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Reza Rostam</name>
