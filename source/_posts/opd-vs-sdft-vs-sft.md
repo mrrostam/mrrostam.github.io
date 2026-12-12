@@ -1,6 +1,6 @@
 ---
 title: "On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?"
-date: 2026-12-11 18:00:00
+date: 2026-12-11 15:00:00
 mathjax: true
 toc: true
 tags:
