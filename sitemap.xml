@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://mrrostam.github.io/projects/index.html</loc>
+    <loc>https://mrrostam.github.io/teaching/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -11,7 +11,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/teaching/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -38,7 +38,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/locomotive-diagnostics/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/bogie-spectrum/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -56,7 +56,25 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/bogie-spectrum/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/locomotive-diagnostics/index.html</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/projects/train-monitoring/index.html</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/projects/solar-mpc/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -83,43 +101,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/solar-mpc/index.html</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/projects/train-monitoring/index.html</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/index.html</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/02/15/tts-1-griffin-lim/</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -173,6 +155,24 @@
   </url>
   
   <url>
+    <loc>https://mrrostam.github.io/2025/11/08/speech-0-audio-features-alignment/</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2025/11/20/speech-1-keyword-spotting/</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://mrrostam.github.io/2025/12/09/speech-2-ctc-from-first-principles/</loc>
     
     <lastmod>2026-12-12</lastmod>
@@ -191,7 +191,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2025/11/08/speech-0-audio-features-alignment/</loc>
+    <loc>https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -209,7 +209,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2025/11/20/speech-1-keyword-spotting/</loc>
+    <loc>https://mrrostam.github.io/2026/02/15/tts-1-griffin-lim/</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -218,7 +218,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/</loc>
+    <loc>https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -362,14 +362,14 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/deployment/</loc>
+    <loc>https://mrrostam.github.io/tags/model-merging/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/model-merging/</loc>
+    <loc>https://mrrostam.github.io/tags/deployment/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -404,20 +404,6 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/ctc/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/tags/language-model/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/tags/keyword-spotting/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
@@ -425,21 +411,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/tts/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/tags/signal-processing/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/tags/nlp/</loc>
+    <loc>https://mrrostam.github.io/tags/ctc/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -454,6 +426,34 @@
   
   <url>
     <loc>https://mrrostam.github.io/tags/learning/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/tags/tts/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/tags/language-model/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/tags/signal-processing/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/tags/nlp/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
