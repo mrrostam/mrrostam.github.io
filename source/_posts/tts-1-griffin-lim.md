@@ -124,7 +124,7 @@ A mel spectrogram has about 6 times fewer numbers than the linear spectrogram, a
 - From an 80-bin mel spectrogram, the best is about 2.1–2.2 regardless of iterations. Information lost in the mel, not the phase, is the main problem.
 - WER and speaker similarity barely change across all of these; only UTMOS separates them.
 
-**Next:** Part 2 goes to the other end of the pipeline: the text front end. Numbers, abbreviations and the pronunciation of words the model has never seen.
+**Next:** [Part 2](/2026/03/01/tts-2-text-front-end/) goes to the other end of the pipeline: the text front end. Numbers, abbreviations and the pronunciation of words the model has never seen.
 
 ## References
 
