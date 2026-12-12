@@ -60,6 +60,16 @@ LJSpeech, the dataset used for most of this series, makes this concrete. It's 13
 
 Same speaker, same text, same microphone. The duration varies by 20%, the median pitch by 29 Hz, and the pitch peaks fall in different places. A longer title sentence that appears 12 times varies from 9.66 to 10.03 seconds, with median pitch from 182 to 218 Hz.
 
+You can play the two highlighted readings, LJ043-0001 and LJ034-0001. The files keep the silence at the ends, so they run 3.77 s and 4.50 s.
+
+<table>
+<thead><tr><th>Reading</th><th>Duration (trimmed)</th><th>Median pitch</th><th>Audio</th></tr></thead>
+<tbody>
+<tr><td>Shortest (LJ043-0001)</td><td>3.69 s</td><td>186 Hz</td><td><audio controls preload="none" src="/audio/tts0/repeat-shortest-LJ043-0001.mp3"></audio></td></tr>
+<tr><td>Longest (LJ034-0001)</td><td>4.44 s</td><td>204 Hz</td><td><audio controls preload="none" src="/audio/tts0/repeat-longest-LJ034-0001.mp3"></audio></td></tr>
+</tbody>
+</table>
+
 Across the whole corpus the speaking rate varies too:
 
 ![Histogram of speaking rate across LJSpeech: 5th percentile 12.7, median 15.2, 95th percentile 17.8 characters per second](/images/tts0/speaking-rate.png)
@@ -115,6 +125,20 @@ Each condition below is applied to the same 100 recordings:
 | Low-pass, 4 kHz | 2.0% | 4.32 | 0.989 |
 | Low-pass, 2 kHz | 2.0% | 3.99 | 0.962 |
 | **Random phase** | **2.0%** | **1.29** | **0.958** |
+
+Here is one of the 100 clips, LJ006-0232 (4.5 s): *"More often they occurred at night, and were continued to the bitter end."* The UTMOS numbers are averages over all 100 clips; the players show this one clip. Each file is the exact audio that was scored, resampled to 16 kHz like the rest of the evaluation, with no level normalization, and saved as 64 kbps MP3. LJSpeech is in the public domain (Keith Ito, 2017).
+
+<table>
+<thead><tr><th>Condition</th><th>UTMOS (100 clips)</th><th>Audio (one clip)</th></tr></thead>
+<tbody>
+<tr><td>Real recording</td><td>4.37</td><td><audio controls preload="none" src="/audio/tts0/original.mp3"></audio></td></tr>
+<tr><td>Noise, 20 dB</td><td>3.50</td><td><audio controls preload="none" src="/audio/tts0/noise-20db.mp3"></audio></td></tr>
+<tr><td>Noise, 10 dB</td><td>1.43</td><td><audio controls preload="none" src="/audio/tts0/noise-10db.mp3"></audio></td></tr>
+<tr><td>Noise, 0 dB</td><td>1.37</td><td><audio controls preload="none" src="/audio/tts0/noise-0db.mp3"></audio></td></tr>
+<tr><td>Low-pass, 2 kHz</td><td>3.99</td><td><audio controls preload="none" src="/audio/tts0/lowpass-2khz.mp3"></audio></td></tr>
+<tr><td>Random phase</td><td>1.29</td><td><audio controls preload="none" src="/audio/tts0/random-phase.mp3"></audio></td></tr>
+</tbody>
+</table>
 
 What each metric sees:
 

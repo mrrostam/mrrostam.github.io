@@ -111,6 +111,20 @@ UTMOS 95% confidence intervals are about ±0.07. The only neighbouring rows whos
 - **The mel costs more than the phase.** Starting from an 80-bin mel, the best result is 2.17, and running 8 times longer adds 0.07. Most of the damage is done by the compression before Griffin-Lim even starts.
 - **Intelligibility and speaker identity survive everything.** WER stays at the 2% floor and speaker similarity at 0.97–0.99 in every row. As Part 0 showed, those two metrics can't tell a buzzing reconstruction from the real thing. This is why UTMOS matters for vocoders.
 
+Here is one of the 100 clips, LJ006-0232 (4.5 s): *"More often they occurred at night, and were continued to the bitter end."* The UTMOS numbers are averages over all 100 clips; the players show this one clip. The files are 16 kHz, the rate the metrics used, with no level normalization, saved as 64 kbps MP3. They were made on the CPU with the same code and settings, so the random starting phase differs from the scored run. LJSpeech is in the public domain (Keith Ito, 2017).
+
+<table>
+<thead><tr><th>Reconstruction</th><th>UTMOS (100 clips)</th><th>Audio (one clip)</th></tr></thead>
+<tbody>
+<tr><td>Original recording</td><td>4.37</td><td><audio controls preload="none" src="/audio/tts1/original.mp3"></audio></td></tr>
+<tr><td>True magnitude, fast GL ×32</td><td>3.51</td><td><audio controls preload="none" src="/audio/tts1/linear-fastgl32.mp3"></audio></td></tr>
+<tr><td>True magnitude, plain GL ×32</td><td>2.84</td><td><audio controls preload="none" src="/audio/tts1/linear-gl32.mp3"></audio></td></tr>
+<tr><td>80-bin mel, fast GL ×256</td><td>2.17</td><td><audio controls preload="none" src="/audio/tts1/mel-fastgl256.mp3"></audio></td></tr>
+<tr><td>80-bin mel, plain GL ×32</td><td>1.79</td><td><audio controls preload="none" src="/audio/tts1/mel-gl32.mp3"></audio></td></tr>
+<tr><td>True magnitude, random phase</td><td>1.28</td><td><audio controls preload="none" src="/audio/tts1/random-phase.mp3"></audio></td></tr>
+</tbody>
+</table>
+
 Griffin-Lim is cheap: 32 iterations of fast Griffin-Lim run at about 50 times real time on the laptop's CPU. It's still useful as a quick check while developing an acoustic model, but not as a final vocoder.
 
 ## Why neural vocoders won
