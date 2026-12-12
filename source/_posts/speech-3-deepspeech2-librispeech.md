@@ -1,6 +1,6 @@
 ---
 title: "Speech Models, Part 3: A DeepSpeech2-Style Recognizer on 100 Hours of LibriSpeech"
-date: 2025-06-22 10:00:00
+date: 2025-12-28 10:00:00
 mathjax: true
 toc: true
 tags:
@@ -13,7 +13,7 @@ categories:
   - Machine Learning
 ---
 
-[Part 2](/2025/05/18/speech-2-ctc-from-first-principles/) trained a CTC speller on 35 words and found that it memorized words instead of learning letters. With a tiny vocabulary, that is the easy solution. The fix is more varied speech: enough different sentences, speakers and words that memorizing stops working.
+[Part 2](/2025/12/09/speech-2-ctc-from-first-principles/) trained a CTC speller on 35 words and found that it memorized words instead of learning letters. With a tiny vocabulary, that is the easy solution. The fix is more varied speech: enough different sentences, speakers and words that memorizing stops working.
 
 This post trains a DeepSpeech2-style model (Amodei et al., 2016) on the 100-hour clean training set of LibriSpeech. It's a stack of convolutions and bidirectional LSTMs, trained with CTC on characters. It's the first model in the series that transcribes real sentences. With greedy decoding and no language model it reaches **13.8% word error rate (WER) on test-clean** and 37.6% on test-other. It trained in 2.9 hours on one laptop GPU.
 
@@ -40,7 +40,7 @@ DeepSpeech2 replaced the hand-built pipelines of its time (acoustic model, pronu
 
 | Stage | What it does | Output per 1 s of audio | Parameters |
 |---|---|---|---|
-| Log-mel front end | 25 ms windows, 10 ms hop, 80 mel bins ([Part 0](/2025/03/16/speech-0-audio-features-alignment/)); normalized per utterance | 100 frames × 80 | 0 |
+| Log-mel front end | 25 ms windows, 10 ms hop, 80 mel bins ([Part 0](/2025/11/08/speech-0-audio-features-alignment/)); normalized per utterance | 100 frames × 80 | 0 |
 | Conv 1 | 32 filters, 11 × 41 (time × frequency), stride 2 × 2 | 50 × 40 × 32 | |
 | Conv 2 | 32 filters, 11 × 21, stride 1 × 2 | 50 × 20 × 32 | 251 K (both) |
 | 5 × BiLSTM | 512 units per direction | 50 × 1,024 | 29.9 M |

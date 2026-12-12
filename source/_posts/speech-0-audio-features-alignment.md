@@ -1,6 +1,6 @@
 ---
 title: "Speech Models, Part 0: Audio, Features, and the Alignment Problem"
-date: 2025-03-16 10:00:00
+date: 2025-11-08 10:00:00
 mathjax: true
 toc: true
 tags:
@@ -23,9 +23,9 @@ Before any model, three things need to be clear: what audio looks like to a comp
 | Part | Topic |
 |---|---|
 | **0** | Audio, features, and the alignment problem (this post) |
-| 1 | [Keyword spotting from scratch](/2025/04/13/speech-1-keyword-spotting/) |
-| 2 | [CTC from first principles](/2025/05/18/speech-2-ctc-from-first-principles/) |
-| 3 | [A DeepSpeech2-style recognizer on LibriSpeech](/2025/06/22/speech-3-deepspeech2-librispeech/) |
+| 1 | [Keyword spotting from scratch](/2025/11/20/speech-1-keyword-spotting/) |
+| 2 | [CTC from first principles](/2025/12/09/speech-2-ctc-from-first-principles/) |
+| 3 | [A DeepSpeech2-style recognizer on LibriSpeech](/2025/12/28/speech-3-deepspeech2-librispeech/) |
 | 4 | Decoding with beam search and a language model |
 | 5–7 | Attention (LAS), RNN-Transducer, Conformer |
 | 8–10 | Self-supervised models (wav2vec 2.0, HuBERT), Whisper, and a benchmark of current models |
@@ -140,7 +140,7 @@ Whisper-era papers made this a standard concern: Whisper ships its own English n
 - Speech has about 7 frames per character, and the ratio varies widely with no timing labels. Every ASR architecture is, at heart, a different answer to this alignment problem.
 - WER needs a fixed normalization. Without one, a perfect transcript can score 100%.
 
-**Next:** [Part 1](/2025/04/13/speech-1-keyword-spotting/) trains a first model, a keyword spotter. It skips the alignment problem entirely by classifying a fixed 1-second window.
+**Next:** [Part 1](/2025/11/20/speech-1-keyword-spotting/) trains a first model, a keyword spotter. It skips the alignment problem entirely by classifying a fixed 1-second window.
 
 ## References
 

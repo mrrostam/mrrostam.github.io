@@ -1,6 +1,6 @@
 ---
 title: "Speech Models, Part 2: CTC from First Principles"
-date: 2025-05-18 10:00:00
+date: 2025-12-09 10:00:00
 mathjax: true
 toc: true
 tags:
@@ -13,7 +13,7 @@ categories:
   - Machine Learning
 ---
 
-[Part 0](/2025/03/16/speech-0-audio-features-alignment/) ended with the alignment problem: about 7 audio frames per character, a ratio that varies, and no labels saying which frame belongs to which letter. Connectionist Temporal Classification (CTC; Graves et al., 2006) solves it with one idea. Don't pick an alignment: **sum over all of them**.
+[Part 0](/2025/11/08/speech-0-audio-features-alignment/) ended with the alignment problem: about 7 audio frames per character, a ratio that varies, and no labels saying which frame belongs to which letter. Connectionist Temporal Classification (CTC; Graves et al., 2006) solves it with one idea. Don't pick an alignment: **sum over all of them**.
 
 This post derives CTC, implements its forward algorithm by hand, and checks it three ways:
 - against brute-force enumeration of every alignment;
@@ -120,7 +120,7 @@ The figure shows $\log \alpha$ for a real recording of "seven", using the traine
 
 ## Training a speller
 
-To see CTC learn, I trained a small model on Speech Commands from [Part 1](/2025/04/13/speech-1-keyword-spotting/). This time it doesn't classify the word; it **spells** it, letter by letter.
+To see CTC learn, I trained a small model on Speech Commands from [Part 1](/2025/11/20/speech-1-keyword-spotting/). This time it doesn't classify the word; it **spells** it, letter by letter.
 
 **Model** (1.2M parameters):
 - 80-bin log-mel features;
@@ -191,7 +191,7 @@ If you need word timings (subtitles, keyword timestamps, diarization), CTC spike
 - The spikes don't mark *when* a letter was spoken, especially with bidirectional encoders.
 - With a tiny vocabulary the model memorizes whole words. Generalizing to new words takes a large vocabulary.
 
-**Next:** [Part 3](/2025/06/22/speech-3-deepspeech2-librispeech/) scales this up into a DeepSpeech2-style recognizer: convolutions plus bidirectional LSTMs, trained with CTC on 100 hours of LibriSpeech, with SortaGrad and SpecAugment. It's the first model in the series that transcribes real sentences.
+**Next:** [Part 3](/2025/12/28/speech-3-deepspeech2-librispeech/) scales this up into a DeepSpeech2-style recognizer: convolutions plus bidirectional LSTMs, trained with CTC on 100 hours of LibriSpeech, with SortaGrad and SpecAugment. It's the first model in the series that transcribes real sentences.
 
 ## References
 
