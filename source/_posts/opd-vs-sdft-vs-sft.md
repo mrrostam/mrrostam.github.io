@@ -111,6 +111,8 @@ Read that way, the two tables say:
 
 There is one place where OPD may beat SFT: the task it wasn't trained on. After tool-calling training, OPD's SQL score rose to 49.3 against SFT's 46.3, and after SQL training its tool score held up better (25.0 vs. 19.7). Neither gap is more than about one and a half standard errors, so I'd call them hints, not results.
 
+> **Update (2026-06-14):** [E1: error bars for small evals](/2026/06/14/error-bars-small-eval-sets/) re-checks these claims with paired tests and extra SFT seeds. The ties between OPD and SFT on the trained tasks hold, and OPD's general average after SQL training is below all five SFT seeds. OPD's GSM8K gap to its own SFT teacher (−3.2 points) is within noise. The SQL hint after tool training pointed the same way against all three SFT seeds and was significant against two; the tool hint after SQL training did not hold across SFT seeds. SDFT's smaller drop in the general average is within noise once SFT's seed-to-seed variation is included.
+
 ## Why on-policy data didn't help
 
 "On-policy training forgets less" is a statement about *data*: the model is only trained on text it would produce anyway, so gradients stay small and local. But the fixed point of reverse-KL distillation is the teacher. Train long enough and the student *becomes* the teacher, on every prompt the student visits. On-policy sampling changes the path. It cannot change the destination.

@@ -94,6 +94,8 @@ SDFT learned less (+9.3 points against SFT's +22.7) and forgot less:
 - GSM8K lost 2 points instead of 7.6.
 - Tool calling, a skill nobody trained, fell 10.7 points instead of 21.3.
 
+> **Update (2026-06-14):** see [E1: error bars for small evals](/2026/06/14/error-bars-small-eval-sets/). With five SFT seeds and three SDFT seeds, the general-average gap shrinks to 0.7 points and is within noise, and so is the GSM8K gap. The SFT run above was the most forgetful of five seeds. The other two findings hold: SDFT learned less on SQL, and it kept about 11 more points of tool calling than SFT.
+
 That's the trade the paper describes. It's a weaker version of it, though: at 7B the paper finds SDFT learning about as much as SFT, while at 1.5B it learned less than half as much.
 
 ![Gain on the trained task vs change in general average for SFT and SDFT](/images/sdft/learning-vs-forgetting.png)
@@ -141,6 +143,8 @@ If that's right, a teacher that *doesn't* follow the student should not collapse
 | SDFT, fixed teacher | 49.7 | 44.7 | **65.8** | **4%** |
 
 With the teacher fixed, there's no collapse. Tool calling improves by 8.7 points, refusals fall *below* the base model's rate, and the general average drops by only 0.4 points. That matches what SDFT did on SQL: less learning than SFT, much less forgetting. The feedback loop was the problem, not the size of the model.
+
+> **Update (2026-06-14):** the general-average gap between fixed-teacher SDFT and SFT here (65.8 vs. 64.8) is within noise. See [E1](/2026/06/14/error-bars-small-eval-sets/).
 
 ![Refusal rate before and after SDFT, with and without the demonstration in context](/images/sdft/refusals.png)
 
