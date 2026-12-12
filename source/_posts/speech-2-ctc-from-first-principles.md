@@ -191,7 +191,7 @@ If you need word timings (subtitles, keyword timestamps, diarization), CTC spike
 - The spikes don't mark *when* a letter was spoken, especially with bidirectional encoders.
 - With a tiny vocabulary the model memorizes whole words. Generalizing to new words takes a large vocabulary.
 
-**Next:** Part 3 scales this up into a DeepSpeech2-style recognizer: convolutions plus bidirectional LSTMs, trained with CTC on 100 hours of LibriSpeech, with SortaGrad and SpecAugment. It's the first model in the series that transcribes real sentences.
+**Next:** [Part 3](/2026/12/12/speech-3-deepspeech2-librispeech/) scales this up into a DeepSpeech2-style recognizer: convolutions plus bidirectional LSTMs, trained with CTC on 100 hours of LibriSpeech, with SortaGrad and SpecAugment. It's the first model in the series that transcribes real sentences.
 
 ## References
 
