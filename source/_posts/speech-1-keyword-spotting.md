@@ -1,6 +1,6 @@
 ---
 title: "Speech Models, Part 1: Keyword Spotting from Scratch"
-date: 2026-12-11 13:00:00
+date: 2025-04-13 10:00:00
 mathjax: true
 toc: true
 tags:
@@ -18,7 +18,7 @@ This post trains a keyword spotter on Speech Commands with a 25k-parameter CNN. 
 
 <!-- more -->
 
-This is Part 1 of the speech series. [Part 0](/2026/12/11/speech-0-audio-features-alignment/) built the log-mel front end used here.
+This is Part 1 of the speech series. [Part 0](/2025/03/16/speech-0-audio-features-alignment/) built the log-mel front end used here.
 
 ## The data: Speech Commands v2
 
@@ -165,7 +165,7 @@ The stream test also changes which model looks better. On clean clips the medium
 - Hold out noise *types*, not just noise clips. The bigger model looked better on average and was much worse on unseen noise.
 - Evaluate on a stream and report recall at a fixed false-alarm rate. Clip accuracy doesn't tell you whether a device will wake up at the wrong moment.
 
-**Next:** [Part 2](/2026/12/11/speech-2-ctc-from-first-principles/) moves from fixed windows to sequences. The model has to output a *spelling*, and the alignment problem from Part 0 comes back.
+**Next:** [Part 2](/2025/05/18/speech-2-ctc-from-first-principles/) moves from fixed windows to sequences. The model has to output a *spelling*, and the alignment problem from Part 0 comes back.
 
 ## References
 

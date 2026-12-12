@@ -1,6 +1,6 @@
 ---
 title: "Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks"
-date: 2026-12-11
+date: 2026-03-08 12:00:00
 mathjax: true
 toc: true
 tags:
@@ -44,7 +44,7 @@ The paper reports that with Qwen2.5-7B, SDFT learns new tasks about as well as S
 
 ## Implementation
 
-The setup matches the [model merging post](/2026/12/10/model-merging-after-post-training/): Qwen2.5-1.5B-Instruct, LoRA rank 64, 2,000 training examples, one epoch, and the same evaluation suite. The two tasks:
+The setup matches the [model merging post](/2026/03/08/model-merging-after-post-training/): Qwen2.5-1.5B-Instruct, LoRA rank 64, 2,000 training examples, one epoch, and the same evaluation suite. The two tasks:
 
 - **Tool calling (ToolACE):** emit calls like `[get_weather(city="Seattle")]`.
 - **Text-to-SQL (sql-create-context).**
@@ -148,7 +148,7 @@ SQL didn't collapse because there's no refusal option in the SQL prompt. Every o
 
 ## The cheaper alternative
 
-The [merging post](/2026/12/10/model-merging-after-post-training/) gives a baseline that's easy to overlook. Take the plain SFT model and interpolate its weights halfway back to the base (WiSE-FT, α=0.5):
+The [merging post](/2026/03/08/model-merging-after-post-training/) gives a baseline that's easy to overlook. Take the plain SFT model and interpolate its weights halfway back to the base (WiSE-FT, α=0.5):
 
 | Model | SQL | General | Training cost |
 |---|---|---|---|

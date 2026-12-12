@@ -1,6 +1,6 @@
 ---
 title: "Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT"
-date: 2026-12-10
+date: 2026-03-08 10:00:00
 mathjax: true
 toc: true
 tags:
@@ -142,7 +142,7 @@ Tool calling shows the same shape with a smaller forgetting cost, since that fin
 
 This makes WiSE-FT the cheapest knob in post-training. You train once, then pick α on a validation set to suit how much forgetting you can afford. That costs minutes of evaluation and no training.
 
-In the [companion post on SDFT](/2026/12/11/sdft-self-distillation-fine-tuning/), I train with a method designed to forget less. WiSE-FT on plain SFT turns out to be a tough baseline for it.
+In the [companion post on SDFT](/2026/03/08/sdft-self-distillation-fine-tuning/), I train with a method designed to forget less. WiSE-FT on plain SFT turns out to be a tough baseline for it.
 
 ## Why does this work at all?
 

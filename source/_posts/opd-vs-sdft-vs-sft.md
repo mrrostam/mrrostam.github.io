@@ -1,6 +1,6 @@
 ---
 title: "On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?"
-date: 2026-12-11 15:00:00
+date: 2026-05-17 10:00:00
 mathjax: true
 toc: true
 tags:
@@ -14,7 +14,7 @@ categories:
   - Machine Learning
 ---
 
-In the [SDFT post](/2026/12/11/sdft-self-distillation-fine-tuning/), self-distillation fine-tuning forgot less than supervised fine-tuning (SFT). The usual explanation is that SDFT trains on the model's *own* samples, so it is on-policy, while SFT trains on someone else's text. **On-policy distillation (OPD)** is also on-policy: the student samples, and a teacher grades every token. If on-policy sampling is what prevents forgetting, OPD should forget as little as SDFT.
+In the [SDFT post](/2026/03/08/sdft-self-distillation-fine-tuning/), self-distillation fine-tuning forgot less than supervised fine-tuning (SFT). The usual explanation is that SDFT trains on the model's *own* samples, so it is on-policy, while SFT trains on someone else's text. **On-policy distillation (OPD)** is also on-policy: the student samples, and a teacher grades every token. If on-policy sampling is what prevents forgetting, OPD should forget as little as SDFT.
 
 It didn't. On SQL, OPD learned the task as well as SFT, and forgot as much as SFT did, or slightly more. This post shows the experiment and explains why: on-policy sampling only decides *where* the model is trained. *Where it ends up* is set by the teacher.
 
@@ -119,7 +119,7 @@ That explains all three rows:
 
 - **OPD's teacher is the SFT model**, which has already forgotten. The student converges to it, forgetting included.
 - **SDFT's teacher is the base model** with an answer key in its prompt. On anything other than the task, that teacher *is* the base model, so the student is pulled back toward where it started.
-- **SDFT with an EMA teacher** let the teacher drift with the student, and it drifted into refusals, as the [SDFT post](/2026/12/11/sdft-self-distillation-fine-tuning/) showed.
+- **SDFT with an EMA teacher** let the teacher drift with the student, and it drifted into refusals, as the [SDFT post](/2026/03/08/sdft-self-distillation-fine-tuning/) showed.
 
 ### Measuring the distance from the base model
 
@@ -150,7 +150,7 @@ This is the mechanism in numbers. OPD learned the task by moving toward a teache
 - **Pick the teacher for what you want the student to become.** OPD transfers the teacher's behaviour, good and bad. If the teacher was made by SFT, expect SFT's forgetting.
 - **On-policy sampling is not, by itself, a forgetting cure.** It helps when the target stays close to the base model. RL with a KL penalty and SDFT both have such a target; OPD toward a fine-tuned teacher does not.
 - **OPD is worth it when the teacher is a different, better model.** That is the setting in the GKD and Thinking Machines work: a large teacher and a small student, where the student cannot simply copy the teacher's weights and the per-token feedback is far denser than a reward. My same-size teacher is the least favourable case for OPD, chosen to isolate the effect of the data.
-- **If you want SFT's gains with less forgetting, the cheap tools still win.** In the [merging post](/2026/12/10/model-merging-after-post-training/), interpolating the SFT weights back toward the base (WiSE-FT, α = 0.25) kept about two thirds of the gain with no measurable forgetting, and costs nothing to compute.
+- **If you want SFT's gains with less forgetting, the cheap tools still win.** In the [merging post](/2026/03/08/model-merging-after-post-training/), interpolating the SFT weights back toward the base (WiSE-FT, α = 0.25) kept about two thirds of the gain with no measurable forgetting, and costs nothing to compute.
 
 ## Limitations
 
