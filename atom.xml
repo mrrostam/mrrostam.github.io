@@ -10,7 +10,27 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-12-12T05:17:11.114Z</updated>
+  <updated>2026-12-12T11:04:56.189Z</updated>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <category term="speech" scheme="https://mrrostam.github.io/tags/speech/"/>
+    <category term="asr" scheme="https://mrrostam.github.io/tags/asr/"/>
+    <category term="ctc" scheme="https://mrrostam.github.io/tags/ctc/"/>
+    <id>https://mrrostam.github.io/2026/12/12/speech-3-deepspeech2-librispeech/</id>
+    <link href="https://mrrostam.github.io/2026/12/12/speech-3-deepspeech2-librispeech/"/>
+    <published>2026-12-12T18:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p><a href="/2026/12/11/speech-2-ctc-from-first-principles/">Part 2</a> trained a CTC speller on 35 words and found that it memorized words instead of learning letters. With a tiny vocabulary, that is the easy solution. The fix is more varied speech: enough different sentences, speakers and words that memorizing stops working.</p>
+<p>This post trains a DeepSpeech2-style model (Amodei et al., 2016) on the 100-hour clean training set of LibriSpeech. It’s a stack of convolutions and bidirectional LSTMs, trained with CTC on characters. It’s the first model in the series that transcribes real sentences. With greedy decoding and no language model it reaches <strong>13.8% word error rate (WER) on test-clean</strong> and 37.6% on test-other. It trained in 2.9 hours on one laptop GPU.</p>]]>
+    </summary>
+    <title>Speech Models, Part 3: A DeepSpeech2-Style Recognizer on 100 Hours of LibriSpeech</title>
+    <updated>2026-12-12T11:04:56.189Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Reza Rostam</name>
@@ -30,7 +50,7 @@
 <p>It didn’t. On SQL, OPD learned the task as well as SFT, and forgot as much as SFT did, or slightly more. This post shows the experiment and explains why: on-policy sampling only decides <em>where</em> the model is trained. <em>Where it ends up</em> is set by the teacher.</p>]]>
     </summary>
     <title>On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?</title>
-    <updated>2026-12-12T05:17:11.114Z</updated>
+    <updated>2026-12-12T11:04:56.188Z</updated>
   </entry>
   <entry>
     <author>
@@ -56,7 +76,7 @@
 <p>Then it trains a small model to spell words and looks at what CTC actually learns, including two behaviours that surprise most people.</p>]]>
     </summary>
     <title>Speech Models, Part 2: CTC from First Principles</title>
-    <updated>2026-12-12T05:17:11.114Z</updated>
+    <updated>2026-12-12T11:04:56.189Z</updated>
   </entry>
   <entry>
     <author>
@@ -75,7 +95,7 @@
 <p>This post trains a keyword spotter on Speech Commands with a 25k-parameter CNN. Then it tests the model the way it would be used, on a continuous stream of audio, and that’s where most of the lessons are.</p>]]>
     </summary>
     <title>Speech Models, Part 1: Keyword Spotting from Scratch</title>
-    <updated>2026-12-12T05:17:11.114Z</updated>
+    <updated>2026-12-12T11:04:56.189Z</updated>
   </entry>
   <entry>
     <author>
@@ -94,7 +114,7 @@
 <p>Before any model, three things need to be clear: what audio looks like to a computer, what features we feed a model, and why speech recognition has a problem that most text tasks don’t, namely <strong>alignment</strong>.</p>]]>
     </summary>
     <title>Speech Models, Part 0: Audio, Features, and the Alignment Problem</title>
-    <updated>2026-12-12T05:17:11.114Z</updated>
+    <updated>2026-12-12T11:04:56.188Z</updated>
   </entry>
   <entry>
     <author>
@@ -115,7 +135,7 @@
 <p>I implemented SDFT from scratch in PyTorch and ran it against SFT on two tasks. On one it behaved as advertised. On the other it collapsed into refusing to answer. Tracking down why, and fixing it with a one-line change, taught me more than the success did.</p>]]>
     </summary>
     <title>Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks</title>
-    <updated>2026-12-12T05:17:11.114Z</updated>
+    <updated>2026-12-12T11:04:56.188Z</updated>
   </entry>
   <entry>
     <author>
@@ -135,7 +155,7 @@
 <p>Model merging tackles both problems with plain arithmetic on weights. No data and no gradients: you add, scale, and prune parameter differences. This post runs the main merging methods on a real setup and reports what they actually did.</p>]]>
     </summary>
     <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
-    <updated>2026-12-12T05:17:11.114Z</updated>
+    <updated>2026-12-12T11:04:56.188Z</updated>
   </entry>
   <entry>
     <author>

@@ -11,7 +11,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/adaptive-optics/index.html</loc>
+    <loc>https://mrrostam.github.io/teaching/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -20,7 +20,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/teaching/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/adaptive-optics/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -110,6 +110,42 @@
   </url>
   
   <url>
+    <loc>https://mrrostam.github.io/2026/12/11/speech-1-keyword-spotting/</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/12/11/speech-2-ctc-from-first-principles/</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/12/12/speech-3-deepspeech2-librispeech/</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/courses/index.html</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://mrrostam.github.io/2026/12/10/model-merging-after-post-training/</loc>
     
     <lastmod>2026-12-12</lastmod>
@@ -137,34 +173,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2026/12/11/speech-1-keyword-spotting/</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/12/11/speech-2-ctc-from-first-principles/</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/2026/12/11/speech-0-audio-features-alignment/</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/courses/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -280,6 +289,13 @@
   </url>
   
   <url>
+    <loc>https://mrrostam.github.io/tags/deployment/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://mrrostam.github.io/tags/post-training/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
@@ -288,13 +304,6 @@
   
   <url>
     <loc>https://mrrostam.github.io/tags/model-merging/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/tags/deployment/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -336,14 +345,14 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/keyword-spotting/</loc>
+    <loc>https://mrrostam.github.io/tags/asr/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/asr/</loc>
+    <loc>https://mrrostam.github.io/tags/keyword-spotting/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
