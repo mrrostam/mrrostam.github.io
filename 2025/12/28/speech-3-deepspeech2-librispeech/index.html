@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>Speech Models, Part 1: Keyword Spotting from Scratch - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="“Hey Siri”, “Alexa”, “OK Google”: before any assistant recognizes a sentence, a tiny model has to notice that someone said the wake word. It runs on every second of audio, all day, often on a low-powe"><meta property="og:type" content="article"><meta property="og:title" content="Speech Models, Part 1: Keyword Spotting from Scratch"><meta property="og:url" content="https://mrrostam.github.io/2025/04/13/speech-1-keyword-spotting/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="“Hey Siri”, “Alexa”, “OK Google”: before any assistant recognizes a sentence, a tiny model has to notice that someone said the wake word. It runs on every second of audio, all day, often on a low-powe"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2025-04-13T17:00:00.000Z"><meta property="article:modified_time" content="2026-12-12T12:05:07.437Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="speech"><meta property="article:tag" content="keyword-spotting"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2025/04/13/speech-1-keyword-spotting/"},"headline":"Speech Models, Part 1: Keyword Spotting from Scratch","image":["https://mrrostam.github.io/images/kws/training.png","https://mrrostam.github.io/images/kws/per-class.png","https://mrrostam.github.io/images/kws/stream-tradeoff.png"],"datePublished":"2025-04-13T17:00:00.000Z","dateModified":"2026-12-12T12:05:07.437Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"“Hey Siri”, “Alexa”, “OK Google”: before any assistant recognizes a sentence, a tiny model has to notice that someone said the wake word. It runs on every second of audio, all day, often on a low-powe"}</script><link rel="canonical" href="https://mrrostam.github.io/2025/04/13/speech-1-keyword-spotting/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>Speech Models, Part 3: A DeepSpeech2-Style Recognizer on 100 Hours of LibriSpeech - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="Part 2 trained a CTC speller on 35 words and found that it memorized words instead of learning letters. With a tiny vocabulary, that is the easy solution. The fix is more varied speech: enough differe"><meta property="og:type" content="article"><meta property="og:title" content="Speech Models, Part 3: A DeepSpeech2-Style Recognizer on 100 Hours of LibriSpeech"><meta property="og:url" content="https://mrrostam.github.io/2025/12/28/speech-3-deepspeech2-librispeech/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="Part 2 trained a CTC speller on 35 words and found that it memorized words instead of learning letters. With a tiny vocabulary, that is the easy solution. The fix is more varied speech: enough differe"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2025-12-28T18:00:00.000Z"><meta property="article:modified_time" content="2026-12-12T12:09:38.052Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="speech"><meta property="article:tag" content="asr"><meta property="article:tag" content="ctc"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2025/12/28/speech-3-deepspeech2-librispeech/"},"headline":"Speech Models, Part 3: A DeepSpeech2-Style Recognizer on 100 Hours of LibriSpeech","image":["https://mrrostam.github.io/images/ds2/training.png","https://mrrostam.github.io/images/ds2/utterance.png"],"datePublished":"2025-12-28T18:00:00.000Z","dateModified":"2026-12-12T12:09:38.052Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"Part 2 trained a CTC speller on 35 words and found that it memorized words instead of learning letters. With a tiny vocabulary, that is the easy solution. The fix is more varied speech: enough differe"}</script><link rel="canonical" href="https://mrrostam.github.io/2025/12/28/speech-3-deepspeech2-librispeech/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
     document.documentElement.classList.add('is-animating');
 }</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
       restartOnPushState: false,
@@ -159,222 +159,271 @@ mjx-container[display="true"] {
 mjx-container[display="true"] + br {
   display: none;
 }
-</style></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2025-04-13T17:00:00.000Z" title="2025-04-13 10:00:00">2025-04-13</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-12T12:05:07.437Z" title="2026-12-12 04:05:07">2026-12-12</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">9 minutes read (About 1411 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">Speech Models, Part 1: Keyword Spotting from Scratch</h1><div class="content"><p>“Hey Siri”, “Alexa”, “OK Google”: before any assistant recognizes a sentence, a tiny model has to notice that someone said the wake word. It runs on every second of audio, all day, often on a low-power chip. That makes keyword spotting the best first speech model to build. The task is a fixed-size classification problem, so there’s no alignment to solve yet, but it forces you to care about what real deployments care about: model size, latency, noise, and false alarms.</p>
-<p>This post trains a keyword spotter on Speech Commands with a 25k-parameter CNN. Then it tests the model the way it would be used, on a continuous stream of audio, and that’s where most of the lessons are.</p>
+</style></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2025-12-28T18:00:00.000Z" title="2025-12-28 10:00:00">2025-12-28</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-12T12:09:38.052Z" title="2026-12-12 04:09:38">2026-12-12</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">14 minutes read (About 2026 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">Speech Models, Part 3: A DeepSpeech2-Style Recognizer on 100 Hours of LibriSpeech</h1><div class="content"><p><a href="/2025/12/09/speech-2-ctc-from-first-principles/">Part 2</a> trained a CTC speller on 35 words and found that it memorized words instead of learning letters. With a tiny vocabulary, that is the easy solution. The fix is more varied speech: enough different sentences, speakers and words that memorizing stops working.</p>
+<p>This post trains a DeepSpeech2-style model (Amodei et al., 2016) on the 100-hour clean training set of LibriSpeech. It’s a stack of convolutions and bidirectional LSTMs, trained with CTC on characters. It’s the first model in the series that transcribes real sentences. With greedy decoding and no language model it reaches <strong>13.8% word error rate (WER) on test-clean</strong> and 37.6% on test-other. It trained in 2.9 hours on one laptop GPU.</p>
 <span id="more"></span>
 
-<p>This is Part 1 of the speech series. <a href="/2025/03/16/speech-0-audio-features-alignment/">Part 0</a> built the log-mel front end used here.</p>
-<h2><span id="the-data-speech-commands-v2">The data: Speech Commands v2</span><a href="#the-data-speech-commands-v2" class="header-anchor"></a></h2><p>Google’s Speech Commands v2 (Warden, 2018) has 105,829 one-second clips of 35 words spoken by 2,618 people:</p>
-<ul>
-<li>Command words: “yes”, “no”, “up”, “down”, “left”, “right”, “on”, “off”, “stop”, “go”.</li>
-<li>Digits: “zero” to “nine”.</li>
-<li>Fillers: “bed”, “bird”, “cat”, “dog”, “happy”, “house”, “marvin”, “sheila”, “tree”, “wow”, “backward”, “forward”, “follow”, “learn”, “visual”.</li>
-</ul>
-<p>It comes with fixed validation and test lists split by speaker, so no voice appears in both training and test.</p>
-<p>I added a 36th class, <strong>silence</strong>, built from the dataset’s background-noise recordings. An always-on model must be able to say “nothing here”. I also split the noise by <em>type</em>:</p>
-<ul>
-<li><strong>Training silence:</strong> dishes, a cat, an exercise bike, and white noise.</li>
-<li><strong>Test silence:</strong> a running tap and pink noise, never seen in training.</li>
-</ul>
-<p>That split turned out to matter.</p>
+<h2><span id="the-data">The data</span><a href="#the-data" class="header-anchor"></a></h2><p>LibriSpeech (Panayotov et al., 2015) is read English audiobooks from LibriVox, at 16 kHz, with book text aligned to the audio. The standard splits:</p>
 <table>
 <thead>
 <tr>
 <th>Split</th>
-<th>Clips</th>
+<th>Hours</th>
+<th>Utterances</th>
+<th>What it is</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Train</td>
-<td>84,843 words + 4,000 silence</td>
+<td>train-clean-100</td>
+<td>100.6</td>
+<td>28,539</td>
+<td>the training set used here</td>
 </tr>
 <tr>
-<td>Validation</td>
-<td>9,981 + 400</td>
+<td>dev-clean</td>
+<td>5.4</td>
+<td>2,703</td>
+<td>validation, scored every epoch</td>
 </tr>
 <tr>
-<td>Test</td>
-<td>11,005 + 400</td>
+<td>test-clean</td>
+<td>5.4</td>
+<td>2,620</td>
+<td>speakers with lower WER in the dataset authors’ baseline</td>
+</tr>
+<tr>
+<td>test-other</td>
+<td>5.3</td>
+<td>2,939</td>
+<td>speakers with higher WER: accents, noise, harder recordings</td>
 </tr>
 </tbody></table>
-<h2><span id="the-model-a-depthwise-separable-cnn">The model: a depthwise-separable CNN</span><a href="#the-model-a-depthwise-separable-cnn" class="header-anchor"></a></h2><p>Keyword-spotting models treat the log-mel features (40 bins × 101 frames per second) as a small image. The workhorse design for tiny devices is the <strong>depthwise-separable CNN</strong> from “Hello Edge” (Zhang et al., 2017). It splits each 3×3 convolution into:</p>
-<ul>
-<li>a per-channel spatial filter (depthwise), and</li>
-<li>a 1×1 channel mixer (pointwise).</li>
-</ul>
-<p>That costs about 9× fewer multiplications than a regular convolution.</p>
-<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">DSCNN</span>(nn.Module):</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, n_classes, width=<span class="number">64</span>, n_blocks=<span class="number">4</span>, n_mels=<span class="number">40</span></span>):</span><br><span class="line">        <span class="built_in">super</span>().__init__()</span><br><span class="line">        <span class="variable language_">self</span>.front = LogMel(n_mels=n_mels)               <span class="comment"># from Part 0</span></span><br><span class="line">        <span class="variable language_">self</span>.stem = nn.Sequential(nn.Conv2d(<span class="number">1</span>, width, (<span class="number">10</span>, <span class="number">4</span>), stride=<span class="number">2</span>, padding=(<span class="number">5</span>, <span class="number">1</span>), bias=<span class="literal">False</span>),</span><br><span class="line">                                  nn.BatchNorm2d(width), nn.ReLU())</span><br><span class="line">        blocks = []</span><br><span class="line">        <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="built_in">range</span>(n_blocks):</span><br><span class="line">            blocks += [nn.Conv2d(width, width, <span class="number">3</span>, padding=<span class="number">1</span>, groups=width, bias=<span class="literal">False</span>),  <span class="comment"># depthwise</span></span><br><span class="line">                       nn.BatchNorm2d(width), nn.ReLU(),</span><br><span class="line">                       nn.Conv2d(width, width, <span class="number">1</span>, bias=<span class="literal">False</span>),                          <span class="comment"># pointwise</span></span><br><span class="line">                       nn.BatchNorm2d(width), nn.ReLU()]</span><br><span class="line">        <span class="variable language_">self</span>.blocks = nn.Sequential(*blocks)</span><br><span class="line">        <span class="variable language_">self</span>.head = nn.Linear(width, n_classes)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, wav</span>):</span><br><span class="line">        x = <span class="variable language_">self</span>.front(wav)                                <span class="comment"># (B, 40, 101)</span></span><br><span class="line">        x = (x - x.mean((<span class="number">1</span>, <span class="number">2</span>), keepdim=<span class="literal">True</span>)) / (x.std((<span class="number">1</span>, <span class="number">2</span>), keepdim=<span class="literal">True</span>) + <span class="number">1e-5</span>)</span><br><span class="line">        x = <span class="variable language_">self</span>.blocks(<span class="variable language_">self</span>.stem(x.unsqueeze(<span class="number">1</span>)))</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.head(x.mean(dim=(<span class="number">2</span>, <span class="number">3</span>)))               <span class="comment"># global average pool</span></span><br></pre></td></tr></table></figure>
-
-<p>The model takes raw audio and computes features on the GPU itself, so augmentation can happen on the waveform.</p>
-<p>I trained two sizes:</p>
-<ul>
-<li><strong>Small:</strong> 64 channels, 4 blocks, 24,740 parameters.</li>
-<li><strong>Medium:</strong> 172 channels, 5 blocks, 172,552 parameters.</li>
-</ul>
-<p><strong>Training recipe:</strong> 40 epochs, AdamW with a one-cycle schedule, label smoothing 0.1, and three augmentations:</p>
-<ul>
-<li>a random time shift of up to ±100 ms;</li>
-<li>background noise mixed in 80% of the time, at up to 10% volume;</li>
-<li>SpecAugment-style masking (two frequency bands and two time spans zeroed per example).</li>
-</ul>
-<p>The noise augmentation matters most: the clean recordings are nothing like a kitchen.</p>
-<h2><span id="results-on-the-test-set">Results on the test set</span><a href="#results-on-the-test-set" class="header-anchor"></a></h2><table>
+<p>“Clean” and “other” are not noise levels. Panayotov et al. ran an existing recognizer over every speaker and split them by its error rate. “Other” means <em>harder for a 2015 system</em>, which in practice means more accented, faster or lower-quality recordings.</p>
+<p>I dropped the 51 training utterances longer than 17 seconds, which leaves 28,488 utterances and 100.3 hours. Transcripts are lowercased; the output alphabet is 26 letters, space, apostrophe and the CTC blank, 29 symbols in all.</p>
+<h2><span id="the-model">The model</span><a href="#the-model" class="header-anchor"></a></h2><p>DeepSpeech2 replaced the hand-built pipelines of its time (acoustic model, pronunciation dictionary, decoder) with a single network trained end to end with CTC. Its recipe is a few 2-D convolutions over the spectrogram, a deep stack of bidirectional recurrent layers, and a linear layer to characters. My version is smaller than the paper’s, but has the same shape:</p>
+<table>
 <thead>
 <tr>
-<th>Model</th>
+<th>Stage</th>
+<th>What it does</th>
+<th>Output per 1 s of audio</th>
 <th>Parameters</th>
-<th>Test accuracy</th>
-<th>Silence accuracy</th>
-<th>CPU latency (1 thread)</th>
-<th>Training time (RTX 3080)</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Small</td>
-<td>25k</td>
-<td>94.2%</td>
-<td><strong>84.2%</strong></td>
-<td><strong>1.6 ms</strong></td>
-<td>13 min</td>
+<td>Log-mel front end</td>
+<td>25 ms windows, 10 ms hop, 80 mel bins (<a href="/2025/11/08/speech-0-audio-features-alignment/">Part 0</a>); normalized per utterance</td>
+<td>100 frames × 80</td>
+<td>0</td>
 </tr>
 <tr>
-<td>Medium</td>
-<td>173k</td>
-<td><strong>95.5%</strong></td>
-<td>55.0%</td>
-<td>6.8 ms</td>
-<td>43 min</td>
+<td>Conv 1</td>
+<td>32 filters, 11 × 41 (time × frequency), stride 2 × 2</td>
+<td>50 × 40 × 32</td>
+<td></td>
+</tr>
+<tr>
+<td>Conv 2</td>
+<td>32 filters, 11 × 21, stride 1 × 2</td>
+<td>50 × 20 × 32</td>
+<td>251 K (both)</td>
+</tr>
+<tr>
+<td>5 × BiLSTM</td>
+<td>512 units per direction</td>
+<td>50 × 1,024</td>
+<td>29.9 M</td>
+</tr>
+<tr>
+<td>LayerNorm + linear</td>
+<td>to 29 symbols</td>
+<td>50 × 29</td>
+<td>32 K</td>
 </tr>
 </tbody></table>
-<p>Latency is for one 1-second window at batch size 1 on a single CPU thread, which is roughly what an embedded deployment would see.</p>
-<p><img src="/images/kws/training.png" alt="Validation accuracy per epoch"></p>
-<p>Both reach good accuracy quickly. Published small models report around 96–98% on the 35-word task (for example BC-ResNet, Kim et al., 2021), with their own setups and no silence class, so these numbers are in the expected range. The small model is 7× smaller and 4× faster, for 1.3 points less accuracy.</p>
-<p>The errors are what you’d expect from a model that hears, rather than reads:</p>
+<p>Total: <strong>30.2 million parameters</strong>, 99% of them in the LSTMs. The convolutions halve the frame rate to one output every 20 ms. Part 0 measured about 7 frames per character at 10 ms, so that leaves about 3.5 output frames per character: enough room for CTC’s blanks and repeated letters.</p>
+<p>The convolutions use a clipped ReLU, <mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: -0.566ex;" xmlns="http://www.w3.org/2000/svg" width="18.202ex" height="2.262ex" role="img" focusable="false" viewbox="0 -750 8045.3 1000"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mo"><path data-c="6D" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"/><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(833,0)"/><path data-c="6E" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" transform="translate(1111,0)"/></g><g data-mml-node="mo" transform="translate(1667,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"/></g><g data-mml-node="mo" transform="translate(2056,0)"><path data-c="6D" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"/><path data-c="61" d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"/><path data-c="78" d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"/></g><g data-mml-node="mo" transform="translate(3917,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"/></g><g data-mml-node="mi" transform="translate(4306,0)"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"/></g><g data-mml-node="mo" transform="translate(4878,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"/></g><g data-mml-node="mn" transform="translate(5322.7,0)"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"/></g><g data-mml-node="mo" transform="translate(5822.7,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"/></g><g data-mml-node="mo" transform="translate(6211.7,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"/></g><g data-mml-node="mn" transform="translate(6656.3,0)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"/><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(500,0)"/></g><g data-mml-node="mo" transform="translate(7656.3,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"/></g></g></g></svg></mjx-container>, as in DeepSpeech2, with batch norm after each one. The LSTMs read packed sequences, so padding never leaks into the recurrence.</p>
+<h2><span id="three-training-tricks">Three training tricks</span><a href="#three-training-tricks" class="header-anchor"></a></h2><p><strong>Length-bucketed batches.</strong> Utterances range from 1 to 17 seconds. Padding a 2-second clip to 17 seconds wastes most of the batch. I sort utterances by length, cut the sorted list into batches capped at 320 seconds of audio each, and shuffle the order of the batches. A batch is roughly 20 long utterances or 150 short ones, and padding stays small.</p>
+<p><strong>SortaGrad.</strong> DeepSpeech2 found that CTC training is unstable early on, when the model is random and long utterances produce huge losses. Their fix is a curriculum: in the first epoch, present batches from shortest to longest. After that, shuffle as usual. It’s a free trick and it also means that if the longest batch is going to run out of GPU memory, you find out at the end of epoch 1 instead of hours in.</p>
+<p><strong>SpecAugment.</strong> Park et al. (2019) showed that a very simple augmentation, applied directly to the log-mel spectrogram, works better than many audio-level ones. During training, each utterance gets two frequency masks (up to 27 mel bins each) and two time masks (up to 40 frames, 0.4 s, each). Masked values are set to zero, which after per-utterance normalization is the average level. The model has to recognize speech with parts of the spectrum and short stretches of time missing. The ablation below measures how much this matters.</p>
+<p>The rest is standard: AdamW with weight decay 0.01, a one-cycle learning-rate schedule peaking at 1e-3, gradient clipping at 5, bf16 autocast, 30 epochs.</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> ep <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">30</span>):</span><br><span class="line">    <span class="keyword">for</span> idx <span class="keyword">in</span> batches(train, max_samples=<span class="number">16000</span> * <span class="number">320</span>, shuffle=<span class="literal">True</span>, rng=rng, sort_first=(ep == <span class="number">0</span>)):</span><br><span class="line">        wav, lens, texts = collate(train, idx)</span><br><span class="line">        <span class="keyword">with</span> torch.autocast(<span class="string">"cuda"</span>, dtype=torch.bfloat16):</span><br><span class="line">            log_probs, out_lens = model(wav.cuda(), lens.cuda(), specaug=<span class="literal">True</span>)</span><br><span class="line">        targets = [encode(t) <span class="keyword">for</span> t <span class="keyword">in</span> texts]</span><br><span class="line">        loss = F.ctc_loss(log_probs.transpose(<span class="number">0</span>, <span class="number">1</span>), torch.tensor(<span class="built_in">sum</span>(targets, [])), out_lens,</span><br><span class="line">                          torch.tensor([<span class="built_in">len</span>(t) <span class="keyword">for</span> t <span class="keyword">in</span> targets]), blank=<span class="number">0</span>, zero_infinity=<span class="literal">True</span>)</span><br><span class="line">        opt.zero_grad(); loss.backward()</span><br><span class="line">        nn.utils.clip_grad_norm_(model.parameters(), <span class="number">5.0</span>)</span><br><span class="line">        opt.step(); sched.step()</span><br></pre></td></tr></table></figure>
+
+<p><code>zero_infinity=True</code> matters here. If a target is longer than the number of output frames allows, the CTC loss is infinite and one such example would wipe out the whole batch. With this flag, PyTorch zeroes those losses instead.</p>
+<h2><span id="results">Results</span><a href="#results" class="header-anchor"></a></h2><p><img src="/images/ds2/training.png" alt="dev-clean WER per epoch, with and without SpecAugment. With it: 81% after epoch 1, 20.5% after epoch 10, 13.1% after epoch 30. Without it: ahead until epoch 7, then levels off at 15.8%"></p>
+<p>An epoch took about 6 minutes on an RTX 3080 Laptop GPU, so the full run took 2.9 hours. The model reads words after one epoch (dev WER 81%, character error rate 36%), passes 20% WER at epoch 11, and is still improving slowly at epoch 30.</p>
 <table>
 <thead>
 <tr>
-<th>Most common mistakes (small model)</th>
-<th>Count</th>
+<th>Test set</th>
+<th>WER</th>
+<th>CER</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>silence → “two”</td>
-<td>30</td>
+<td>dev-clean</td>
+<td>13.1%</td>
+<td>4.2%</td>
 </tr>
 <tr>
-<td>“tree” → “three”</td>
-<td>25</td>
+<td>test-clean</td>
+<td><strong>13.8%</strong></td>
+<td>4.4%</td>
 </tr>
 <tr>
-<td>“forward” → “four”</td>
-<td>17</td>
-</tr>
-<tr>
-<td>“go” → “no”</td>
-<td>15</td>
-</tr>
-<tr>
-<td>“forward” → “follow”</td>
-<td>12</td>
+<td>test-other</td>
+<td><strong>37.6%</strong></td>
+<td>15.7%</td>
 </tr>
 </tbody></table>
-<p>“Tree” vs “three” and “forward” vs “four” are near-homophones. Many people pronounce “three” with almost no “h”. These pairs are why real wake words are chosen to be long and phonetically distinctive. “Alexa” has three syllables and unusual sounds. “Go” would be a terrible wake word.</p>
-<p><img src="/images/kws/per-class.png" alt="Per-word test accuracy for the medium model"></p>
-<h2><span id="the-surprise-the-bigger-model-is-worse-at-silence">The surprise: the bigger model is worse at silence</span><a href="#the-surprise-the-bigger-model-is-worse-at-silence" class="header-anchor"></a></h2><p>The medium model is more accurate on words but <strong>much worse on silence</strong>: 55% vs 84%. Its most common error is labeling the unseen noise as “eight” (84 of the 400 silence clips).</p>
-<p>This is the held-out noise split at work. The test silence uses noise types the model never heard during training. The bigger model fit the four training noises more closely and generalized worse to new ones. The aggregate accuracy hides this completely: 400 silence clips out of 11,405 barely move the average.</p>
-<p>In a product this would be a serious bug. A tap or a fan running continuously in someone’s kitchen would trigger the device again and again. The fix is more varied noise data, not a bigger model, and it’s a good reminder to evaluate on conditions your training data doesn’t cover.</p>
-<h2><span id="testing-it-like-a-real-device-an-always-on-stream">Testing it like a real device: an always-on stream</span><a href="#testing-it-like-a-real-device-an-always-on-stream" class="header-anchor"></a></h2><p>Classification accuracy on pre-cut 1-second clips is not how a keyword spotter is used. A real one sees a continuous stream and has to decide, every few milliseconds, whether a keyword just happened.</p>
-<p>So I built a 30-minute test stream:</p>
-<ul>
-<li>600 test words, placed at random gaps of 1–3 seconds;</li>
-<li>the held-out background noise (running tap and pink noise) underneath the whole stream.</li>
-</ul>
-<p>The detector:</p>
-<ol>
-<li>slides a 1-second window every 100 ms;</li>
-<li>averages the model’s probabilities over 3 consecutive windows;</li>
-<li>fires when a keyword’s averaged probability crosses a threshold;</li>
-<li>then ignores the next second, so it doesn’t fire twice on one word.</li>
-</ol>
-<p>A detection is a <strong>hit</strong> if it names the right word while that word is playing. Anything else is a <strong>false alarm</strong>.</p>
-<p><img src="/images/kws/stream-tradeoff.png" alt="Recall vs false alarms per hour for both models"></p>
+<p>All greedy decoding: take the most likely symbol at each 20 ms frame, merge repeats, drop blanks. No beam search, no language model.</p>
+<p>For scale, the DeepSpeech2 paper reports 5.3% on test-clean and 13.3% on test-other. That model trained on about 12,000 hours of English (120 times more data), and decoded with beam search and an n-gram language model. On 100 hours with greedy decoding, 13.8% is a reasonable result for this architecture. The gap to test-other is the bigger story, and I come back to it below.</p>
+<p><strong>Speed.</strong> Inference is fast. On the GPU the model transcribes all of test-clean at about <strong>3,000× real time</strong> (RTFx: seconds of audio per second of compute). On the CPU, one utterance at a time in fp32, it runs at 12× real time on 1 thread and 74× on 8 threads. The CPU numbers were measured while the GPU was training the ablation run, so treat them as lower bounds.</p>
+<h2><span id="what-the-model-gets-wrong">What the model gets wrong</span><a href="#what-the-model-gets-wrong" class="header-anchor"></a></h2><p>Some test-clean examples (reference above, model output below):</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">REF  he hoped there would be stew for dinner turnips and carrots and bruised potatoes and fat mutton pieces</span><br><span class="line">     to be ladled out in thick peppered flour fattened sauce</span><br><span class="line">HYP  he hoped there would be stew for dinner turnips and carots and bruised potatoes and fat mutton pieces</span><br><span class="line">     to be ladled out and thick peppered flower faten sauce</span><br><span class="line"></span><br><span class="line">REF  stuff it into you his belly counselled him</span><br><span class="line">HYP  stuff at into you his belly counseled him</span><br><span class="line"></span><br><span class="line">REF  hello bertie any good in your mind</span><br><span class="line">HYP  hellowberty any good in your mind</span><br></pre></td></tr></table></figure>
+
+<p>And from test-other:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">REF  there's iron they say in all our blood and a grain or two perhaps is good</span><br><span class="line">HYP  theesezan they say in all aublood and a grain or twohaps is good</span><br><span class="line"></span><br><span class="line">REF  margaret said mister hale as he returned from showing his guest downstairs i could not help watching your face</span><br><span class="line">HYP  mygaret said mister hill as he returned from showing his gisfounce dis i could ot help what an your face</span><br></pre></td></tr></table></figure>
+
+<p>The model spells by ear. “carots”, “faten”, “brofels” for “brothels”: the sounds are right and the spelling is wrong. “flour” becomes “flower”, which sounds identical. “counselled” becomes “counseled”, the American spelling of the same word, and it still counts as a full word error. Nothing in a character-level CTC model knows which strings are English words.</p>
+<p>I counted this over the full test sets:</p>
 <table>
 <thead>
 <tr>
-<th>Threshold</th>
-<th>Small: recall</th>
-<th>Small: false alarms/hour</th>
-<th>Medium: recall</th>
-<th>Medium: false alarms/hour</th>
+<th></th>
+<th>test-clean</th>
+<th>test-other</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>0.5</td>
-<td>86.3%</td>
-<td>46.5</td>
-<td>92.0%</td>
-<td>54.6</td>
+<td>Word errors (substitutions + deletions + insertions)</td>
+<td>7,241</td>
+<td>19,675</td>
 </tr>
 <tr>
-<td>0.6</td>
-<td>79.7%</td>
-<td>28.3</td>
-<td>91.0%</td>
-<td>26.3</td>
+<td>Share that are substitutions</td>
+<td>83%</td>
+<td>82%</td>
 </tr>
 <tr>
-<td>0.7</td>
-<td>75.0%</td>
-<td>14.2</td>
-<td>86.2%</td>
-<td>8.1</td>
+<td>Substitutions within 2 letters of the right word</td>
+<td><strong>66%</strong></td>
+<td>50%</td>
 </tr>
 <tr>
-<td>0.8</td>
-<td>63.8%</td>
-<td>6.1</td>
-<td>76.3%</td>
-<td>4.0</td>
+<td>Output words that never occur in the training transcripts</td>
+<td><strong>7.0%</strong></td>
+<td>18.5%</td>
 </tr>
 <tr>
-<td>0.9</td>
-<td>48.7%</td>
-<td>2.0</td>
-<td>53.5%</td>
-<td>2.0</td>
-</tr>
-<tr>
-<td>0.95</td>
-<td>30.5%</td>
-<td>0.0</td>
-<td>27.2%</td>
-<td>0.0</td>
+<td>Reference words that never occur in the training transcripts</td>
+<td>2.4%</td>
+<td>2.8%</td>
 </tr>
 </tbody></table>
-<p>Even the better model would be unusable as a wake-word detector at these settings. Consumer devices target well under one false alarm per <em>day</em> (or per several days) while catching around 95% of real wake words. Here, 8 false alarms per hour still misses one keyword in seven.</p>
-<p>Several things separate this toy from a product:</p>
-<ul>
-<li><strong>One target word, not 35.</strong> A wake-word model only has to separate one word from everything else, which is a much easier boundary than 35 similar words.</li>
-<li><strong>Far more negative data.</strong> Products train on thousands of hours of non-wake-word speech, TV, music and household noise, because false alarms come from the long tail.</li>
-<li><strong>Calibrated thresholds.</strong> Thresholds are tuned on hours of realistic negative audio, not on clean test clips.</li>
-<li><strong>A second stage.</strong> Many systems confirm a detection with a bigger model, on the device or in the cloud, before waking up.</li>
-</ul>
-<p>The stream test also changes which model looks better. On clean clips the medium model was ahead by 1.3 points. On the stream, at the same false-alarm rate of about 4–6 per hour, it catches 76% of keywords vs 64%. At very strict thresholds (0.9 and above) the two are equal. The right comparison is the whole curve at the false-alarm rate you can tolerate, not one accuracy number.</p>
+<p>Two thirds of the substitutions on test-clean are near misses, within two character edits of the correct word. And 7% of the words the model writes don’t occur anywhere in the 33,798-word training vocabulary, almost three times the rate at which the <em>reference</em> text contains such words. Most of those are invented spellings.</p>
+<p>The most common substitutions are short function words: “and” ↔ “in” (115 times), “and” → “an” (36), “the” → “a” (25), “is” → “as” (20). These are spoken quickly and unstressed, and acoustically almost identical; only the surrounding words tell them apart.</p>
+<p>Both kinds of error are what a <strong>language model</strong> fixes. A model of which words exist, and which words follow which, would reject “brofels” and pick “ladled out in thick” over “ladled out and thick” from context alone. That is Part 4.</p>
+<h3><span id="short-utterances-are-harder">Short utterances are harder</span><a href="#short-utterances-are-harder" class="header-anchor"></a></h3><table>
+<thead>
+<tr>
+<th>Utterance length</th>
+<th>test-clean WER</th>
+<th>test-other WER</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>under 5 s</td>
+<td>16.0%</td>
+<td>41.3%</td>
+</tr>
+<tr>
+<td>5–10 s</td>
+<td>13.8%</td>
+<td>37.1%</td>
+</tr>
+<tr>
+<td>10–15 s</td>
+<td>12.8%</td>
+<td>35.8%</td>
+</tr>
+<tr>
+<td>over 15 s</td>
+<td>13.0%</td>
+<td>35.4%</td>
+</tr>
+</tbody></table>
+<p>A bidirectional LSTM uses context from the whole utterance, so a 3-second clip gives it less to work with. Short clips also have proportionally more words at the edges, where the context is one-sided.</p>
+<h3><span id="spaces-are-characters-too">Spaces are characters too</span><a href="#spaces-are-characters-too" class="header-anchor"></a></h3><p>The figure shows the model’s output on “hello bertie any good in your mind”, the example where it wrote “hellowberty”.</p>
+<p><img src="/images/ds2/utterance.png" alt="The input spectrogram, the per-frame probabilities of blank, space and letters, and the greedy output. A space spike reaches only 0.15 between &quot;hellow&quot; and &quot;berty&quot;, so blank wins and the words merge"></p>
+<p>As in Part 2, the output is peaky: mostly blank, with one-frame spikes for letters. Spaces are spikes too (orange), and the model has to decide where words begin and end without a dictionary. Between “hello” and “bertie” the space probability only reached 0.15, so blank won and the two words merged into one. That single missed space costs two word errors, one substitution and one deletion. A word-level language model would see that “hellowberty” isn’t a word.</p>
+<h2><span id="the-ablation-without-specaugment">The ablation: without SpecAugment</span><a href="#the-ablation-without-specaugment" class="header-anchor"></a></h2><p>To see what SpecAugment buys, I trained the same model again with it switched off: same data, seed, schedule and 30 epochs.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>With SpecAugment</th>
+<th>Without</th>
+<th>Relative change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>dev-clean WER</td>
+<td>13.1%</td>
+<td>15.8%</td>
+<td>+21%</td>
+</tr>
+<tr>
+<td>test-clean WER</td>
+<td><strong>13.8%</strong></td>
+<td>16.2%</td>
+<td>+18%</td>
+</tr>
+<tr>
+<td>test-other WER</td>
+<td><strong>37.6%</strong></td>
+<td>45.6%</td>
+<td>+21%</td>
+</tr>
+<tr>
+<td>test-clean CER</td>
+<td>4.4%</td>
+<td>5.4%</td>
+<td></td>
+</tr>
+<tr>
+<td>test-other CER</td>
+<td>15.7%</td>
+<td>20.1%</td>
+<td></td>
+</tr>
+<tr>
+<td>Training loss, last batches</td>
+<td>0.08–0.15</td>
+<td>0.000</td>
+<td></td>
+</tr>
+</tbody></table>
+<p>Without SpecAugment the model is <em>ahead</em> for the first 7 epochs. At epoch 1 its dev WER is 73% against 81%, because masked inputs make the training task harder. The curves cross at epoch 8. After that the unaugmented model improves more and more slowly and stops at epoch 27, while the augmented one keeps improving to the end.</p>
+<p>The training loss shows why. By epoch 30 the unaugmented model’s CTC loss on training batches is below 0.001, as the log prints it: it has memorized the 100 hours, transcript for transcript. With masks that change every epoch it can’t, and the training loss stays around 0.1.</p>
+<p>The biggest absolute gain is on test-other, 8 points. Masks that hide frequency bands and short stretches of time look a lot like what makes real recordings hard: a muffled microphone, a dropped syllable, a speaker who swallows a word. With only clean read speech to train on, that’s the closest thing to harder data the model ever sees.</p>
 <h2><span id="takeaways">Takeaways</span><a href="#takeaways" class="header-anchor"></a></h2><ul>
-<li>A 25k-parameter depthwise-separable CNN reaches 94% on 35 words plus silence in 13 minutes of training, and runs in 1.6 ms on one CPU thread.</li>
-<li>Near-homophones (“tree”/“three”, “forward”/“four”) dominate the errors. Wake words are long and distinctive for a reason.</li>
-<li>Hold out noise <em>types</em>, not just noise clips. The bigger model looked better on average and was much worse on unseen noise.</li>
-<li>Evaluate on a stream and report recall at a fixed false-alarm rate. Clip accuracy doesn’t tell you whether a device will wake up at the wrong moment.</li>
+<li>A 30-million-parameter conv + BiLSTM CTC model, trained for 2.9 hours on 100 hours of read speech, reaches 13.8% WER on test-clean and 37.6% on test-other with greedy decoding.</li>
+<li>SortaGrad and length-bucketed batches are free and make long training runs stable and efficient.</li>
+<li>SpecAugment is worth about 18–21% relative WER on 100 hours. Without it the model memorizes the training set (loss below 0.001) and stops improving after epoch 27.</li>
+<li>The model hears well and spells badly. Two thirds of its substitutions on test-clean are within two letters of the right word, and 7% of its output words aren’t in the training vocabulary.</li>
+<li>The remaining errors are mostly short function words, which only context can disambiguate.</li>
+<li>Test-other is much harder (37.6%). That’s a gap in the training data, which only has clean read speech, not something decoding will close.</li>
 </ul>
-<p><strong>Next:</strong> <a href="/2025/05/18/speech-2-ctc-from-first-principles/">Part 2</a> moves from fixed windows to sequences. The model has to output a <em>spelling</em>, and the alignment problem from Part 0 comes back.</p>
+<p><strong>Next:</strong> Part 4 keeps this exact model and changes only the decoder: from greedy, to a hand-written CTC prefix beam search, to beam search with a 4-gram language model. The analysis above predicts a large drop in WER on test-clean.</p>
 <h2><span id="references">References</span><a href="#references" class="header-anchor"></a></h2><ol>
-<li>Warden, P. “Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition.” 2018. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1804.03209">arXiv:1804.03209</a></li>
-<li>Zhang, Y., et al. “Hello Edge: Keyword Spotting on Microcontrollers.” 2017. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1711.07128">arXiv:1711.07128</a></li>
-<li>Kim, B., et al. “Broadcasted Residual Learning for Efficient Keyword Spotting.” Interspeech 2021. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2106.04140">arXiv:2106.04140</a></li>
+<li>Amodei, D., et al. “Deep Speech 2: End-to-End Speech Recognition in English and Mandarin.” ICML 2016. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1512.02595">arXiv:1512.02595</a></li>
+<li>Panayotov, V., Chen, G., Povey, D., and Khudanpur, S. “LibriSpeech: An ASR corpus based on public domain audio books.” ICASSP 2015. <a target="_blank" rel="noopener" href="https://www.openslr.org/12">OpenSLR 12</a></li>
 <li>Park, D. S., et al. “SpecAugment: A Simple Data Augmentation Method for Automatic Speech Recognition.” Interspeech 2019. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1904.08779">arXiv:1904.08779</a></li>
-<li>Howard, A. G., et al. “MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications.” 2017. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1704.04861">arXiv:1704.04861</a> (Depthwise-separable convolutions.)</li>
+<li>Hannun, A., et al. “Deep Speech: Scaling up end-to-end speech recognition.” 2014. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1412.5567">arXiv:1412.5567</a></li>
+<li>Graves, A., Fernández, S., Gomez, F., and Schmidhuber, J. “Connectionist Temporal Classification.” ICML 2006.</li>
 </ol>
-</div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/machine-learning/">machine-learning</a><a class="link-muted mr-2" rel="tag" href="/tags/pytorch/">pytorch</a><a class="link-muted mr-2" rel="tag" href="/tags/speech/">speech</a><a class="link-muted mr-2" rel="tag" href="/tags/keyword-spotting/">keyword-spotting</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-start"><a class="article-nav-prev level level-item link-muted" href="/2025/05/18/speech-2-ctc-from-first-principles/"><i class="level-item fas fa-chevron-left" aria-hidden="true"></i><span class="level-item">Speech Models, Part 2: CTC from First Principles</span></a></div><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2025/03/16/speech-0-audio-features-alignment/"><span class="level-item">Speech Models, Part 0: Audio, Features, and the Alignment Problem</span><i class="level-item fas fa-chevron-right" aria-hidden="true"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">Comments</h3><div class="giscus" id="giscus-thread"></div><script>(function () {
+</div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/machine-learning/">machine-learning</a><a class="link-muted mr-2" rel="tag" href="/tags/pytorch/">pytorch</a><a class="link-muted mr-2" rel="tag" href="/tags/speech/">speech</a><a class="link-muted mr-2" rel="tag" href="/tags/asr/">asr</a><a class="link-muted mr-2" rel="tag" href="/tags/ctc/">ctc</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-start"><a class="article-nav-prev level level-item link-muted" href="/2026/01/05/quantization-making-small-models-smaller/"><i class="level-item fas fa-chevron-left" aria-hidden="true"></i><span class="level-item">How LLM Quantization Actually Works</span></a></div><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2025/12/09/speech-2-ctc-from-first-principles/"><span class="level-item">Speech Models, Part 2: CTC from First Principles</span><i class="level-item fas fa-chevron-right" aria-hidden="true"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">Comments</h3><div class="giscus" id="giscus-thread"></div><script>(function () {
     var element = document.querySelector("head");
     if (!element) {
       return;
