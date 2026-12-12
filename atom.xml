@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-12-12T13:04:18.104Z</updated>
+  <updated>2026-12-12T14:23:55.099Z</updated>
   <entry>
     <author>
       <name>Reza Rostam</name>
@@ -30,7 +30,7 @@
 <p>It didn’t. On SQL, OPD learned the task as well as SFT, and forgot as much as SFT did, or slightly more. This post shows the experiment and explains why: on-policy sampling only decides <em>where</em> the model is trained. <em>Where it ends up</em> is set by the teacher.</p>]]>
     </summary>
     <title>On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?</title>
-    <updated>2026-12-12T13:04:18.104Z</updated>
+    <updated>2026-12-12T14:23:55.099Z</updated>
   </entry>
   <entry>
     <author>
@@ -51,7 +51,7 @@
 <p>I implemented SDFT from scratch in PyTorch and ran it against SFT on two tasks. On one it behaved as advertised. On the other it collapsed into refusing to answer. Tracking down why, and fixing it with a one-line change, taught me more than the success did.</p>]]>
     </summary>
     <title>Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks</title>
-    <updated>2026-12-12T13:04:18.104Z</updated>
+    <updated>2026-12-12T14:23:55.099Z</updated>
   </entry>
   <entry>
     <author>
@@ -71,7 +71,7 @@
 <p>Model merging tackles both problems with plain arithmetic on weights. No data and no gradients: you add, scale, and prune parameter differences. This post runs the main merging methods on a real setup and reports what they actually did.</p>]]>
     </summary>
     <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
-    <updated>2026-12-12T13:04:18.104Z</updated>
+    <updated>2026-12-12T14:23:55.099Z</updated>
   </entry>
   <entry>
     <author>
@@ -100,7 +100,7 @@
 <p>The rules got 87% of sentences right. Most of the rest fail because the right reading depends on context. The G2P model gets 92% of phonemes right but only 70% of whole words.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</title>
-    <updated>2026-12-12T13:04:18.105Z</updated>
+    <updated>2026-12-12T14:23:55.100Z</updated>
   </entry>
   <entry>
     <author>
@@ -125,7 +125,7 @@
 <p>The second one turns out to be the real problem, and no number of iterations fixes it.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 1: From Spectrogram Back to Audio with Griffin-Lim</title>
-    <updated>2026-12-12T13:04:18.105Z</updated>
+    <updated>2026-12-12T14:23:55.100Z</updated>
   </entry>
   <entry>
     <author>
@@ -149,7 +149,7 @@
 <p>The main finding: each metric is blind to something important. Scrambling the phase of a recording turns it into a metallic buzz. Whisper still transcribes it perfectly, and a speaker-verification model still says it’s the same person. Only the naturalness predictor notices.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 0: What Makes Speech Synthesis Hard, and How to Measure It</title>
-    <updated>2026-12-12T13:04:18.105Z</updated>
+    <updated>2026-12-12T14:23:55.100Z</updated>
   </entry>
   <entry>
     <author>
@@ -169,6 +169,33 @@
     </summary>
     <title>Quantizing Your Own Fine-Tuned Model with llama.cpp</title>
     <updated>2026-02-05T08:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="speech" scheme="https://mrrostam.github.io/tags/speech/"/>
+    <category term="asr" scheme="https://mrrostam.github.io/tags/asr/"/>
+    <category term="ctc" scheme="https://mrrostam.github.io/tags/ctc/"/>
+    <category term="language-model" scheme="https://mrrostam.github.io/tags/language-model/"/>
+    <id>https://mrrostam.github.io/2026/01/11/speech-4-beam-search-language-model/</id>
+    <link href="https://mrrostam.github.io/2026/01/11/speech-4-beam-search-language-model/"/>
+    <published>2026-01-11T18:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p><a href="/2025/12/28/speech-3-deepspeech2-librispeech/">Part 3</a> trained a 30M-parameter CTC recognizer on 100 hours of LibriSpeech and decoded it greedily: 13.8% WER on test-clean. 83% of its errors were substitutions, and two-thirds of those were within two letters of the right word (“brofels” for “brothels”). Part 3 predicted that a language model would fix these.</p>
+<p>This post keeps the model fixed and changes only the decoder:</p>
+<ol>
+<li>Greedy decoding (Part 3).</li>
+<li>CTC prefix beam search, written by hand, with no language model.</li>
+<li>Beam search with a KenLM n-gram language model, <strong>without</strong> a lexicon: any letter sequence is allowed.</li>
+<li>Beam search with the same language model <strong>and</strong> a lexicon: only dictionary words are allowed.</li>
+</ol>
+<p>The result wasn’t what I expected. The language model alone does nothing. The lexicon does most of the work.</p>]]>
+    </summary>
+    <title>Speech Models, Part 4: Beam Search and a Language Model</title>
+    <updated>2026-12-12T14:23:55.100Z</updated>
   </entry>
   <entry>
     <author>
@@ -206,7 +233,7 @@
 <p>This post trains a DeepSpeech2-style model (Amodei et al., 2016) on the 100-hour clean training set of LibriSpeech. It’s a stack of convolutions and bidirectional LSTMs, trained with CTC on characters. It’s the first model in the series that transcribes real sentences. With greedy decoding and no language model it reaches <strong>13.8% word error rate (WER) on test-clean</strong> and 37.6% on test-other. It trained in 2.9 hours on one laptop GPU.</p>]]>
     </summary>
     <title>Speech Models, Part 3: A DeepSpeech2-Style Recognizer on 100 Hours of LibriSpeech</title>
-    <updated>2026-12-12T13:04:18.105Z</updated>
+    <updated>2026-12-12T14:23:55.100Z</updated>
   </entry>
   <entry>
     <author>
@@ -232,7 +259,7 @@
 <p>Then it trains a small model to spell words and looks at what CTC actually learns, including two behaviours that surprise most people.</p>]]>
     </summary>
     <title>Speech Models, Part 2: CTC from First Principles</title>
-    <updated>2026-12-12T13:04:18.105Z</updated>
+    <updated>2026-12-12T14:23:55.099Z</updated>
   </entry>
   <entry>
     <author>
@@ -288,7 +315,7 @@
 <p>This post trains a keyword spotter on Speech Commands with a 25k-parameter CNN. Then it tests the model the way it would be used, on a continuous stream of audio, and that’s where most of the lessons are.</p>]]>
     </summary>
     <title>Speech Models, Part 1: Keyword Spotting from Scratch</title>
-    <updated>2026-12-12T13:04:18.105Z</updated>
+    <updated>2026-12-12T14:23:55.099Z</updated>
   </entry>
   <entry>
     <author>
@@ -327,7 +354,7 @@
 <p>Before any model, three things need to be clear: what audio looks like to a computer, what features we feed a model, and why speech recognition has a problem that most text tasks don’t, namely <strong>alignment</strong>.</p>]]>
     </summary>
     <title>Speech Models, Part 0: Audio, Features, and the Alignment Problem</title>
-    <updated>2026-12-12T13:04:18.104Z</updated>
+    <updated>2026-12-12T14:23:55.099Z</updated>
   </entry>
   <entry>
     <author>
