@@ -38,15 +38,6 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/bogie-spectrum/index.html</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/projects/locomotive-diagnostics/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
@@ -57,6 +48,15 @@
   
   <url>
     <loc>https://mrrostam.github.io/projects/electron-lens/index.html</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/projects/bogie-spectrum/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -119,33 +119,6 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2026/01/11/speech-4-beam-search-language-model/</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2025/12/28/speech-3-deepspeech2-librispeech/</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/</loc>
     
     <lastmod>2026-12-12</lastmod>
@@ -156,6 +129,15 @@
   
   <url>
     <loc>https://mrrostam.github.io/courses/index.html</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/06/14/error-bars-small-eval-sets/</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -191,7 +173,34 @@
   </url>
   
   <url>
+    <loc>https://mrrostam.github.io/2025/12/09/speech-2-ctc-from-first-principles/</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2025/12/28/speech-3-deepspeech2-librispeech/</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://mrrostam.github.io/2025/11/08/speech-0-audio-features-alignment/</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/01/11/speech-4-beam-search-language-model/</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -209,7 +218,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2025/12/09/speech-2-ctc-from-first-principles/</loc>
+    <loc>https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -332,7 +341,21 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/model-merging/</loc>
+    <loc>https://mrrostam.github.io/tags/distillation/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/tags/continual-learning/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/tags/evaluation/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -346,14 +369,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/distillation/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/tags/continual-learning/</loc>
+    <loc>https://mrrostam.github.io/tags/model-merging/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -388,14 +404,21 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/keyword-spotting/</loc>
+    <loc>https://mrrostam.github.io/tags/ctc/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/ctc/</loc>
+    <loc>https://mrrostam.github.io/tags/language-model/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/tags/keyword-spotting/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -410,20 +433,6 @@
   
   <url>
     <loc>https://mrrostam.github.io/tags/signal-processing/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/tags/language-model/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/tags/evaluation/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
