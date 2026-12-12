@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="Part 1 worked on the audio end of a TTS system. This post covers the other end. Before any model sees a sentence, a text front end has to answer two questions: What words does it say? “£1400” is said"><meta property="og:type" content="article"><meta property="og:title" content="Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes"><meta property="og:url" content="https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="Part 1 worked on the audio end of a TTS system. This post covers the other end. Before any model sees a sentence, a text front end has to answer two questions: What words does it say? “£1400” is said"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2026-03-01T18:00:00.000Z"><meta property="article:modified_time" content="2026-12-12T13:04:18.105Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="speech"><meta property="article:tag" content="tts"><meta property="article:tag" content="nlp"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"},"headline":"Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes","image":["https://mrrostam.github.io/images/tts2/normalization.png","https://mrrostam.github.io/images/tts2/g2p-training.png","https://mrrostam.github.io/images/tts2/g2p-length.png"],"datePublished":"2026-03-01T18:00:00.000Z","dateModified":"2026-12-12T13:04:18.105Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"Part 1 worked on the audio end of a TTS system. This post covers the other end. Before any model sees a sentence, a text front end has to answer two questions: What words does it say? “£1400” is said"}</script><link rel="canonical" href="https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.classList.add('is-animating');
+}</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
+      restartOnPushState: false,
+      restartOnRequestAfter: false
+    });
+    document.addEventListener('pjax:send', function () {
+      if (window.Pace) window.Pace.restart();
+    });</script><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          let hash = location.hash.substring(1);
+          try {
+            // Non-ASCII IDs are percent-encoded in the URL
+            hash = decodeURIComponent(hash);
+          } catch (e) {}
+          const id = '#' + CSS.escape(hash);
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      // The script is in <head>, so wait for the tabs to switch to the tab in the URL
+      if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', switchTab);
+      } else {
+          switchTab();
+      }
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2026-03-01T18:00:00.000Z" title="2026-03-01 10:00:00">2026-03-01</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-12T13:04:18.105Z" title="2026-12-12 05:04:18">2026-12-12</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">13 minutes read (About 1946 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</h1><div class="content"><p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> worked on the audio end of a TTS system. This post covers the other end. Before any model sees a sentence, a <strong>text front end</strong> has to answer two questions:</p>
+<ul>
+<li><strong>What words does it say?</strong> “£1400” is said as words, not digits. Which words is a decision.</li>
+<li><strong>How is each word pronounced?</strong> English spelling is a poor guide, and a TTS model trained on 24 hours of one speaker has heard only a small part of the vocabulary.</li>
+</ul>
+<p>I built both pieces by hand and checked them against the data:</p>
+<ul>
+<li>a rule-based <strong>normalizer</strong>, scored against LJSpeech’s own normalized transcripts;</li>
+<li>a small transformer <strong>grapheme-to-phoneme (G2P)</strong> model, trained on the CMU Pronouncing Dictionary.</li>
+</ul>
+<p>The rules got 87% of sentences right. Most of the rest fail because the right reading depends on context. The G2P model gets 92% of phonemes right but only 70% of whole words.</p>
+<span id="more"></span>
+
+<h2><span id="why-bother-with-a-front-end">Why bother with a front end</span><a href="#why-bother-with-a-front-end" class="header-anchor"></a></h2><p>End-to-end TTS models like Tacotron 2 can read raw characters, so why not skip this? Because of what happens on input the model never saw in training.</p>
+<ul>
+<li><strong>Digits.</strong> LJSpeech’s training text is already normalized: its transcripts say “eighteen eleven”, never “1811”. A model trained on it has never seen a digit. Given “1811”, it has no learned sound for any of those characters.</li>
+<li><strong>Rare words.</strong> A character model has to learn English spelling from the training text alone. LJSpeech has 14,132 distinct words, so names and technical terms are mostly out of reach. A phoneme input removes that problem: the model only has to learn to say about 40 sounds.</li>
+</ul>
+<p>That’s why TTS systems usually keep a front end, even when the acoustic model is a large neural network.</p>
+<h2><span id="normalization-rules-vs-ljspeech">Normalization: rules vs. LJSpeech</span><a href="#normalization-rules-vs-ljspeech" class="header-anchor"></a></h2><p>LJSpeech’s <code>metadata.csv</code> has two text columns: the raw text from the source books and a normalized version that was read aloud. In 1,505 of the 13,100 clips they differ. Those pairs are a free test set for a normalizer.</p>
+<p>My rules, in about 40 lines of Python:</p>
+<ul>
+<li><strong>Money:</strong> “$12.50” → “twelve dollars and fifty cents”, “£10,500” → “ten thousand five hundred pounds”.</li>
+<li><strong>Ordinals:</strong> “27th” → “twenty-seventh”.</li>
+<li><strong>Four-digit numbers as years:</strong> “1811” → “eighteen eleven”, “1907” → “nineteen oh seven”, “1800” → “eighteen hundred”, and decades (“1840s” → “eighteen forties”).</li>
+<li><strong>Other integers</strong> as cardinals: “629” → “six hundred twenty-nine”.</li>
+<li><strong>A dictionary of 18 abbreviations:</strong> “Mr.” → “mister”, “Dr.” → “doctor”, “St.” → “saint”, and so on.</li>
+</ul>
+<p><img src="/images/tts2/normalization.png" alt="Rule-based normalization against LJSpeech&#39;s normalized transcripts"></p>
+<p>On a strict string match the rules agree with LJSpeech on 1,219 of 1,505 sentences (81.0%). Ignoring case and punctuation, they agree on 1,313 (87.2%). I sorted the 192 that still differ:</p>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Sentences</th>
+<th>Example (raw → LJSpeech)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LJSpeech leaves the abbreviation as written; my rules expand it</td>
+<td>42</td>
+<td>“Dr. Clark” stays “Dr. Clark”</td>
+</tr>
+<tr>
+<td>The reading depends on context</td>
+<td>80</td>
+<td>“In 605” → “in six oh five”</td>
+</tr>
+<tr>
+<td>A decimal point</td>
+<td>46</td>
+<td>“11.2 miles per hour” → “eleven point two miles per hour”</td>
+</tr>
+<tr>
+<td>A regnal numeral</td>
+<td>24</td>
+<td>“George III.” → “George the third”</td>
+</tr>
+</tbody></table>
+<p>The first row is a difference in convention, not an error. LJSpeech’s normalized column expands numbers but never abbreviations: “Mr.” appears 224 times, “Dr.” 54 and “St.” 16, always as written, even though the reader said “mister”, “doctor” and “saint”. (I counted “Mr.” and “mister” as equal in the loose match, so it isn’t in the table.) A model trained on LJSpeech has to learn that “Dr.” sounds like “doctor”. A front end that expands it gives the model a spelling it has seen far less often, so for this voice the better rule is to leave abbreviations alone. Not counting this row, 150 sentences (10.0%) are real errors in my rules.</p>
+<p><strong>Decimals and regnal numerals</strong> are simple to add. A decimal point needs one more rule. “George III” needs a rule that says a Roman numeral after a king’s name reads as “the third”. But “I” after “Charles” is the same letter as the pronoun “I”, so even this rule needs a list of names.</p>
+<p><strong>Context is the real problem.</strong> The same digits are read differently depending on what they mean:</p>
+<table>
+<thead>
+<tr>
+<th>Raw text</th>
+<th>LJSpeech reads it as</th>
+<th>My rules read it as</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>In 605, Nabopolassar died</td>
+<td>six oh five</td>
+<td>six hundred five</td>
+</tr>
+<tr>
+<td>for £1400</td>
+<td>fourteen hundred pounds</td>
+<td>one thousand four hundred pounds</td>
+</tr>
+<tr>
+<td>Post Office Box 2915</td>
+<td>two nine one five</td>
+<td>two thousand nine hundred fifteen</td>
+</tr>
+<tr>
+<td>contained 1308 prisoners</td>
+<td>one thousand three hundred eight</td>
+<td>thirteen oh eight</td>
+</tr>
+<tr>
+<td>rifle serial number C2766</td>
+<td>C two seven six six</td>
+<td>C2766 (left as is)</td>
+</tr>
+</tbody></table>
+<p>Three-digit numbers in a passage about Babylon are years. A four-digit box number is read digit by digit. A four-digit prisoner count isn’t a year, even though my rule assumes it is. The reference isn’t even consistent with itself: in one sentence the same rifle’s serial number is “C two seven six six”, in another “C twenty-seven sixty-six”.</p>
+<p>No regular expression knows that “605” in a history of Babylon is a year. A rule system grows a long list of special cases, each one for a context. That’s why newer systems treat normalization as a sequence-to-sequence problem, or let a language model do it. For a TTS front end the lesson is narrower: <strong>the normalizer has to match the style the voice was trained on.</strong> LJSpeech’s reader said “eighteen eleven”. If my front end feeds the model “one thousand eight hundred eleven”, the model gets a phrase it has never heard spoken, even though the words are all correct.</p>
+<h2><span id="pronunciation-the-dictionary-first">Pronunciation: the dictionary first</span><a href="#pronunciation-the-dictionary-first" class="header-anchor"></a></h2><p>After normalization every token is a word. The next step is phonemes. The simplest method is a lookup in the CMU Pronouncing Dictionary (CMUdict): 135,166 lines, 124,926 distinct words, each spelled in ARPAbet phonemes with stress markers (0 unstressed, 1 primary, 2 secondary). For example, “speech” is <code>S P IY1 CH</code>.</p>
+<p>How far does the dictionary get on LJSpeech’s normalized text?</p>
+<ul>
+<li>224,751 word tokens and 14,132 distinct words.</li>
+<li><strong>1,305 distinct words (9.2%) aren’t in CMUdict</strong>, but they’re rare: 2,605 tokens, 1.2% of the text. Most are names from the source books (“Hosty”, “Hidell”, “Calcraft”, “Mohrenschildt”), compounds (“roominghouse”, “palmprint”) and old words (“turnkeys”, “misdemeanants”).</li>
+<li><strong>41% of tokens have more than one pronunciation in CMUdict.</strong> Most of these are function words with a full and a reduced form (“the” as <code>DH AH0</code> or <code>DH IY0</code>, “to” as <code>T UW1</code> or <code>T AH0</code>). The choice is about rhythm, not meaning.</li>
+</ul>
+<p>A smaller set are true <strong>homographs</strong>: the spelling is the same but the word is different. LJSpeech has “present” 94 times, “close” 60, “wound” 34, “read” 29, “live” 27, “conduct” 27, “lead” 25 and “record” 25. “The wound was” and “wound the clock” need different pronunciations, and the dictionary can’t tell which. A dictionary-based front end needs part-of-speech tagging or context rules for these. A character-input model has to learn them from the training audio.</p>
+<h2><span id="g2p-a-model-for-words-the-dictionary-doesn-t-have">G2P: a model for words the dictionary doesn’t have</span><a href="#g2p-a-model-for-words-the-dictionary-doesn-t-have" class="header-anchor"></a></h2><p>For the 1.2% of tokens that aren’t in the dictionary, and for any new word at run time, the front end needs a model that guesses pronunciation from spelling.</p>
+<p>I trained a small encoder-decoder transformer, characters in and phonemes out:</p>
+<ul>
+<li>256 dimensions, 3 encoder and 3 decoder layers, 4 attention heads: 5.6M parameters.</li>
+<li>Training set: 90% of CMUdict’s words (112,434). Dev and test sets: 5% each (6,246 words), split by word so that test words were never seen.</li>
+<li>30 epochs, AdamW with a one-cycle learning rate, label smoothing 0.1. Training took 22 minutes on the laptop GPU.</li>
+<li>Greedy decoding. A word with several pronunciations is scored against the closest one.</li>
+</ul>
+<p><img src="/images/tts2/g2p-training.png" alt="G2P training curve"></p>
+<p>On the 6,246 test words:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>With stress</th>
+<th>Stress ignored</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Phoneme error rate</td>
+<td>7.9%</td>
+<td>6.0%</td>
+</tr>
+<tr>
+<td>Words with at least one error</td>
+<td>30.0%</td>
+<td>24.8%</td>
+</tr>
+</tbody></table>
+<p>A 92% phoneme accuracy sounds good, but <strong>three words in ten come out with at least one error.</strong> 17% of the wrong words are wrong only in their stress marks: “newfangled” with primary stress on “new” instead of “fan”. Those errors still change how the word sounds.</p>
+<p>Most of the remaining errors are names. CMUdict is full of surnames from many languages, and English spelling rules don’t apply to them:</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Model</th>
+<th>CMUdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>croce</td>
+<td><code>K R OW1 S</code></td>
+<td><code>K R OW1 CH IY0</code></td>
+</tr>
+<tr>
+<td>calabrese</td>
+<td><code>K AE2 L AH0 B R IY1 Z</code></td>
+<td><code>K AA0 L AA0 B R EY1 Z IY0</code></td>
+</tr>
+<tr>
+<td>mazzei</td>
+<td><code>M AE1 Z IY0</code></td>
+<td><code>M AA0 T S EY1 IY0</code></td>
+</tr>
+<tr>
+<td>jacque</td>
+<td><code>JH AE1 K</code></td>
+<td><code>ZH EY1 K</code></td>
+</tr>
+<tr>
+<td>caste</td>
+<td><code>K EY1 S T</code></td>
+<td><code>K AE1 S T</code></td>
+</tr>
+</tbody></table>
+<p>The model reads “calabrese” and “mazzei” as English words; the dictionary gives the Italian readings. Without knowing a name’s origin, the model can’t know which spelling rules apply. “Caste” shows that the model learned the general pattern well: “-aste” is usually <code>EY S T</code> (paste, taste, waste), but this word is an exception.</p>
+<p>Longer words are harder, because each extra letter is another chance to be wrong:</p>
+<p><img src="/images/tts2/g2p-length.png" alt="G2P word error by spelling length"></p>
+<h3><span id="on-ljspeech-s-missing-words">On LJSpeech’s missing words</span><a href="#on-ljspeech-s-missing-words" class="header-anchor"></a></h3><p>Here is what the model predicts for some of the most frequent LJSpeech words not in CMUdict:</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Count</th>
+<th>Prediction</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>hosty</td>
+<td>45</td>
+<td><code>HH OW1 S T IY0</code></td>
+<td>plausible</td>
+</tr>
+<tr>
+<td>calcraft</td>
+<td>29</td>
+<td><code>K AE1 L K R AE2 F T</code></td>
+<td>plausible</td>
+</tr>
+<tr>
+<td>palmprint</td>
+<td>23</td>
+<td><code>P AA1 M P R IH0 N T</code></td>
+<td>plausible</td>
+</tr>
+<tr>
+<td>turnkeys</td>
+<td>20</td>
+<td><code>T ER1 N K IY2 Z</code></td>
+<td>plausible</td>
+</tr>
+<tr>
+<td>nebuchadnezzar</td>
+<td>28</td>
+<td><code>N EH2 B AH0 SH AE1 D N EH0 Z ER0 Z</code></td>
+<td>wrong: “sh” for “k”, and an extra Z at the end</td>
+</tr>
+<tr>
+<td>courvoisier</td>
+<td>18</td>
+<td><code>K UH0 R V W AA1</code></td>
+<td>wrong: stops after “courvwa”</td>
+</tr>
+<tr>
+<td>fpcc</td>
+<td>10</td>
+<td><code>EH2 F S IY2 S IY1</code></td>
+<td>wrong: spells F, C, C and drops the P</td>
+</tr>
+</tbody></table>
+<p>The compounds come out well, because each half is a common English word. The long name, the French name and the acronym don’t. In a real system each of these would get its own fix: a pronunciation added to a custom lexicon, or a rule that spells all-capital acronyms letter by letter. A G2P model reduces how many words need hand fixes. It doesn’t make the list empty.</p>
+<h2><span id="what-this-means-for-the-tts-model">What this means for the TTS model</span><a href="#what-this-means-for-the-tts-model" class="header-anchor"></a></h2><p>Normalization isn’t optional. A model trained on normalized text and fed raw text will meet characters it has never seen.</p>
+<p>Phoneme input is a trade-off:</p>
+<ul>
+<li><strong>With phonemes:</strong> the acoustic model doesn’t have to learn spelling, and pronunciation can be fixed in a lexicon without retraining. The cost is G2P errors (30% of unseen words wrong) and homographs.</li>
+<li><strong>With characters:</strong> the model learns spelling and homographs from the audio itself, but only for spellings it has seen. LJSpeech covers 14,132 words.</li>
+</ul>
+<p>The Tacotron 2 model in Part 3 reads characters, as in the original paper. For the LJSpeech test sentences that’s fine: they’re normalized and the vocabulary is the same. The front end matters when the text comes from somewhere else.</p>
+<h2><span id="takeaways">Takeaways</span><a href="#takeaways" class="header-anchor"></a></h2><ul>
+<li>LJSpeech’s two transcript columns are a free test set for a normalizer. Simple rules (money, ordinals, years, cardinals, 18 abbreviations) match 87.2% of 1,505 sentences, ignoring case and punctuation.</li>
+<li>42 of the 192 mismatches are abbreviations that LJSpeech leaves as written. Of the real errors, decimals (46) and regnal numerals (24) are easy to fix. The hard ones (80) depend on context: “605” as a year, a box number read digit by digit, “£1400” as “fourteen hundred pounds”.</li>
+<li>The normalizer has to match the training data’s reading style, not just produce correct words.</li>
+<li>CMUdict covers all but 1.2% of LJSpeech’s word tokens. But 41% of tokens have more than one pronunciation, mostly reduced function words plus some true homographs (“wound”, “lead”, “read”).</li>
+<li>A 5.6M-parameter transformer G2P gets 7.9% phoneme error rate but 30% word error rate on unseen words. 17% of its wrong words are stress errors; most of the rest are names whose spelling rules come from other languages.</li>
+</ul>
+<p><strong>Next:</strong> Part 3 trains Tacotron 2 on LJSpeech: attention-based alignment between characters and mel frames, and what happens when that alignment fails.</p>
+<h2><span id="references">References</span><a href="#references" class="header-anchor"></a></h2><ol>
+<li>Ito, K., and Johnson, L. “The LJ Speech Dataset.” 2017. <a target="_blank" rel="noopener" href="https://keithito.com/LJ-Speech-Dataset/">keithito.com&#x2F;LJ-Speech-Dataset</a></li>
+<li>Carnegie Mellon University. “The CMU Pronouncing Dictionary.” <a target="_blank" rel="noopener" href="https://github.com/cmusphinx/cmudict">github.com&#x2F;cmusphinx&#x2F;cmudict</a></li>
+<li>Sproat, R., et al. “Normalization of Non-Standard Words.” Computer Speech &amp; Language, 2001.</li>
+<li>Ebden, P., and Sproat, R. “The Kestrel TTS Text Normalization System.” Natural Language Engineering, 2015.</li>
+<li>Yolchuyeva, S., Németh, G., and Gyires-Tóth, B. “Transformer Based Grapheme-to-Phoneme Conversion.” Interspeech 2019. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2004.06338">arXiv:2004.06338</a></li>
+<li>Shen, J., et al. “Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions” (Tacotron 2). ICASSP 2018. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1712.05884">arXiv:1712.05884</a></li>
+</ol>
+</div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/machine-learning/">machine-learning</a><a class="link-muted mr-2" rel="tag" href="/tags/pytorch/">pytorch</a><a class="link-muted mr-2" rel="tag" href="/tags/speech/">speech</a><a class="link-muted mr-2" rel="tag" href="/tags/tts/">tts</a><a class="link-muted mr-2" rel="tag" href="/tags/nlp/">nlp</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-start"><a class="article-nav-prev level level-item link-muted" href="/2026/03/08/model-merging-after-post-training/"><i class="level-item fas fa-chevron-left" aria-hidden="true"></i><span class="level-item">Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</span></a></div><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/02/15/tts-1-griffin-lim/"><span class="level-item">Text-to-Speech, Part 1: From Spectrogram Back to Audio with Griffin-Lim</span><i class="level-item fas fa-chevron-right" aria-hidden="true"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">Comments</h3><div class="giscus" id="giscus-thread"></div><script>(function () {
+    var element = document.querySelector("head");
+    if (!element) {
+      return;
+    }
+    var attrs = {"data-repo":"mrrostam/mrrostam.github.io","data-repo-id":"R_kgDOJORqqg","data-category-id":"DIC_kwDOJORqqs4DNOQi","data-category":"Announcements","data-mapping":"pathname","data-strict":0,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"en","data-loading":"lazy","crossorigin":"anonymous"};
+    attrs["data-theme"] = (function (appearance) {
+    return appearance === 'dark' || (appearance === 'auto' && !!window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
+  })(document.documentElement.getAttribute('data-appearance')) ? "noborder_dark" : "noborder_light";
+    var script = document.createElement('script');
+    for (var name in attrs) {
+      script.setAttribute(name, attrs[name]);
+    }
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    setTimeout(function () {
+      element.appendChild(script);
+    });
+  })();</script></div></div></div><!--!--><div class="column column-right is-4-tablet is-4-desktop is-4-widescreen  order-3"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><figure class="image is-128x128 mx-auto mb-2"><img class="avatar is-rounded" src="/images/profile.png" alt="Pouya (Reza) Rostam"></figure><p class="title is-size-4 is-block" style="line-height:inherit;">Pouya (Reza) Rostam</p><p class="is-size-6 is-block">Applied Scientist | LLM Post-training, Alignment &amp; Evaluation</p><p class="is-size-6 is-flex justify-content-center"><i class="fas fa-map-marker-alt mr-1"></i><span>Seattle, WA, USA</span></p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">Posts</p><a href="/archives/"><p class="title">17</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">Categories</p><a href="/categories/"><p class="title">2</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">Tags</p><a href="/tags/"><p class="title">22</p></a></div></div></nav><div class="level"><a class="level-item button is-primary is-rounded" href="https://github.com/mrrostam" target="_blank" rel="me noopener">Follow</a></div><div class="level is-mobile is-multiline"><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Github" href="https://github.com/mrrostam" aria-label="Github"><i class="fab fa-github" aria-hidden="true"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Linkedin" href="https://www.linkedin.com/in/mrrostam" aria-label="Linkedin"><i class="fab fa-linkedin" aria-hidden="true"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Google Scholar" href="https://scholar.google.com/citations?user=JblhTUUAAAAJ" aria-label="Google Scholar"><i class="fas fa-graduation-cap" aria-hidden="true"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a></div></div></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a><p class="is-size-7"><span>&copy; 2026 Reza Rostam</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p><p class="is-size-7">© 2026 Reza Rostam</p></div><div class="level-end"></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);</script><script data-pjax>var IcarusThemeSettings = {"gallery":true,"article":{"highlight":{"clipboard":true,"fold":"unfolded","fold_preview":0}},"i18n":{"copy":"Copy","copied":"Copied!"}};
+if (document.readyState !== 'loading') {
+    window.HexoGallery.init(document, {
+        lightGallery: IcarusThemeSettings.gallery,
+        justifiedGallery: IcarusThemeSettings.gallery
+    });
+}</script><script data-pjax src="/js/column.js"></script><script src="/js/navbar.js" defer></script><script src="/js/github-calendar.js" defer></script><script src="/js/animation.js" onerror="document.documentElement.classList.remove(&#039;is-animating&#039;)"></script><button type="button" id="back-to-top" title="Back to top" aria-label="Back to top"><i class="fas fa-chevron-up" aria-hidden="true"></i></button><script data-pjax src="/js/back_to_top.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/zoom/lg-zoom.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/thumbnail/lg-thumbnail.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/fullscreen/lg-fullscreen.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);
+window.HexoGallery.lightGalleryPlugins = ["lgZoom","lgThumbnail","lgFullscreen"];
+window.HexoGallery.init(document, {
+        lightGallery: true,
+        justifiedGallery: true
+    });</script><script type="module">import { JustifiedGallery } from "https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/justified-gallery.js";
+window.JustifiedGallery = JustifiedGallery;
+document.dispatchEvent(new Event('hexo:gallery:ready'));</script><!--!--><script type="text/javascript">window.MathJax = window.MathJax || {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      },
+      output: {
+        font: 'mathjax-newcm',
+        fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.1.3"
+      }
+    };</script><script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js"></script><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="Type something..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax>(function installSearchbox(window) {
+  if (window.loadSearchbox) return;
+  const document = window.document;
+  let current;
+  window.loadSearchbox = function ($main, options) {
+    const $ = window.jQuery;
+    options = options || {};
+    // Preserve focus state only when replacing the controller for the same open DOM element.
+    let opener = current ? current.destroy($main[0]) : null;
+    let touch = false;
+    const $document = $(document);
+    const namespace = '.hexoSearchbox';
+    const controller = {
+      isCurrent: function () {
+        return current === controller && document.contains($main[0]);
+      },
+      destroy: function (nextMain) {
+        if (current !== controller) return null;
+        const nextOpener = nextMain === $main[0] && $main.hasClass('show') ? opener : null;
+        $document.off(namespace);
+        opener = null;
+        current = null;
+        if (options.onDestroy) options.onDestroy();
+        return nextOpener;
+      }
+    };
+    current = controller;
+    function open() {
+      if (!controller.isCurrent()) return;
+      if (!$main.hasClass('show')) {
+        opener = document.activeElement;
+        $main.addClass('show');
+      }
+      $main.find('.searchbox-input').focus();
+    }
+    function close(restoreFocus) {
+      $main.removeClass('show');
+      if (restoreFocus !== false && opener && document.contains(opener)) opener.focus();
+      opener = null;
+    }
+    function isSearchShortcut(e) {
+      if (e.altKey) return false;
+      if (e.ctrlKey || e.metaKey) {
+        return !e.shiftKey && typeof e.key === 'string' && e.key.toLowerCase() === 'k';
+      }
+      // e.key already accounts for the keyboard layout (including Shift).
+      const target = e.target;
+      const typing = target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName);
+      return e.key === '/' && !typing;
+    }
+    $document.on('click' + namespace, '.navbar-main .search', open).on('click' + namespace + (options.touch ? ' touchend' + namespace : ''), '.searchbox-close, .searchbox .searchbox-mask', e => {
+      if (!controller.isCurrent()) return;
+      if (e.type !== 'click' && !touch) return;
+      if (options.touch) {
+        $('.navbar-main').css('pointer-events', 'none');
+        setTimeout(() => {
+          $('.navbar-main').css('pointer-events', 'auto');
+        }, 400);
+      }
+      close();
+      touch = false;
+    }).on('focusin' + namespace, e => {
+      if (controller.isCurrent() && $main.hasClass('show') && !$main[0].contains(e.target)) {
+        close(false);
+      }
+    }).on('keydown' + namespace, e => {
+      if (!controller.isCurrent()) return;
+      if (isSearchShortcut(e)) {
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (!$main.hasClass('show')) return;
+      if (e.keyCode === 27) close();else if (options.onKeyDown) options.onKeyDown(e);
+    }).on('touchstart' + namespace, () => {
+      touch = true;
+    }).on('touchmove' + namespace, () => {
+      touch = false;
+    });
+    return controller;
+  };
+})(window);
+window.searchInsight = (function createInsightSearch() {
+  const content = {
+    fields: ['title', 'text'],
+    weights: [3, 1]
+  };
+  const taxonomy = {
+    fields: ['name', 'slug'],
+    weights: [1, 1]
+  };
+  const sections = {
+    posts: content,
+    pages: content,
+    categories: taxonomy,
+    tags: taxonomy
+  };
+  function parseKeywords(query) {
+    return query.split(' ').filter(keyword => {
+      return !!keyword;
+    }).map(keyword => {
+      return keyword.toLowerCase();
+    });
+  }
+
+  // Every keyword must occur in at least one own field; keywords may span different fields.
+  function filter(keywords, obj, fields) {
+    const containKeywords = keywords.filter(keyword => {
+      const containFields = fields.filter(field => {
+        if (!Object.prototype.hasOwnProperty.call(obj, field)) {
+          return false;
+        }
+        if (obj[field].toLowerCase().indexOf(keyword) > -1) {
+          return true;
+        }
+        return false;
+      });
+      if (containFields.length > 0) {
+        return true;
+      }
+      return false;
+    });
+    return containKeywords.length === keywords.length;
+  }
+
+  // Count non-overlapping occurrences of a literal lowercase keyword, not a regular expression.
+  function countMatches(text, keyword) {
+    let count = 0;
+    for (let i = text.indexOf(keyword); i !== -1; i = text.indexOf(keyword, i + keyword.length)) {
+      count++;
+    }
+    return count;
+  }
+  function weight(keywords, obj, fields, weights) {
+    let value = 0;
+    keywords.forEach(keyword => {
+      fields.forEach((field, index) => {
+        if (Object.prototype.hasOwnProperty.call(obj, field)) {
+          value += countMatches(obj[field].toLowerCase(), keyword) * weights[index];
+        }
+      });
+    });
+    return value;
+  }
+
+  // Weigh each matching item once. Equal weights retain the input order, including an empty query.
+  function topItems(items, keywords, config) {
+    return items.filter(item => {
+      return filter(keywords, item, config.fields);
+    }).map(item => {
+      return {
+        item,
+        weight: weight(keywords, item, config.fields, config.weights)
+      };
+    }).sort((a, b) => {
+      return b.weight - a.weight;
+    }).slice(0, 5).map(result => {
+      return result.item;
+    });
+  }
+  return function search(json, query) {
+    const keywords = parseKeywords(query);
+    const results = {};
+    Object.keys(sections).forEach(section => {
+      results[section] = topItems(json[section], keywords, sections[section]);
+    });
+    return {
+      keywords,
+      results
+    };
+  };
+})();</script><script data-pjax src="/js/insight.js" defer></script><script data-pjax>function initInsight() {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"Type something...","untitled":"(Untitled)","posts":"Posts","pages":"Pages","categories":"Categories","tags":"Tags"});
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initInsight, { once: true });
+        } else {
+            initInsight();
+        }</script><!-- hexo injector body_end start --><script data-goatcounter="https://mrrostam.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><!-- hexo injector body_end end --></body></html>
