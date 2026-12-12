@@ -1,4 +1,5 @@
 ---
+comment: false
 title: Courses
 layout: page
 toc: false

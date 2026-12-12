@@ -50,8 +50,6 @@ comment:
     reactionsEnabled: true
     inputPosition: top
     lazy: true
-share:
-    type: web_share
 sidebar:
     left:
         sticky: false

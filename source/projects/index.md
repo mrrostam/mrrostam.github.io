@@ -1,4 +1,5 @@
 ---
+comment: false
 title: Projects
 layout: page
 toc: false

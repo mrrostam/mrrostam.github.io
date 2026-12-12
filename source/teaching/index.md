@@ -1,4 +1,5 @@
 ---
+comment: false
 title: Teaching
 layout: page
 toc: false

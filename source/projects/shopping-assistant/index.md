@@ -1,4 +1,5 @@
 ---
+comment: false
 title: AI-Powered Smart Shopping Assistant
 layout: page
 ---
