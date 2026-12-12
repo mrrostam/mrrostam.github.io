@@ -130,7 +130,7 @@ So the three numbers are complementary, and none of them is enough alone. A mode
 - Real recordings set the ceiling: WER 2.0% (Whisper's own errors and spelling choices), UTMOS 4.37, speaker similarity 0.96. Speaker similarity between *different* people is still 0.71.
 - Whisper WER only checks that the words are there. Speaker similarity can't hear phase artifacts. UTMOS hears artifacts but saturates and barely notices bandwidth loss. Report all three.
 
-**Next:** Part 1 meets the vocoder problem head on: recovering a waveform from a mel spectrogram with Griffin-Lim, the 1984 algorithm that iteratively guesses the phase. The random-phase result above is its starting point.
+**Next:** [Part 1](/2026/02/15/tts-1-griffin-lim/) meets the vocoder problem head on: recovering a waveform from a mel spectrogram with Griffin-Lim, the 1984 algorithm that iteratively guesses the phase. The random-phase result above is its starting point.
 
 ## References
 
