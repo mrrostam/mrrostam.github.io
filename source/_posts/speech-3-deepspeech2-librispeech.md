@@ -186,7 +186,7 @@ The biggest absolute gain is on test-other, 8 points. Masks that hide frequency 
 - The remaining errors are mostly short function words, which only context can disambiguate.
 - Test-other is much harder (37.6%). That's a gap in the training data, which only has clean read speech, not something decoding will close.
 
-**Next:** Part 4 keeps this exact model and changes only the decoder: from greedy, to a hand-written CTC prefix beam search, to beam search with a 4-gram language model. The analysis above predicts a large drop in WER on test-clean.
+**Next:** [Part 4](/2026/01/11/speech-4-beam-search-language-model/) keeps this exact model and changes only the decoder: from greedy, to a hand-written CTC prefix beam search, to beam search with a 4-gram language model. The analysis above predicts a large drop in WER on test-clean.
 
 ## References
 
