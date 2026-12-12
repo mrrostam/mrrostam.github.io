@@ -20,15 +20,6 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/bogie-dynamics/index.html</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/projects/adaptive-optics/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
@@ -38,7 +29,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/electron-lens/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/bogie-dynamics/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -56,15 +47,6 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/shopping-assistant/index.html</loc>
-    
-    <lastmod>2026-12-12</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/projects/locomotive-diagnostics/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
@@ -74,7 +56,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/revenue-optimization/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/shopping-assistant/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -84,6 +66,24 @@
   
   <url>
     <loc>https://mrrostam.github.io/projects/solar-mpc/index.html</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/projects/electron-lens/index.html</loc>
+    
+    <lastmod>2026-12-12</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/projects/revenue-optimization/index.html</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -128,7 +128,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2025/03/16/speech-0-audio-features-alignment/</loc>
+    <loc>https://mrrostam.github.io/2026/03/08/sdft-self-distillation-fine-tuning/</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -137,7 +137,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2026/03/08/sdft-self-distillation-fine-tuning/</loc>
+    <loc>https://mrrostam.github.io/2025/03/16/speech-0-audio-features-alignment/</loc>
     
     <lastmod>2026-12-12</lastmod>
     
@@ -289,6 +289,13 @@
   </url>
   
   <url>
+    <loc>https://mrrostam.github.io/tags/deployment/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://mrrostam.github.io/tags/post-training/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
@@ -311,13 +318,6 @@
   
   <url>
     <loc>https://mrrostam.github.io/tags/continual-learning/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/tags/deployment/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
