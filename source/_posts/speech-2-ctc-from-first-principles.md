@@ -118,6 +118,17 @@ The figure shows $\log \alpha$ for a real recording of "seven", using the traine
 - **Probability** flows from the top left to the bottom right.
 - **The orange line** is the single most likely path, found by replacing the sum with a max (the Viterbi algorithm). That's **forced alignment**: given the audio and the transcript, find which frames belong to which letter.
 
+This is the recording (1 s, original 16 kHz, saved as 64 kbps MP3 with no level normalization):
+
+<table>
+<thead><tr><th>Word</th><th>Audio</th></tr></thead>
+<tbody>
+<tr><td>seven</td><td><audio controls preload="none" src="/audio/speech2/seven-022cd682_nohash_0.mp3"></audio></td></tr>
+</tbody>
+</table>
+
+Audio: Speech Commands v2 (CC BY 4.0, Warden, 2018), clip seven/022cd682_nohash_0.wav.
+
 ## Training a speller
 
 To see CTC learn, I trained a small model on Speech Commands from [Part 1](/2025/11/20/speech-1-keyword-spotting/). This time it doesn't classify the word; it **spells** it, letter by letter.

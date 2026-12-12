@@ -111,6 +111,19 @@ REF  hello bertie any good in your mind
 HYP  hellowberty any good in your mind
 ```
 
+You can play the three test-clean recordings. The files are the original 16 kHz audio saved as 64 kbps MP3, with no level normalization.
+
+<table>
+<thead><tr><th>Reference (start)</th><th>Duration</th><th>Audio</th></tr></thead>
+<tbody>
+<tr><td>he hoped there would be stew for dinner …</td><td>10.4 s</td><td><audio controls preload="none" src="/audio/speech4/1089-134686-0000-carrots.mp3"></audio></td></tr>
+<tr><td>stuff it into you his belly counselled him</td><td>3.3 s</td><td><audio controls preload="none" src="/audio/speech3/1089-134686-0001-counselled.mp3"></audio></td></tr>
+<tr><td>hello bertie any good in your mind</td><td>2.7 s</td><td><audio controls preload="none" src="/audio/speech4/1089-134686-0003-hello-bertie.mp3"></audio></td></tr>
+</tbody>
+</table>
+
+Audio: LibriSpeech (CC BY 4.0), utterances 1089-134686-0000, 1089-134686-0001 and 1089-134686-0003.
+
 And from test-other:
 
 ```

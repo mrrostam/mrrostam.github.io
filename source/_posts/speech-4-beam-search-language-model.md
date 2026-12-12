@@ -90,17 +90,19 @@ The same result from a separate implementation: the beam is worth 0.4 points and
 - The full 4-gram is 0.07 points better than the pruned 3-gram on test-clean. Its ARPA file is 45 times larger (4.4 GB vs 98 MB).
 - Lexicon search is *faster* than lexicon-free search: the dictionary removes most of the candidate prefixes early.
 
-Here are some test-clean sentences where the output changed:
+Here are some test-clean sentences where the output changed. Each player has the whole utterance, which is longer than the excerpt in the table (2.7 to 10.6 s). The files are the original 16 kHz recordings saved as 64 kbps MP3, with no level normalization.
 
-| Reference | Greedy | 4-gram + lexicon |
-|---|---|---|
-| the squalid quarter of the **brothels** | brofels | brothels |
-| a cold lucid indifference **reigned** in his soul | areigned | reigned |
-| another **equation** began to unfold | requation | equation |
-| the words of **shelley's** fragment | shelli's | shelley's |
-| **number ten** fresh nelly | numebet den | number den |
-| **hello bertie** any good | hellowberty | hello berty |
-| **carrots** … ladled out **in** thick peppered **flour fattened** sauce | carots … out and … flower faten | carrots … out and … flower fatten |
+| Reference | Greedy | 4-gram + lexicon | Audio |
+|---|---|---|---|
+| the squalid quarter of the **brothels** | brofels | brothels | <audio controls preload="none" src="/audio/speech4/1089-134686-0002-brothels.mp3"></audio> |
+| a cold lucid indifference **reigned** in his soul | areigned | reigned | <audio controls preload="none" src="/audio/speech4/1089-134686-0007-reigned.mp3"></audio> |
+| another **equation** began to unfold | requation | equation | <audio controls preload="none" src="/audio/speech4/1089-134686-0006-equation.mp3"></audio> |
+| the words of **shelley's** fragment | shelli's | shelley's | <audio controls preload="none" src="/audio/speech4/1089-134686-0005-shelleys.mp3"></audio> |
+| **number ten** fresh nelly | numebet den | number den | <audio controls preload="none" src="/audio/speech4/1089-134686-0004-number-ten.mp3"></audio> |
+| **hello bertie** any good | hellowberty | hello berty | <audio controls preload="none" src="/audio/speech4/1089-134686-0003-hello-bertie.mp3"></audio> |
+| **carrots** … ladled out **in** thick peppered **flour fattened** sauce | carots … out and … flower faten | carrots … out and … flower fatten | <audio controls preload="none" src="/audio/speech4/1089-134686-0000-carrots.mp3"></audio> |
+
+Audio: LibriSpeech (CC BY 4.0), utterances 1089-134686-0002, -0007, -0006, -0005, -0004, -0003 and -0000 (top to bottom).
 
 The lexicon fixes spelling: "brothels", "reigned", "equation". It doesn't fix the errors Part 3 said would need context. "Out and thick" stays "out and thick", and "flower" stays "flower", because both are real words and the acoustic model is confident in them. "Den" is a real word too.
 

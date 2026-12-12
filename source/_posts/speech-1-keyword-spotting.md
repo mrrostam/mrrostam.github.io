@@ -110,6 +110,18 @@ The errors are what you'd expect from a model that hears, rather than reads:
 
 "Tree" vs "three" and "forward" vs "four" are near-homophones. Many people pronounce "three" with almost no "h". These pairs are why real wake words are chosen to be long and phonetically distinctive. "Alexa" has three syllables and unusual sounds. "Go" would be a terrible wake word.
 
+Here is one test-set speaker saying all four words. Each clip is the original 1-second, 16 kHz recording, saved as 64 kbps MP3 with no level normalization.
+
+<table>
+<thead><tr><th>Word</th><th>Audio</th><th>Word</th><th>Audio</th></tr></thead>
+<tbody>
+<tr><td>tree</td><td><audio controls preload="none" src="/audio/speech1/tree-1acc97de_nohash_0.mp3"></audio></td><td>three</td><td><audio controls preload="none" src="/audio/speech1/three-1acc97de_nohash_0.mp3"></audio></td></tr>
+<tr><td>forward</td><td><audio controls preload="none" src="/audio/speech1/forward-1acc97de_nohash_0.mp3"></audio></td><td>four</td><td><audio controls preload="none" src="/audio/speech1/four-1acc97de_nohash_0.mp3"></audio></td></tr>
+</tbody>
+</table>
+
+Audio: Speech Commands v2 (CC BY 4.0, Warden, 2018), speaker 1acc97de, clips tree/, three/, forward/ and four/1acc97de_nohash_0.wav.
+
 ![Per-word test accuracy for the medium model](/images/kws/per-class.png)
 
 ## The surprise: the bigger model is worse at silence

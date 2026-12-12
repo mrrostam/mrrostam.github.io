@@ -44,6 +44,17 @@ A quick note on tooling: torchaudio is in maintenance mode, and `torchaudio.load
 
 ![Waveform, spectrogram, and log-mel features for one LibriSpeech utterance](/images/speech-basics/pipeline.png)
 
+This is the recording in the figure (4.0 s), saved as 64 kbps MP3 at its original 16 kHz with no level normalization:
+
+<table>
+<thead><tr><th>Transcript</th><th>Audio</th></tr></thead>
+<tbody>
+<tr><td>there's a knocker if none of em haven't twisted it off</td><td><audio controls preload="none" src="/audio/speech0/2428-83699-0028.mp3"></audio></td></tr>
+</tbody>
+</table>
+
+Audio: LibriSpeech (CC BY 4.0), utterance 2428-83699-0028.
+
 The waveform (top) shows *when* there's sound, but hardly *what* sound it is. Two people saying the same word produce completely different waveforms. Speech information lives in **which frequencies are active over time**.
 
 ## From waveform to spectrogram
