@@ -10,7 +10,28 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-12-12T03:36:22.006Z</updated>
+  <updated>2026-12-12T05:13:50.807Z</updated>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <category term="post-training" scheme="https://mrrostam.github.io/tags/post-training/"/>
+    <category term="distillation" scheme="https://mrrostam.github.io/tags/distillation/"/>
+    <category term="continual-learning" scheme="https://mrrostam.github.io/tags/continual-learning/"/>
+    <id>https://mrrostam.github.io/2026/12/12/opd-vs-sdft-vs-sft/</id>
+    <link href="https://mrrostam.github.io/2026/12/12/opd-vs-sdft-vs-sft/"/>
+    <published>2026-12-12T02:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>In the <a href="/2026/12/11/sdft-self-distillation-fine-tuning/">SDFT post</a>, self-distillation fine-tuning forgot less than supervised fine-tuning (SFT). The usual explanation is that SDFT trains on the model’s <em>own</em> samples, so it is on-policy, while SFT trains on someone else’s text. <strong>On-policy distillation (OPD)</strong> is also on-policy: the student samples, and a teacher grades every token. If on-policy sampling is what prevents forgetting, OPD should forget as little as SDFT.</p>
+<p>It didn’t. On SQL, OPD learned the task as well as SFT, and forgot as much as SFT did, or slightly more. This post shows the experiment and explains why: on-policy sampling only decides <em>where</em> the model is trained. <em>Where it ends up</em> is set by the teacher.</p>]]>
+    </summary>
+    <title>On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?</title>
+    <updated>2026-12-12T05:13:50.807Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Reza Rostam</name>
@@ -35,7 +56,7 @@
 <p>Then it trains a small model to spell words and looks at what CTC actually learns, including two behaviours that surprise most people.</p>]]>
     </summary>
     <title>Speech Models, Part 2: CTC from First Principles</title>
-    <updated>2026-12-12T03:36:22.006Z</updated>
+    <updated>2026-12-12T05:13:50.807Z</updated>
   </entry>
   <entry>
     <author>
@@ -54,7 +75,7 @@
 <p>This post trains a keyword spotter on Speech Commands with a 25k-parameter CNN. Then it tests the model the way it would be used, on a continuous stream of audio, and that’s where most of the lessons are.</p>]]>
     </summary>
     <title>Speech Models, Part 1: Keyword Spotting from Scratch</title>
-    <updated>2026-12-12T03:36:22.006Z</updated>
+    <updated>2026-12-12T05:13:50.807Z</updated>
   </entry>
   <entry>
     <author>
@@ -73,7 +94,7 @@
 <p>Before any model, three things need to be clear: what audio looks like to a computer, what features we feed a model, and why speech recognition has a problem that most text tasks don’t, namely <strong>alignment</strong>.</p>]]>
     </summary>
     <title>Speech Models, Part 0: Audio, Features, and the Alignment Problem</title>
-    <updated>2026-12-12T03:36:22.006Z</updated>
+    <updated>2026-12-12T05:13:50.807Z</updated>
   </entry>
   <entry>
     <author>
@@ -94,7 +115,7 @@
 <p>I implemented SDFT from scratch in PyTorch and ran it against SFT on two tasks. On one it behaved as advertised. On the other it collapsed into refusing to answer. Tracking down why, and fixing it with a one-line change, taught me more than the success did.</p>]]>
     </summary>
     <title>Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks</title>
-    <updated>2026-12-12T03:36:22.006Z</updated>
+    <updated>2026-12-12T05:13:50.807Z</updated>
   </entry>
   <entry>
     <author>
@@ -114,7 +135,7 @@
 <p>Model merging tackles both problems with plain arithmetic on weights. No data and no gradients: you add, scale, and prune parameter differences. This post runs the main merging methods on a real setup and reports what they actually did.</p>]]>
     </summary>
     <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
-    <updated>2026-12-12T03:36:22.006Z</updated>
+    <updated>2026-12-12T05:13:50.807Z</updated>
   </entry>
   <entry>
     <author>
