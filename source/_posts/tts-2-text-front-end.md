@@ -162,7 +162,7 @@ The Tacotron 2 model in Part 3 reads characters, as in the original paper. For t
 - CMUdict covers all but 1.2% of LJSpeech's word tokens. But 41% of tokens have more than one pronunciation, mostly reduced function words plus some true homographs ("wound", "lead", "read").
 - A 5.6M-parameter transformer G2P gets 7.9% phoneme error rate but 30% word error rate on unseen words. 17% of its wrong words are stress errors; most of the rest are names whose spelling rules come from other languages.
 
-**Next:** Part 3 trains Tacotron 2 on LJSpeech: attention-based alignment between characters and mel frames, and what happens when that alignment fails.
+**Next:** [Part 3](/2026/03/22/tts-3-tacotron-2/) trains Tacotron 2 on LJSpeech: attention-based alignment between characters and mel frames, and what happens when that alignment fails.
 
 ## References
 
