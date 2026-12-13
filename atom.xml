@@ -10,7 +10,87 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-12-13T03:27:26.865Z</updated>
+  <updated>2026-12-13T09:42:51.261Z</updated>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="fine-tuning" scheme="https://mrrostam.github.io/tags/fine-tuning/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <category term="post-training" scheme="https://mrrostam.github.io/tags/post-training/"/>
+    <category term="evaluation" scheme="https://mrrostam.github.io/tags/evaluation/"/>
+    <category term="lora" scheme="https://mrrostam.github.io/tags/lora/"/>
+    <id>https://mrrostam.github.io/2026/08/16/lora-variants-dora-pissa-rslora-loraplus/</id>
+    <link href="https://mrrostam.github.io/2026/08/16/lora-variants-dora-pissa-rslora-loraplus/"/>
+    <published>2026-08-16T17:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>There are many LoRA variants, and each paper reports gains over plain LoRA. I tried four of them on the SQL task with Qwen2.5-1.5B-Instruct:</p>
+<ul>
+<li><strong>DoRA</strong> splits each weight into a magnitude and a direction.</li>
+<li><strong>rsLoRA</strong> changes the scaling factor.</li>
+<li><strong>PiSSA</strong> initializes the adapter from the weight’s top singular vectors.</li>
+<li><strong>LoRA+</strong> gives the two adapter matrices different learning rates.</li>
+</ul>
+<p>Each variant got the same budget and the exact settings of the plain-LoRA baseline: rank 64, alpha 64, LR 1e-4. I scored them against the five-seed LoRA band from the <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a>.</p>
+<p>On SQL, all four landed inside the band. On general ability, three of them collapsed. The general average fell from 64.5 to 57.3 (rsLoRA), 55.5 (PiSSA) and 47.4 (LoRA+), and LoRA+ scored 0.0 on tool calling. DoRA stayed inside the band on every metric but took 2.6 times as long to train.</p>
+<p>The main caveat: I didn’t tune any variant’s learning rate. rsLoRA, PiSSA and LoRA+ each make the effective update larger at the same learning rate, and the training logs show it. This post shows what happens when you switch a variant on without retuning. It doesn’t show that any of them is worse than LoRA.</p>]]>
+    </summary>
+    <title>LoRA Variants at Default Settings: DoRA, rsLoRA, PiSSA and LoRA+</title>
+    <updated>2026-12-13T09:42:51.261Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="fine-tuning" scheme="https://mrrostam.github.io/tags/fine-tuning/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <category term="post-training" scheme="https://mrrostam.github.io/tags/post-training/"/>
+    <category term="evaluation" scheme="https://mrrostam.github.io/tags/evaluation/"/>
+    <category term="lora" scheme="https://mrrostam.github.io/tags/lora/"/>
+    <id>https://mrrostam.github.io/2026/07/26/lora-rank-and-learning-rate-sweep/</id>
+    <link href="https://mrrostam.github.io/2026/07/26/lora-rank-and-learning-rate-sweep/"/>
+    <published>2026-07-26T17:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>Every LoRA run in this series has used the same settings: rank 64, alpha 64, all linear layers, learning rate 1e-4. I picked them once and never checked them. This post checks them on the SQL task with Qwen2.5-1.5B-Instruct. It sweeps rank from 1 to 256, learning rate at three ranks, and attention-only against MLP-only adapters. That is twelve runs, one seed each, compared against the five-seed band from the <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a>.</p>
+<p>Three findings:</p>
+<ol>
+<li>At a fixed learning rate, low ranks learn less SQL.</li>
+<li>The learning rate that gets them there depends on rank.</li>
+<li>In this sweep, whatever learned more SQL also lost more tool calling. At equal SQL scores, the low-rank, high-learning-rate runs lost far more than rank 64 did.</li>
+</ol>]]>
+    </summary>
+    <title>LoRA Rank and Learning Rate: A Sweep from Rank 1 to 256</title>
+    <updated>2026-12-13T09:42:51.261Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="fine-tuning" scheme="https://mrrostam.github.io/tags/fine-tuning/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <category term="post-training" scheme="https://mrrostam.github.io/tags/post-training/"/>
+    <category term="lora" scheme="https://mrrostam.github.io/tags/lora/"/>
+    <category term="quantization" scheme="https://mrrostam.github.io/tags/quantization/"/>
+    <id>https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/</id>
+    <link href="https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"/>
+    <published>2026-07-05T17:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>Every experiment in this series so far used Qwen2.5-1.5B-Instruct. That isn’t because 1.5B is the right size. It’s what fits comfortably on my laptop’s RTX 3080 (16 GB) with plain LoRA. This post moves up to Qwen2.5-7B-Instruct on the same card using <a href="https://arxiv.org/abs/2305.14314">QLoRA</a>: a frozen base model stored in 4-bit NF4, with a LoRA adapter trained on top in bf16.</p>
+<p>I did three things. First, I measured how much memory each trick saves and what it costs in speed, on the 1.5B and the 7B. Second, I checked whether training on a 4-bit base hurts quality, using three QLoRA seeds against the five-seed LoRA band from the <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a>. Third, I trained the 7B on the same SQL task.</p>
+<p>The short version: the 7B fits at 8.55 GB and trains in about 12 minutes. It gains 14 points on SQL and loses nothing measurable on the general benchmarks. On the 1.5B, QLoRA matches LoRA on SQL, but the quantized model scores about 4.5 points lower on the general benchmarks. Most of that gap disappears when the same adapter runs on the bf16 base.</p>]]>
+    </summary>
+    <title>QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU</title>
+    <updated>2026-12-13T09:42:51.261Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Reza Rostam</name>
@@ -31,7 +111,7 @@
 <p>The short version: the big effects hold. A few of the small ones I reported don’t. The most visible casualty is the headline of the <a href="/2026/03/08/sdft-self-distillation-fine-tuning/">SDFT post</a>: on the general benchmarks, SDFT’s lower forgetting on SQL is within noise once you rerun SFT with other seeds. The seed-0 SFT run I compared against was the most forgetful of five.</p>]]>
     </summary>
     <title>Error Bars for Small Evals: Which of My Post-Training Results Are Real?</title>
-    <updated>2026-12-13T03:27:26.865Z</updated>
+    <updated>2026-12-13T09:42:51.261Z</updated>
   </entry>
   <entry>
     <author>
@@ -52,7 +132,7 @@
 <p>It didn’t. On SQL, OPD learned the task as well as SFT, and forgot as much as SFT did, or slightly more. This post shows the experiment and explains why: on-policy sampling only decides <em>where</em> the model is trained. <em>Where it ends up</em> is set by the teacher.</p>]]>
     </summary>
     <title>On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?</title>
-    <updated>2026-12-13T03:27:26.865Z</updated>
+    <updated>2026-12-13T09:42:51.261Z</updated>
   </entry>
   <entry>
     <author>
@@ -77,7 +157,7 @@
 </ul>]]>
     </summary>
     <title>Text-to-Speech, Part 3: Tacotron 2 and the Attention Alignment Problem</title>
-    <updated>2026-12-13T03:27:26.866Z</updated>
+    <updated>2026-12-13T09:42:51.262Z</updated>
   </entry>
   <entry>
     <author>
@@ -98,7 +178,7 @@
 <p>I implemented SDFT from scratch in PyTorch and ran it against SFT on two tasks. On one it behaved as advertised. On the other it collapsed into refusing to answer. Tracking down why, and fixing it with a one-line change, taught me more than the success did.</p>]]>
     </summary>
     <title>Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks</title>
-    <updated>2026-12-13T03:27:26.865Z</updated>
+    <updated>2026-12-13T09:42:51.261Z</updated>
   </entry>
   <entry>
     <author>
@@ -118,7 +198,7 @@
 <p>Model merging tackles both problems with plain arithmetic on weights. No data and no gradients: you add, scale, and prune parameter differences. This post runs the main merging methods on a real setup and reports what they actually did.</p>]]>
     </summary>
     <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
-    <updated>2026-12-13T03:27:26.865Z</updated>
+    <updated>2026-12-13T09:42:51.261Z</updated>
   </entry>
   <entry>
     <author>
@@ -147,7 +227,7 @@
 <p>The rules got 87% of sentences right. Most of the rest fail because the right reading depends on context. The G2P model gets 92% of phonemes right but only 70% of whole words.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</title>
-    <updated>2026-12-13T03:27:26.866Z</updated>
+    <updated>2026-12-13T09:42:51.262Z</updated>
   </entry>
   <entry>
     <author>
@@ -172,7 +252,7 @@
 <p>The second one turns out to be the real problem, and no number of iterations fixes it.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 1: From Spectrogram Back to Audio with Griffin-Lim</title>
-    <updated>2026-12-13T03:27:26.866Z</updated>
+    <updated>2026-12-13T09:42:51.262Z</updated>
   </entry>
   <entry>
     <author>
@@ -196,7 +276,7 @@
 <p>The main finding: each metric is blind to something important. Scrambling the phase of a recording turns it into a metallic buzz. Whisper still transcribes it perfectly, and a speaker-verification model still says it’s the same person. Only the naturalness predictor notices.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 0: What Makes Speech Synthesis Hard, and How to Measure It</title>
-    <updated>2026-12-13T03:27:26.866Z</updated>
+    <updated>2026-12-13T09:42:51.262Z</updated>
   </entry>
   <entry>
     <author>
@@ -242,7 +322,7 @@
 <p>The result wasn’t what I expected. The language model alone does nothing. The lexicon does most of the work.</p>]]>
     </summary>
     <title>Speech Models, Part 4: Beam Search and a Language Model</title>
-    <updated>2026-12-13T03:27:26.866Z</updated>
+    <updated>2026-12-13T09:42:51.261Z</updated>
   </entry>
   <entry>
     <author>
@@ -280,7 +360,7 @@
 <p>This post trains a DeepSpeech2-style model (Amodei et al., 2016) on the 100-hour clean training set of LibriSpeech. It’s a stack of convolutions and bidirectional LSTMs, trained with CTC on characters. It’s the first model in the series that transcribes real sentences. With greedy decoding and no language model it reaches <strong>13.8% word error rate (WER) on test-clean</strong> and 37.6% on test-other. It trained in 2.9 hours on one laptop GPU.</p>]]>
     </summary>
     <title>Speech Models, Part 3: A DeepSpeech2-Style Recognizer on 100 Hours of LibriSpeech</title>
-    <updated>2026-12-13T03:27:26.866Z</updated>
+    <updated>2026-12-13T09:42:51.261Z</updated>
   </entry>
   <entry>
     <author>
@@ -306,7 +386,7 @@
 <p>Then it trains a small model to spell words and looks at what CTC actually learns, including two behaviours that surprise most people.</p>]]>
     </summary>
     <title>Speech Models, Part 2: CTC from First Principles</title>
-    <updated>2026-12-13T03:27:26.866Z</updated>
+    <updated>2026-12-13T09:42:51.261Z</updated>
   </entry>
   <entry>
     <author>
@@ -362,7 +442,7 @@
 <p>This post trains a keyword spotter on Speech Commands with a 25k-parameter CNN. Then it tests the model the way it would be used, on a continuous stream of audio, and that’s where most of the lessons are.</p>]]>
     </summary>
     <title>Speech Models, Part 1: Keyword Spotting from Scratch</title>
-    <updated>2026-12-13T03:27:26.865Z</updated>
+    <updated>2026-12-13T09:42:51.261Z</updated>
   </entry>
   <entry>
     <author>
@@ -383,62 +463,5 @@
     </summary>
     <title>Teaching a Small LLM to Prefer JSON Over Prose</title>
     <updated>2025-11-28T08:00:00.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Reza Rostam</name>
-    </author>
-    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
-    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
-    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
-    <category term="speech" scheme="https://mrrostam.github.io/tags/speech/"/>
-    <category term="asr" scheme="https://mrrostam.github.io/tags/asr/"/>
-    <id>https://mrrostam.github.io/2025/11/08/speech-0-audio-features-alignment/</id>
-    <link href="https://mrrostam.github.io/2025/11/08/speech-0-audio-features-alignment/"/>
-    <published>2025-11-08T18:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>This is the start of a series that goes from the speech recognizers of the mid-2010s to today’s speech LLMs. Everything is built in plain PyTorch and runs on one laptop GPU, and each post adds its results to a single table that keeps growing.</p>
-<p>Before any model, three things need to be clear: what audio looks like to a computer, what features we feed a model, and why speech recognition has a problem that most text tasks don’t, namely <strong>alignment</strong>.</p>]]>
-    </summary>
-    <title>Speech Models, Part 0: Audio, Features, and the Alignment Problem</title>
-    <updated>2026-12-13T03:27:26.865Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Reza Rostam</name>
-    </author>
-    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
-    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
-    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
-    <category term="fine-tuning" scheme="https://mrrostam.github.io/tags/fine-tuning/"/>
-    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
-    <id>https://mrrostam.github.io/2025/11/01/sft-lora-fine-tuning/</id>
-    <link href="https://mrrostam.github.io/2025/11/01/sft-lora-fine-tuning/"/>
-    <published>2025-11-01T07:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>Small language models are getting remarkably capable. Alibaba’s <a href="https://artificialanalysis.ai/articles/qwen3-5-small-models">Qwen3.5 small model series</a>, ranging from 0.6B to 7B parameters, runs on a laptop and punches well above its weight on benchmarks. I have been building a personal GTD system powered by these small, local models. The models <em>understood</em> my tasks, but they weren’t <em>reliable</em>: they’d return prose instead of the structured JSON the pipeline expected, or hallucinate values outside the expected schema. I didn’t need a smarter model, I needed a more obedient one.</p>
-<p>Fine-tuning was the obvious fix, and I took it as an excuse to go deep: no frameworks, no abstractions, just PyTorch, LoRA, and a laptop.</p>]]>
-    </summary>
-    <title>Fine-Tuning a Small LLM from Scratch with LoRA</title>
-    <updated>2025-11-14T08:00:00.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Reza Rostam</name>
-    </author>
-    <category term="General" scheme="https://mrrostam.github.io/categories/General/"/>
-    <category term="writing" scheme="https://mrrostam.github.io/tags/writing/"/>
-    <category term="learning" scheme="https://mrrostam.github.io/tags/learning/"/>
-    <id>https://mrrostam.github.io/2025/10/31/why-i-write/</id>
-    <link href="https://mrrostam.github.io/2025/10/31/why-i-write/"/>
-    <published>2025-10-31T07:00:00.000Z</published>
-    <summary>
-      <![CDATA[<blockquote>
-<p><em>“I hear and I forget. I see and I remember. I do and I understand.”</em> – Confucius</p>
-</blockquote>
-<p>There is a gap]]>
-    </summary>
-    <title>Why I Write These Posts</title>
-    <updated>2025-11-17T08:00:00.000Z</updated>
   </entry>
 </feed>

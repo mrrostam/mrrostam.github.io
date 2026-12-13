@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="Every experiment in this series so far used Qwen2.5-1.5B-Instruct. That isn’t because 1.5B is the right size. It’s what fits comfortably on my laptop’s RTX 3080 (16 GB) with plain LoRA. This post move"><meta property="og:type" content="article"><meta property="og:title" content="QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU"><meta property="og:url" content="https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="Every experiment in this series so far used Qwen2.5-1.5B-Instruct. That isn’t because 1.5B is the right size. It’s what fits comfortably on my laptop’s RTX 3080 (16 GB) with plain LoRA. This post move"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2026-07-05T17:00:00.000Z"><meta property="article:modified_time" content="2026-12-13T09:42:51.261Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="llm"><meta property="article:tag" content="fine-tuning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="post-training"><meta property="article:tag" content="lora"><meta property="article:tag" content="quantization"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"},"headline":"QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU","image":["https://mrrostam.github.io/images/qlora/memory-1.5b.png","https://mrrostam.github.io/images/qlora/ladder-7b.png","https://mrrostam.github.io/images/qlora/nf4-vs-bf16.png"],"datePublished":"2026-07-05T17:00:00.000Z","dateModified":"2026-12-13T09:42:51.261Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"Every experiment in this series so far used Qwen2.5-1.5B-Instruct. That isn’t because 1.5B is the right size. It’s what fits comfortably on my laptop’s RTX 3080 (16 GB) with plain LoRA. This post move"}</script><link rel="canonical" href="https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.classList.add('is-animating');
+}</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
+      restartOnPushState: false,
+      restartOnRequestAfter: false
+    });
+    document.addEventListener('pjax:send', function () {
+      if (window.Pace) window.Pace.restart();
+    });</script><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          let hash = location.hash.substring(1);
+          try {
+            // Non-ASCII IDs are percent-encoded in the URL
+            hash = decodeURIComponent(hash);
+          } catch (e) {}
+          const id = '#' + CSS.escape(hash);
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      // The script is in <head>, so wait for the tabs to switch to the tab in the URL
+      if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', switchTab);
+      } else {
+          switchTab();
+      }
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2026-07-05T17:00:00.000Z" title="2026-07-05 10:00:00">2026-07-05</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-13T09:42:51.261Z" title="2026-12-13 01:42:51">2026-12-13</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">14 minutes read (About 2127 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU</h1><div class="content"><p>Every experiment in this series so far used Qwen2.5-1.5B-Instruct. That isn’t because 1.5B is the right size. It’s what fits comfortably on my laptop’s RTX 3080 (16 GB) with plain LoRA. This post moves up to Qwen2.5-7B-Instruct on the same card using <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.14314">QLoRA</a>: a frozen base model stored in 4-bit NF4, with a LoRA adapter trained on top in bf16.</p>
+<p>I did three things. First, I measured how much memory each trick saves and what it costs in speed, on the 1.5B and the 7B. Second, I checked whether training on a 4-bit base hurts quality, using three QLoRA seeds against the five-seed LoRA band from the <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a>. Third, I trained the 7B on the same SQL task.</p>
+<p>The short version: the 7B fits at 8.55 GB and trains in about 12 minutes. It gains 14 points on SQL and loses nothing measurable on the general benchmarks. On the 1.5B, QLoRA matches LoRA on SQL, but the quantized model scores about 4.5 points lower on the general benchmarks. Most of that gap disappears when the same adapter runs on the bf16 base.</p>
+<span id="more"></span>
+
+<h2><span id="setup">Setup</span><a href="#setup" class="header-anchor"></a></h2><p>The task, data and evaluation are the ones from the <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a>: one epoch over 2,000 text-to-SQL examples (125 steps at batch 16, micro-batch 4), LoRA rank 64 with alpha 64 on all linear layers, and a learning rate of 1e-4 with 10 warmup steps and cosine decay. SQL and tool calling have 300 test items each. “General” is the mean of MMLU (1,000 items), ARC-Challenge (500), HellaSwag (500) and GSM8K (250). Tool calling is never trained here, so it measures forgetting of a skill the base model had.</p>
+<p>The baseline is the five-seed LoRA band from that post: bf16 base, gradient checkpointing on, same everything else.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>5-seed bf16 LoRA, mean ± SD</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL</td>
+<td>65.7 ± 1.7</td>
+<td>63.7 to 68.0</td>
+</tr>
+<tr>
+<td>Tool calling</td>
+<td>22.3 ± 1.8</td>
+<td>19.7 to 24.3</td>
+</tr>
+<tr>
+<td>General</td>
+<td>64.5 ± 0.6</td>
+<td>63.6 to 65.2</td>
+</tr>
+</tbody></table>
+<p>The code is <code>lab/peft_train.py</code> (a configurable PEFT trainer with the same data order and schedule as the earlier SFT script) and <code>lab/qlora.py</code> (the memory profile, the 7B ladder and the 7B run). The quantization is bitsandbytes NF4 with double quantization and bf16 compute.</p>
+<p>Memory is <code>torch.cuda.max_memory_allocated()</code> for the process, in GiB, the unit PyTorch reports. I write it as GB. No other process was on the GPU during these runs, so the step times are comparable.</p>
+<h2><span id="where-the-memory-goes">Where the memory goes</span><a href="#where-the-memory-goes" class="header-anchor"></a></h2><p>Training memory has four parts:</p>
+<ul>
+<li><strong>Frozen weights.</strong> 2 bytes per parameter in bf16.</li>
+<li><strong>Activations</strong> saved during the forward pass for the backward pass. They grow with batch size, sequence length and depth.</li>
+<li><strong>Adapter weights and gradients.</strong> The 1.5B adapter has 73.9M trainable parameters.</li>
+<li><strong>Optimizer state.</strong> AdamW keeps two moments per trainable parameter.</li>
+</ul>
+<p>QLoRA’s 4-bit weights only shrink the first part. Gradient checkpointing shrinks the second. A paged 8-bit optimizer shrinks the fourth.</p>
+<p>Here is each trick on the 1.5B, 30 steps per configuration:</p>
+<p><img src="/images/qlora/memory-1.5b.png" alt="Peak memory on Qwen2.5-1.5B. bf16 LoRA 8.22 GB at 1.12 s&#x2F;step; with gradient checkpointing 4.85 GB at 1.58 s&#x2F;step; NF4 6.41 GB at 1.22 s&#x2F;step; NF4 with checkpointing 3.04 GB at 1.74 s&#x2F;step; adding paged 8-bit AdamW 2.54 GB at 1.74 s&#x2F;step. The frozen weights are 2.88 GB in bf16 and 1.06 GB in NF4"></p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Peak memory</th>
+<th>Weights</th>
+<th>Step time</th>
+<th>Tokens&#x2F;s</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bf16 LoRA</td>
+<td>8.22 GB</td>
+<td>2.88 GB</td>
+<td>1.12 s</td>
+<td>1,365</td>
+</tr>
+<tr>
+<td>bf16 + gradient checkpointing</td>
+<td>4.85 GB</td>
+<td>2.88 GB</td>
+<td>1.58 s</td>
+<td>972</td>
+</tr>
+<tr>
+<td>NF4</td>
+<td>6.41 GB</td>
+<td>1.06 GB</td>
+<td>1.22 s</td>
+<td>1,254</td>
+</tr>
+<tr>
+<td>NF4 + gradient checkpointing</td>
+<td>3.04 GB</td>
+<td>1.06 GB</td>
+<td>1.74 s</td>
+<td>882</td>
+</tr>
+<tr>
+<td>NF4 + GC + paged 8-bit AdamW</td>
+<td>2.54 GB</td>
+<td>1.06 GB</td>
+<td>1.74 s</td>
+<td>883</td>
+</tr>
+</tbody></table>
+<p>Each saving can be traced to one part of the budget.</p>
+<p><strong>NF4 saves exactly the weights.</strong> Going from bf16 to NF4 lowers the peak by 1.81 GB, and the weights shrink from 2.88 to 1.06 GB, also 1.81 GB. NF4 stores each weight in 4 bits, with one scale per block of 64 weights. Double quantization then quantizes those scales to 8 bits, so the overhead is about 0.13 bits per weight. bitsandbytes only quantizes the linear layers. The embedding table stays in bf16, and here it is about 0.43 GB of the 1.06 GB. The math is still done in bf16: each layer dequantizes its weights on the fly. That costs about 10% per step (1.12 → 1.22 s, and 1.58 → 1.74 s with checkpointing).</p>
+<p><strong>Gradient checkpointing saves the activations.</strong> It lowers the peak by 3.37 GB, both on the bf16 base (8.22 → 4.85) and on NF4 (6.41 → 3.04). Normally the forward pass keeps every intermediate tensor for the backward pass. With checkpointing it keeps only each layer’s input, and recomputes the rest during the backward pass. That is roughly one extra forward pass, and steps were about 40% slower (1.12 → 1.58 s, 1.22 → 1.74 s). Checkpointing doesn’t change the math. The 30-step loss was identical with and without it, and so were the full NF4 runs: same training loss at every step, same scores on every benchmark.</p>
+<p>On the 1.5B at micro-batch 4, checkpointing saves almost twice as much as 4-bit weights. For a small model with short sequences, the activations are a bigger share of memory than the weights.</p>
+<p><strong>Paged 8-bit AdamW saves optimizer state.</strong> It saved 0.50 GB at no measurable speed cost. AdamW stores two moments per trainable parameter. PEFT keeps the adapter in fp32 by default, so that is 8 bytes per parameter, and the 8-bit version stores both moments in about 2 bytes. For 73.9M adapter parameters, that predicts a saving of about 0.41 GB, in the same range as the 0.50 GB measured. “Paged” means the state lives in CUDA unified memory, so it can move to CPU RAM under pressure instead of crashing with an out-of-memory error. With this much headroom it never had to.</p>
+<p>Together, the three tricks take the 1.5B from 8.22 GB to 2.54 GB, a factor of 3.2, at the cost of 55% longer steps (1.12 → 1.74 s).</p>
+<h2><span id="the-7b-ladder">The 7B ladder</span><a href="#the-7b-ladder" class="header-anchor"></a></h2><p>On the 7B, each configuration ran in its own process for 20 steps. “Out of memory” means it crashed. The card has 15.63 GB usable.</p>
+<p><img src="/images/qlora/ladder-7b.png" alt="Memory ladder on Qwen2.5-7B-Instruct. bf16, bf16 with gradient checkpointing, int8 without checkpointing, and NF4 without checkpointing all run out of memory. NF4 with checkpointing fits at 8.55 GB and 5.9 s&#x2F;step. Adding paged 8-bit AdamW gives 7.35 GB; micro-batch 1 gives 6.63 GB at 8.0 s&#x2F;step; capping the length at 256 tokens changes nothing"></p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Fits?</th>
+<th>Peak memory</th>
+<th>Step time</th>
+<th>Tokens&#x2F;s</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bf16</td>
+<td>out of memory</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>bf16 + GC</td>
+<td>out of memory</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>int8, no GC</td>
+<td>out of memory</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>NF4, no GC</td>
+<td>out of memory</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>NF4 + GC</td>
+<td>yes</td>
+<td>8.55 GB</td>
+<td>5.88 s</td>
+<td>262</td>
+</tr>
+<tr>
+<td>+ paged 8-bit AdamW</td>
+<td>yes</td>
+<td>7.35 GB</td>
+<td>5.93 s</td>
+<td>260</td>
+</tr>
+<tr>
+<td>+ micro-batch 1</td>
+<td>yes</td>
+<td>6.63 GB</td>
+<td>8.01 s</td>
+<td>193</td>
+</tr>
+<tr>
+<td>+ max length 256</td>
+<td>yes</td>
+<td>6.63 GB</td>
+<td>8.00 s</td>
+<td>193</td>
+</tr>
+</tbody></table>
+<p><strong>bf16 can’t fit.</strong> The 7.6B weights alone take 15.2 GB (decimal) on disk, which is about 14.2 GiB. That leaves almost nothing on the card for activations or the adapter, with or without checkpointing.</p>
+<p><strong>NF4 needs checkpointing.</strong> In NF4 the 7B weights take 5.17 GB. Like on the 1.5B, the embedding table and output layer stay in bf16. On the 7B they are separate matrices, about 2 GB together. Without checkpointing, NF4 crashed at about 15.1 GB. I only tried int8 without checkpointing, so I can’t say whether int8 with checkpointing would have fit.</p>
+<p><strong>The paged 8-bit optimizer saves more here.</strong> It saved 1.20 GB. The 7B adapter has 161.5M trainable parameters, more than twice the 1.5B’s, so the optimizer state is larger too.</p>
+<p><strong>Micro-batch 1 trades speed for memory.</strong> It keeps the effective batch at 16 by accumulating 16 micro-batches instead of 4. It saved another 0.73 GB, but steps took 35% longer.</p>
+<p><strong>The length cap did nothing.</strong> The longest training example is 217 tokens, so a 256-token cap never cuts anything. On a task with long examples, this would be the step that matters most.</p>
+<p>The smallest setting is 6.63 GB. I didn’t need it. The script picks the fastest NF4 configuration whose 20-step peak is below 13 GB, which left headroom for longer batches later in the epoch. That was NF4 + gradient checkpointing with plain AdamW.</p>
+<h2><span id="does-4-bit-training-cost-quality-1-5b">Does 4-bit training cost quality? (1.5B)</span><a href="#does-4-bit-training-cost-quality-1-5b" class="header-anchor"></a></h2><p>Before trusting a 7B result, I checked QLoRA where I have a baseline. I ran three seeds of QLoRA (NF4 + checkpointing) on the 1.5B and compared them with the five bf16 LoRA seeds. A seed changes the LoRA initialization and the order of the training data, and seed <em>s</em> here sees the same batches as bf16 seed <em>s</em>.</p>
+<p>QLoRA was evaluated the way it was trained, on the NF4 base. For seed 0 I also loaded the bf16 base, attached the same adapter, and evaluated again.</p>
+<p><img src="/images/qlora/nf4-vs-bf16.png" alt="Three panels. SQL: three NF4 seeds (65.3, 65.7, 63.7) sit inside the five bf16 seeds&#39; range; the NF4 adapter on the bf16 base scores 64.3. Tool calling: NF4 seeds score 13.0 to 16.3, below the bf16 range of 19.7 to 24.3; on the bf16 base the adapter scores 26.7. General average: NF4 seeds score 59.7 to 60.3, below the bf16 range of 63.6 to 65.2; on the bf16 base the adapter scores 64.05"></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>SQL</th>
+<th>Tool</th>
+<th>MMLU</th>
+<th>ARC-C</th>
+<th>HellaSwag</th>
+<th>GSM8K</th>
+<th>General</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Base (bf16, no training)</td>
+<td>43.0</td>
+<td>41.0</td>
+<td>59.4</td>
+<td>74.6</td>
+<td>66.2</td>
+<td>64.4</td>
+<td>66.15</td>
+</tr>
+<tr>
+<td>bf16 LoRA, 5 seeds (mean)</td>
+<td>65.7</td>
+<td>22.3</td>
+<td>59.3</td>
+<td>73.9</td>
+<td>65.2</td>
+<td>59.8</td>
+<td>64.5</td>
+</tr>
+<tr>
+<td>QLoRA (NF4), 3 seeds (mean)</td>
+<td>64.9</td>
+<td>14.9</td>
+<td>56.6</td>
+<td>68.7</td>
+<td>63.4</td>
+<td>51.5</td>
+<td>60.0</td>
+</tr>
+<tr>
+<td>QLoRA seed 0, on NF4 base</td>
+<td>65.3</td>
+<td>13.0</td>
+<td>56.3</td>
+<td>68.8</td>
+<td>62.6</td>
+<td>51.2</td>
+<td>59.7</td>
+</tr>
+<tr>
+<td>QLoRA seed 0, on bf16 base</td>
+<td>64.3</td>
+<td>26.7</td>
+<td>59.0</td>
+<td>74.0</td>
+<td>64.8</td>
+<td>58.4</td>
+<td>64.05</td>
+</tr>
+</tbody></table>
+<p><strong>SQL: no difference.</strong> All three QLoRA seeds (65.3, 65.7, 63.7) are inside the bf16 range of 63.7 to 68.0. The paired test against each bf16 seed excluded zero in 1 of 15 seed pairs.</p>
+<p><strong>General and tool calling: clearly lower.</strong> The three QLoRA general averages (59.7, 60.1, 60.3) are all 3.3 or more points below the lowest bf16 seed (63.6). That is about seven bf16 standard deviations below the bf16 mean, and the paired interval excluded zero for all 15 seed pairs. Every benchmark drops, GSM8K the most (51.5 against 59.8). Tool calling falls from 22.3 to 14.9.</p>
+<p><strong>But it’s the base, not the adapter.</strong> On the bf16 base, the same seed-0 adapter scores 64.05 on general, inside the bf16 range. That is 4.3 points above the same adapter on NF4 (paired 95% interval [+2.5, +6.2]). Tool calling goes from 13.0 to 26.7: 46 items right only on bf16 against 5 right only on NF4 (McNemar p &#x3D; 2e-9). SQL barely moves (65.3 vs 64.3, p &#x3D; 0.55).</p>
+<p>So the adapter learned SQL just as well on the 4-bit base, and it didn’t damage general ability any more than bf16 LoRA did. The lower general score comes from running the model in NF4. I didn’t evaluate the 1.5B NF4 base without an adapter, so I can’t say how much of the 4.3 points is NF4 rounding of the base model and how much is the adapter fitting NF4-specific errors. The bf16 check is also a single seed. For a 1.5B model, NF4 is a noticeable hit, and you can avoid it by training in NF4 and serving on bf16.</p>
+<h2><span id="the-7b-run">The 7B run</span><a href="#the-7b-run" class="header-anchor"></a></h2><p>The full 7B run used NF4 + gradient checkpointing, micro-batch 4, plain AdamW, and the same data, schedule and hyperparameters as the 1.5B runs.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trainable parameters</td>
+<td>161.5M</td>
+</tr>
+<tr>
+<td>Training time (125 steps)</td>
+<td>734 s (12.2 min)</td>
+</tr>
+<tr>
+<td>Step time</td>
+<td>5.87 s</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>263 tokens&#x2F;s</td>
+</tr>
+<tr>
+<td>Peak memory, training</td>
+<td>8.55 GB</td>
+</tr>
+<tr>
+<td>Peak memory, evaluation</td>
+<td>11.48 GB</td>
+</tr>
+</tbody></table>
+<p>That is 3.4 times the 1.5B QLoRA training time (217 s), for a model about five times larger.</p>
+<p>I compared the trained model with the 7B base, also in NF4, so both rows use the same quantized weights. I didn’t evaluate tool calling on the 7B to save time, so there’s no tool column.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>SQL</th>
+<th>MMLU</th>
+<th>ARC-C</th>
+<th>HellaSwag</th>
+<th>GSM8K</th>
+<th>General</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7B base (NF4)</td>
+<td>57.7</td>
+<td>69.3</td>
+<td>90.2</td>
+<td>78.2</td>
+<td>81.6</td>
+<td>79.8</td>
+</tr>
+<tr>
+<td>7B QLoRA</td>
+<td><strong>71.7</strong></td>
+<td>69.9</td>
+<td>90.2</td>
+<td>77.8</td>
+<td>84.8</td>
+<td>80.7</td>
+</tr>
+<tr>
+<td><em>1.5B bf16 LoRA, 5 seeds</em></td>
+<td><em>65.7</em></td>
+<td><em>59.3</em></td>
+<td><em>73.9</em></td>
+<td><em>65.2</em></td>
+<td><em>59.8</em></td>
+<td><em>64.5</em></td>
+</tr>
+</tbody></table>
+<p><strong>SQL: +14.0 points.</strong> The paired 95% interval is [+9.0, +19.0]: 54 items were right only after training and 12 only before (McNemar p &#x3D; 2e-7). The 7B also ends 5.9 points above the mean of the 1.5B seeds and beats the best 1.5B seed (68.0). On the same 300 items, the paired test against each 1.5B seed excluded zero for 4 of 5 seeds. The exception is seed 3: +3.7, interval [−0.3, +7.7]. This is one 7B seed.</p>
+<p><strong>General: no measurable forgetting.</strong> The change is +0.85 with a paired interval of [−0.6, +2.4]. MMLU, ARC-C and HellaSwag moved by less than one point. GSM8K went up 3.2 points (p &#x3D; 0.31), which is well within the noise of a 250-question test. I read this as “no forgetting detected”, not as an improvement.</p>
+<p>The 1.5B lost about 1.6 points of general ability to SQL training in the error bars post. The 7B lost nothing I could detect. One run is not enough to say bigger models forget less. But the 7B started further above the task (57.7 on SQL before training, against 43.0 for the 1.5B), so it may have needed to change less.</p>
+<h2><span id="what-i-d-take-away">What I’d take away</span><a href="#what-i-d-take-away" class="header-anchor"></a></h2><ul>
+<li><strong>On a 16 GB card, a 7B LoRA needs both 4-bit weights and gradient checkpointing.</strong> Neither is enough alone. Together they leave about 7 GB of headroom at micro-batch 4.</li>
+<li><strong>Check what each trick actually saves on your workload.</strong> On the 1.5B with short SQL examples, checkpointing saved more than NF4. The length cap saved nothing because no example was long enough.</li>
+<li><strong>Training in NF4 didn’t hurt what the adapter learned.</strong> On the 1.5B, SQL matched bf16 LoRA. Running the model in NF4 cost about 4 general points, and moving the adapter to the bf16 base recovered them.</li>
+<li><strong>The 7B QLoRA run is the best SQL model in this series so far (71.7), with no measured forgetting.</strong> It is one seed.</li>
+</ul>
+<h2><span id="limitations">Limitations</span><a href="#limitations" class="header-anchor"></a></h2><ul>
+<li>The 7B results are single runs: one QLoRA seed and one base evaluation. The 7B had no tool-calling evaluation.</li>
+<li>I evaluated the bf16 base with the NF4-trained adapter for seed 0 only. I didn’t evaluate the 1.5B NF4 base without an adapter, so the 4.3-point serving gap can’t be split further.</li>
+<li>The ladder ran 20 steps per configuration on the first 320 training examples. Later batches could be longer. The full 7B run peaked at the same 8.55 GB.</li>
+<li>The ladder skipped some combinations, including int8 with checkpointing.</li>
+<li>GSM8K has 250 items and is noisy. The <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a> found that two seeds of the same recipe disagree on 22% of its items.</li>
+</ul>
+<p><strong>Next:</strong> <a href="/2026/07/26/lora-rank-and-learning-rate-sweep/">LoRA rank and learning rate</a> goes back to the 1.5B and sweeps rank from 1 to 256, learning rate, and attention-only against MLP-only adapters, all against the same five-seed band.</p>
+<h2><span id="references">References</span><a href="#references" class="header-anchor"></a></h2><ul>
+<li>Dettmers, T., Pagnoni, A., Holtzman, A., &amp; Zettlemoyer, L. (2023). QLoRA: Efficient Finetuning of Quantized LLMs. NeurIPS 2023. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.14314">arXiv:2305.14314</a></li>
+<li>Dettmers, T., Lewis, M., Shleifer, S., &amp; Zettlemoyer, L. (2022). 8-bit Optimizers via Block-wise Quantization. ICLR 2022. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2110.02861">arXiv:2110.02861</a></li>
+<li>Chen, T., Xu, B., Zhang, C., &amp; Guestrin, C. (2016). Training Deep Nets with Sublinear Memory Cost. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1604.06174">arXiv:1604.06174</a></li>
+<li>Hu, E. J., et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></li>
+</ul>
+</div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/machine-learning/">machine-learning</a><a class="link-muted mr-2" rel="tag" href="/tags/llm/">llm</a><a class="link-muted mr-2" rel="tag" href="/tags/fine-tuning/">fine-tuning</a><a class="link-muted mr-2" rel="tag" href="/tags/pytorch/">pytorch</a><a class="link-muted mr-2" rel="tag" href="/tags/post-training/">post-training</a><a class="link-muted mr-2" rel="tag" href="/tags/lora/">lora</a><a class="link-muted mr-2" rel="tag" href="/tags/quantization/">quantization</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-start"><a class="article-nav-prev level level-item link-muted" href="/2026/07/26/lora-rank-and-learning-rate-sweep/"><i class="level-item fas fa-chevron-left" aria-hidden="true"></i><span class="level-item">LoRA Rank and Learning Rate: A Sweep from Rank 1 to 256</span></a></div><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/06/14/error-bars-small-eval-sets/"><span class="level-item">Error Bars for Small Evals: Which of My Post-Training Results Are Real?</span><i class="level-item fas fa-chevron-right" aria-hidden="true"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">Comments</h3><div class="giscus" id="giscus-thread"></div><script>(function () {
+    var element = document.querySelector("head");
+    if (!element) {
+      return;
+    }
+    var attrs = {"data-repo":"mrrostam/mrrostam.github.io","data-repo-id":"R_kgDOJORqqg","data-category-id":"DIC_kwDOJORqqs4DNOQi","data-category":"Announcements","data-mapping":"pathname","data-strict":0,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"en","data-loading":"lazy","crossorigin":"anonymous"};
+    attrs["data-theme"] = (function (appearance) {
+    return appearance === 'dark' || (appearance === 'auto' && !!window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
+  })(document.documentElement.getAttribute('data-appearance')) ? "noborder_dark" : "noborder_light";
+    var script = document.createElement('script');
+    for (var name in attrs) {
+      script.setAttribute(name, attrs[name]);
+    }
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    setTimeout(function () {
+      element.appendChild(script);
+    });
+  })();</script></div></div></div><!--!--><div class="column column-right is-4-tablet is-4-desktop is-4-widescreen  order-3"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><figure class="image is-128x128 mx-auto mb-2"><img class="avatar is-rounded" src="/images/profile.png" alt="Pouya (Reza) Rostam"></figure><p class="title is-size-4 is-block" style="line-height:inherit;">Pouya (Reza) Rostam</p><p class="is-size-6 is-block">Applied Scientist | LLM Post-training, Alignment &amp; Evaluation</p><p class="is-size-6 is-flex justify-content-center"><i class="fas fa-map-marker-alt mr-1"></i><span>Seattle, WA, USA</span></p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">Posts</p><a href="/archives/"><p class="title">23</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">Categories</p><a href="/categories/"><p class="title">2</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">Tags</p><a href="/tags/"><p class="title">24</p></a></div></div></nav><div class="level"><a class="level-item button is-primary is-rounded" href="https://github.com/mrrostam" target="_blank" rel="me noopener">Follow</a></div><div class="level is-mobile is-multiline"><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Github" href="https://github.com/mrrostam" aria-label="Github"><i class="fab fa-github" aria-hidden="true"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Linkedin" href="https://www.linkedin.com/in/mrrostam" aria-label="Linkedin"><i class="fab fa-linkedin" aria-hidden="true"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Google Scholar" href="https://scholar.google.com/citations?user=JblhTUUAAAAJ" aria-label="Google Scholar"><i class="fas fa-graduation-cap" aria-hidden="true"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a></div></div></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a><p class="is-size-7"><span>&copy; 2026 Reza Rostam</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p><p class="is-size-7">© 2026 Reza Rostam</p></div><div class="level-end"></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);</script><script data-pjax>var IcarusThemeSettings = {"gallery":true,"article":{"highlight":{"clipboard":true,"fold":"unfolded","fold_preview":0}},"i18n":{"copy":"Copy","copied":"Copied!"}};
+if (document.readyState !== 'loading') {
+    window.HexoGallery.init(document, {
+        lightGallery: IcarusThemeSettings.gallery,
+        justifiedGallery: IcarusThemeSettings.gallery
+    });
+}</script><script data-pjax src="/js/column.js"></script><script src="/js/navbar.js" defer></script><script src="/js/github-calendar.js" defer></script><script src="/js/animation.js" onerror="document.documentElement.classList.remove(&#039;is-animating&#039;)"></script><button type="button" id="back-to-top" title="Back to top" aria-label="Back to top"><i class="fas fa-chevron-up" aria-hidden="true"></i></button><script data-pjax src="/js/back_to_top.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/zoom/lg-zoom.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/thumbnail/lg-thumbnail.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/fullscreen/lg-fullscreen.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);
+window.HexoGallery.lightGalleryPlugins = ["lgZoom","lgThumbnail","lgFullscreen"];
+window.HexoGallery.init(document, {
+        lightGallery: true,
+        justifiedGallery: true
+    });</script><script type="module">import { JustifiedGallery } from "https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/justified-gallery.js";
+window.JustifiedGallery = JustifiedGallery;
+document.dispatchEvent(new Event('hexo:gallery:ready'));</script><!--!--><script type="text/javascript">window.MathJax = window.MathJax || {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      },
+      output: {
+        font: 'mathjax-newcm',
+        fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.1.3"
+      }
+    };</script><script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js"></script><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="Type something..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax>(function installSearchbox(window) {
+  if (window.loadSearchbox) return;
+  const document = window.document;
+  let current;
+  window.loadSearchbox = function ($main, options) {
+    const $ = window.jQuery;
+    options = options || {};
+    // Preserve focus state only when replacing the controller for the same open DOM element.
+    let opener = current ? current.destroy($main[0]) : null;
+    let touch = false;
+    const $document = $(document);
+    const namespace = '.hexoSearchbox';
+    const controller = {
+      isCurrent: function () {
+        return current === controller && document.contains($main[0]);
+      },
+      destroy: function (nextMain) {
+        if (current !== controller) return null;
+        const nextOpener = nextMain === $main[0] && $main.hasClass('show') ? opener : null;
+        $document.off(namespace);
+        opener = null;
+        current = null;
+        if (options.onDestroy) options.onDestroy();
+        return nextOpener;
+      }
+    };
+    current = controller;
+    function open() {
+      if (!controller.isCurrent()) return;
+      if (!$main.hasClass('show')) {
+        opener = document.activeElement;
+        $main.addClass('show');
+      }
+      $main.find('.searchbox-input').focus();
+    }
+    function close(restoreFocus) {
+      $main.removeClass('show');
+      if (restoreFocus !== false && opener && document.contains(opener)) opener.focus();
+      opener = null;
+    }
+    function isSearchShortcut(e) {
+      if (e.altKey) return false;
+      if (e.ctrlKey || e.metaKey) {
+        return !e.shiftKey && typeof e.key === 'string' && e.key.toLowerCase() === 'k';
+      }
+      // e.key already accounts for the keyboard layout (including Shift).
+      const target = e.target;
+      const typing = target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName);
+      return e.key === '/' && !typing;
+    }
+    $document.on('click' + namespace, '.navbar-main .search', open).on('click' + namespace + (options.touch ? ' touchend' + namespace : ''), '.searchbox-close, .searchbox .searchbox-mask', e => {
+      if (!controller.isCurrent()) return;
+      if (e.type !== 'click' && !touch) return;
+      if (options.touch) {
+        $('.navbar-main').css('pointer-events', 'none');
+        setTimeout(() => {
+          $('.navbar-main').css('pointer-events', 'auto');
+        }, 400);
+      }
+      close();
+      touch = false;
+    }).on('focusin' + namespace, e => {
+      if (controller.isCurrent() && $main.hasClass('show') && !$main[0].contains(e.target)) {
+        close(false);
+      }
+    }).on('keydown' + namespace, e => {
+      if (!controller.isCurrent()) return;
+      if (isSearchShortcut(e)) {
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (!$main.hasClass('show')) return;
+      if (e.keyCode === 27) close();else if (options.onKeyDown) options.onKeyDown(e);
+    }).on('touchstart' + namespace, () => {
+      touch = true;
+    }).on('touchmove' + namespace, () => {
+      touch = false;
+    });
+    return controller;
+  };
+})(window);
+window.searchInsight = (function createInsightSearch() {
+  const content = {
+    fields: ['title', 'text'],
+    weights: [3, 1]
+  };
+  const taxonomy = {
+    fields: ['name', 'slug'],
+    weights: [1, 1]
+  };
+  const sections = {
+    posts: content,
+    pages: content,
+    categories: taxonomy,
+    tags: taxonomy
+  };
+  function parseKeywords(query) {
+    return query.split(' ').filter(keyword => {
+      return !!keyword;
+    }).map(keyword => {
+      return keyword.toLowerCase();
+    });
+  }
+
+  // Every keyword must occur in at least one own field; keywords may span different fields.
+  function filter(keywords, obj, fields) {
+    const containKeywords = keywords.filter(keyword => {
+      const containFields = fields.filter(field => {
+        if (!Object.prototype.hasOwnProperty.call(obj, field)) {
+          return false;
+        }
+        if (obj[field].toLowerCase().indexOf(keyword) > -1) {
+          return true;
+        }
+        return false;
+      });
+      if (containFields.length > 0) {
+        return true;
+      }
+      return false;
+    });
+    return containKeywords.length === keywords.length;
+  }
+
+  // Count non-overlapping occurrences of a literal lowercase keyword, not a regular expression.
+  function countMatches(text, keyword) {
+    let count = 0;
+    for (let i = text.indexOf(keyword); i !== -1; i = text.indexOf(keyword, i + keyword.length)) {
+      count++;
+    }
+    return count;
+  }
+  function weight(keywords, obj, fields, weights) {
+    let value = 0;
+    keywords.forEach(keyword => {
+      fields.forEach((field, index) => {
+        if (Object.prototype.hasOwnProperty.call(obj, field)) {
+          value += countMatches(obj[field].toLowerCase(), keyword) * weights[index];
+        }
+      });
+    });
+    return value;
+  }
+
+  // Weigh each matching item once. Equal weights retain the input order, including an empty query.
+  function topItems(items, keywords, config) {
+    return items.filter(item => {
+      return filter(keywords, item, config.fields);
+    }).map(item => {
+      return {
+        item,
+        weight: weight(keywords, item, config.fields, config.weights)
+      };
+    }).sort((a, b) => {
+      return b.weight - a.weight;
+    }).slice(0, 5).map(result => {
+      return result.item;
+    });
+  }
+  return function search(json, query) {
+    const keywords = parseKeywords(query);
+    const results = {};
+    Object.keys(sections).forEach(section => {
+      results[section] = topItems(json[section], keywords, sections[section]);
+    });
+    return {
+      keywords,
+      results
+    };
+  };
+})();</script><script data-pjax src="/js/insight.js" defer></script><script data-pjax>function initInsight() {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"Type something...","untitled":"(Untitled)","posts":"Posts","pages":"Pages","categories":"Categories","tags":"Tags"});
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initInsight, { once: true });
+        } else {
+            initInsight();
+        }</script><!-- hexo injector body_end start --><script data-goatcounter="https://mrrostam.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><!-- hexo injector body_end end --></body></html>
