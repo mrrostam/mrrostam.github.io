@@ -27,7 +27,8 @@ Before any model, three things need to be clear: what audio looks like to a comp
 | 2 | [CTC from first principles](/2025/12/09/speech-2-ctc-from-first-principles/) |
 | 3 | [A DeepSpeech2-style recognizer on LibriSpeech](/2025/12/28/speech-3-deepspeech2-librispeech/) |
 | 4 | [Decoding with beam search and a language model](/2026/01/11/speech-4-beam-search-language-model/) |
-| 5–7 | Attention (LAS), RNN-Transducer, Conformer |
+| 5 | [Listen, Attend and Spell](/2026/02/01/speech-5-listen-attend-spell/) |
+| 6–7 | RNN-Transducer, Conformer |
 | 8–10 | Self-supervised models (wav2vec 2.0, HuBERT), Whisper, and a benchmark of current models |
 | 11–14 | Audio codecs, a mini speech LLM, post-training it, and full-duplex speech |
 

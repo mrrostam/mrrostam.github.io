@@ -125,7 +125,7 @@ Two other factors probably matter:
 - The full 4-gram beats the pruned 3-gram by only 0.07 points and is 45 times larger.
 - The context errors Part 3 hoped an LM would fix ("out and thick", "flower") mostly remain: they're real words the model is confident in.
 
-**Next:** Part 5 drops CTC for an attention-based encoder-decoder (Listen, Attend and Spell), which learns its own internal language model from the transcripts.
+**Next:** [Part 5](/2026/02/01/speech-5-listen-attend-spell/) drops CTC for an attention-based encoder-decoder (Listen, Attend and Spell), which learns its own internal language model from the transcripts.
 
 ## References
 
