@@ -222,9 +222,21 @@ Half the learning rate sat in between: the entropy proxy settled around 0.15, th
 Two caveats limit what these reruns show:
 
 - **Each is one seed, and plain GRPO with seed 1 also survived.** A rerun that doesn't collapse is weak evidence when one of the two plain GRPO runs didn't collapse either.
-- **They didn't see the same samples as the plain run.** I ran both with a smaller generation batch (128 instead of 256 sequences per `generate` call) to save memory. That changes the random stream, so even step 0 sampled different responses (training reward 0.395 against 0.438 for the plain run), with the same prompts. Since collapse depends on the seed, part of what kept these runs alive may be the different samples.
+- **They didn't see the same samples as the plain run.** I ran both with a smaller generation batch (128 instead of 256 sequences per `generate` call): I launched them without the shared budget flags, so they picked up the script's default. That changes the random stream, so even step 0 sampled different responses (training reward 0.395 against 0.438 for the plain run), with the same prompts. Since collapse depends on the seed, part of what kept these runs alive may be the different samples.
 
 So the honest reading is: with a KL penalty or a lower learning rate, the diagnostics that went wrong in the collapsed runs stayed calm, and the accuracy gain was smaller and not clearly above base. It's not yet a demonstration that either change prevents the collapse.
+
+**Update (2026-12-14): matched reruns.** I reran both fixes with the same generation batch as the plain run (256). This time step 0 sampled exactly the same responses as the collapsed run (training reward 0.438 in all three, identical step-0 logs), so the runs differ only in the change itself. Neither collapsed.
+
+| GRPO seed 0, matched | Step 50 | Step 100 | Step 150 | Step 200 | Step 200 vs base | Max mismatch | Min entropy proxy |
+|---|---|---|---|---|---|---|---|
+| Plain (lr 1e-5, no KL) | 44.8 | 48.0 | 54.0 | 0.0 | | 1.37 | 0.068 |
+| lr 5e-6 | 44.4 | 43.6 | 45.2 | 50.0 | +6.8, p = 0.050 | 0.034 | 0.083 |
+| KL β = 0.04 | 43.2 | 44.0 | 49.2 | 50.4 | +7.2, p = 0.020 | 0.012 | 0.21 |
+
+(Exact McNemar against the base model's 43.2%, 250 items. Neither p survives a correction for the number of tests in this post.) At step 200 the two matched fixes are indistinguishable from each other (0.4 points, p = 1.0).
+
+This is stronger than the first pair of reruns: with the same seed and the same first samples, plain GRPO collapsed and both changed versions did not. It is still one seed per setting, and plain GRPO seed 1 survived too, so I read it as "both changes removed the collapse on the one seed where it happened", not as a rate. Note that the lr 5e-6 run's entropy proxy fell nearly as low as the plain run's (0.083 against 0.068) without collapsing, which fits the earlier observation that low entropy alone is not sufficient.
 
 ## What I take from this
 
