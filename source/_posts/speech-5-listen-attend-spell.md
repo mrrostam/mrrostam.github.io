@@ -209,7 +209,7 @@ The original LAS paper trained on far more data than 100 hours. This post shows 
 - Beam search is worth 2.9 to 4.3 points for the attention decoder, against 0.2 points for the CTC model in Part 4.
 - On the same data and about the same training time, LAS + CTC is worse than the Part 3 CTC model (13.77% greedy). One seed, untuned settings and 16 epochs, so this is one data point, not a verdict on LAS.
 
-**Next:** Part 6 is the RNN-Transducer. It keeps a decoder that conditions on its previous output, like LAS, but aligns monotonically, like CTC.
+**Next:** [Part 6](/2026/02/28/speech-6-rnn-transducer/) is the RNN-Transducer. It keeps a decoder that conditions on its previous output, like LAS, but aligns monotonically, like CTC.
 
 ## References
 
