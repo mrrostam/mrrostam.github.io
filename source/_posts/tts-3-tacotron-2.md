@@ -179,7 +179,7 @@ So on this test set Tacotron 2 had **zero alignment failures** that the metrics 
 - Through fast Griffin-Lim, Tacotron's mels score WER 2.65% and UTMOS 1.39. The real mels through the same vocoder score 1.97% and 2.10. Griffin-Lim caps UTMOS at about 2.1, so this isn't a measure of how good the acoustic model could sound.
 - No sentence ran to the length limit. The one sentence with WER over 50% is a name that Whisper misspells on the real recording too.
 
-**Next:** Part 4 replaces Griffin-Lim with a neural vocoder, from WaveNet to HiFi-GAN, and puts the same Tacotron mels through it.
+**Next:** [Part 4](/2026/04/12/tts-4-neural-vocoders-hifigan/) replaces Griffin-Lim with a neural vocoder, from WaveNet to HiFi-GAN, and puts the same Tacotron mels through it.
 
 ## References
 
