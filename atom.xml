@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-12-16T03:06:20.816Z</updated>
+  <updated>2026-12-18T10:18:53.319Z</updated>
   <entry>
     <author>
       <name>Reza Rostam</name>
@@ -20,9 +20,32 @@
     <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
     <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
     <category term="post-training" scheme="https://mrrostam.github.io/tags/post-training/"/>
-    <category term="evaluation" scheme="https://mrrostam.github.io/tags/evaluation/"/>
     <category term="reinforcement-learning" scheme="https://mrrostam.github.io/tags/reinforcement-learning/"/>
     <category term="grpo" scheme="https://mrrostam.github.io/tags/grpo/"/>
+    <category term="evaluation" scheme="https://mrrostam.github.io/tags/evaluation/"/>
+    <id>https://mrrostam.github.io/2026/10/04/fixing-grpo-drgrpo-dapo-gspo/</id>
+    <link href="https://mrrostam.github.io/2026/10/04/fixing-grpo-drgrpo-dapo-gspo/"/>
+    <published>2026-10-04T17:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>In the <a href="/2026/09/06/reinforce-rloo-grpo-gsm8k/">last post</a> plain GRPO with seed 0 collapsed: GSM8K accuracy went from 54.0% at step 150 to 0.0% at step 200. Several papers since GRPO propose fixes. Dr. GRPO removes two normalizations. DAPO adds clip-higher, dynamic sampling and a penalty for overlong answers. GSPO uses one importance ratio per response instead of one per token. I implemented the pieces in the same file, <code>lab/rl.py</code>, and reran that collapsing seed six times, changing one thing each time.</p>
+<p>Two of the six runs collapsed again: dynamic sampling, and plain GRPO with two optimizer steps per batch (the baseline for the clip-higher and GSPO runs). Their collapses looked like C1’s. The rollout/trainer mismatch and the gradient norm rose first, then the reward fell while entropy and response length blew up. The other four (Dr. GRPO, clip-higher, GSPO, overlong shaping) reached step 200 at 46.4–54.4%, against 43.2% for the base model.</p>
+<p>Survival on one seed is weak evidence, and these runs can’t credit the fixes for it. In C1, plain GRPO survived seed 1, and lowering the learning rate or adding a KL penalty also kept seed 0 alive. Any change to the run puts it on a different random path. In the clip-higher run, the clip that it changes fired on about 0.1% of tokens. That run ended at 54.4%. Its baseline, whose step-0 update differed from it by a fraction of a percent of tokens, ended at 0.4%.</p>]]>
+    </summary>
+    <title>Fixing GRPO: Dr. GRPO, DAPO, GSPO</title>
+    <updated>2026-12-18T10:18:53.319Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Reza Rostam</name>
+    </author>
+    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
+    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
+    <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
+    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
+    <category term="post-training" scheme="https://mrrostam.github.io/tags/post-training/"/>
+    <category term="reinforcement-learning" scheme="https://mrrostam.github.io/tags/reinforcement-learning/"/>
+    <category term="grpo" scheme="https://mrrostam.github.io/tags/grpo/"/>
+    <category term="evaluation" scheme="https://mrrostam.github.io/tags/evaluation/"/>
     <id>https://mrrostam.github.io/2026/09/06/reinforce-rloo-grpo-gsm8k/</id>
     <link href="https://mrrostam.github.io/2026/09/06/reinforce-rloo-grpo-gsm8k/"/>
     <published>2026-09-06T17:00:00.000Z</published>
@@ -32,7 +55,7 @@
 <p>With 250 test items and one seed per method, the data can’t rank the three algorithms. It does say that RL improved the model at several checkpoints, and that this setup is fragile: the same recipe collapsed with one seed and not with another.</p>]]>
     </summary>
     <title>REINFORCE vs RLOO vs GRPO on GSM8K, from Scratch</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
   <entry>
     <author>
@@ -62,7 +85,7 @@
 <p>The main caveat: I didn’t tune any variant’s learning rate. rsLoRA, PiSSA and LoRA+ each make the effective update larger at the same learning rate, and the training logs show it. This post shows what happens when you switch a variant on without retuning. It doesn’t show that any of them is worse than LoRA.</p>]]>
     </summary>
     <title>LoRA Variants at Default Settings: DoRA, rsLoRA, PiSSA and LoRA+</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
   <entry>
     <author>
@@ -89,7 +112,7 @@
 </ol>]]>
     </summary>
     <title>LoRA Rank and Learning Rate: A Sweep from Rank 1 to 256</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
   <entry>
     <author>
@@ -112,7 +135,7 @@
 <p>The short version: the 7B fits at 8.55 GB and trains in about 12 minutes. It gains 14 points on SQL and loses nothing measurable on the general benchmarks. On the 1.5B, QLoRA matches LoRA on SQL, but the quantized model scores about 4.5 points lower on the general benchmarks. Most of that gap disappears when the same adapter runs on the bf16 base.</p>]]>
     </summary>
     <title>QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
   <entry>
     <author>
@@ -123,9 +146,9 @@
     <category term="llm" scheme="https://mrrostam.github.io/tags/llm/"/>
     <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
     <category term="post-training" scheme="https://mrrostam.github.io/tags/post-training/"/>
+    <category term="evaluation" scheme="https://mrrostam.github.io/tags/evaluation/"/>
     <category term="distillation" scheme="https://mrrostam.github.io/tags/distillation/"/>
     <category term="continual-learning" scheme="https://mrrostam.github.io/tags/continual-learning/"/>
-    <category term="evaluation" scheme="https://mrrostam.github.io/tags/evaluation/"/>
     <id>https://mrrostam.github.io/2026/06/14/error-bars-small-eval-sets/</id>
     <link href="https://mrrostam.github.io/2026/06/14/error-bars-small-eval-sets/"/>
     <published>2026-06-14T17:00:00.000Z</published>
@@ -134,7 +157,7 @@
 <p>The short version: the big effects hold. A few of the small ones I reported don’t. The most visible casualty is the headline of the <a href="/2026/03/08/sdft-self-distillation-fine-tuning/">SDFT post</a>: on the general benchmarks, SDFT’s lower forgetting on SQL is within noise once you rerun SFT with other seeds. The seed-0 SFT run I compared against was the most forgetful of five.</p>]]>
     </summary>
     <title>Error Bars for Small Evals: Which of My Post-Training Results Are Real?</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
   <entry>
     <author>
@@ -155,7 +178,7 @@
 <p>It didn’t. On SQL, OPD learned the task as well as SFT, and forgot as much as SFT did, or slightly more. This post shows the experiment and explains why: on-policy sampling only decides <em>where</em> the model is trained. <em>Where it ends up</em> is set by the teacher.</p>]]>
     </summary>
     <title>On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
   <entry>
     <author>
@@ -181,7 +204,7 @@
 </ul>]]>
     </summary>
     <title>Text-to-Speech, Part 4: Neural Vocoders, from WaveNet to HiFi-GAN</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.320Z</updated>
   </entry>
   <entry>
     <author>
@@ -206,7 +229,7 @@
 </ul>]]>
     </summary>
     <title>Text-to-Speech, Part 3: Tacotron 2 and the Attention Alignment Problem</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.320Z</updated>
   </entry>
   <entry>
     <author>
@@ -227,7 +250,7 @@
 <p>I implemented SDFT from scratch in PyTorch and ran it against SFT on two tasks. On one it behaved as advertised. On the other it collapsed into refusing to answer. Tracking down why, and fixing it with a one-line change, taught me more than the success did.</p>]]>
     </summary>
     <title>Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
   <entry>
     <author>
@@ -247,7 +270,7 @@
 <p>Model merging tackles both problems with plain arithmetic on weights. No data and no gradients: you add, scale, and prune parameter differences. This post runs the main merging methods on a real setup and reports what they actually did.</p>]]>
     </summary>
     <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
   <entry>
     <author>
@@ -276,7 +299,7 @@
 <p>The rules got 87% of sentences right. Most of the rest fail because the right reading depends on context. The G2P model gets 92% of phonemes right but only 70% of whole words.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.320Z</updated>
   </entry>
   <entry>
     <author>
@@ -300,7 +323,7 @@
 </ol>]]>
     </summary>
     <title>Speech Models, Part 6: RNN-Transducer</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.320Z</updated>
   </entry>
   <entry>
     <author>
@@ -325,7 +348,7 @@
 <p>The second one turns out to be the real problem, and no number of iterations fixes it.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 1: From Spectrogram Back to Audio with Griffin-Lim</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.320Z</updated>
   </entry>
   <entry>
     <author>
@@ -350,7 +373,7 @@
 <p>Neither beats the Part 3 CTC model, which got 13.8% with greedy decoding in about the same training time.</p>]]>
     </summary>
     <title>Speech Models, Part 5: Listen, Attend and Spell</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.320Z</updated>
   </entry>
   <entry>
     <author>
@@ -374,7 +397,7 @@
 <p>The main finding: each metric is blind to something important. Scrambling the phase of a recording turns it into a metallic buzz. Whisper still transcribes it perfectly, and a speaker-verification model still says it’s the same person. Only the naturalness predictor notices.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 0: What Makes Speech Synthesis Hard, and How to Measure It</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.320Z</updated>
   </entry>
   <entry>
     <author>
@@ -420,7 +443,7 @@
 <p>The result wasn’t what I expected. The language model alone does nothing. The lexicon does most of the work.</p>]]>
     </summary>
     <title>Speech Models, Part 4: Beam Search and a Language Model</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
   <entry>
     <author>
@@ -458,32 +481,6 @@
 <p>This post trains a DeepSpeech2-style model (Amodei et al., 2016) on the 100-hour clean training set of LibriSpeech. It’s a stack of convolutions and bidirectional LSTMs, trained with CTC on characters. It’s the first model in the series that transcribes real sentences. With greedy decoding and no language model it reaches <strong>13.8% word error rate (WER) on test-clean</strong> and 37.6% on test-other. It trained in 2.9 hours on one laptop GPU.</p>]]>
     </summary>
     <title>Speech Models, Part 3: A DeepSpeech2-Style Recognizer on 100 Hours of LibriSpeech</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Reza Rostam</name>
-    </author>
-    <category term="Machine Learning" scheme="https://mrrostam.github.io/categories/Machine-Learning/"/>
-    <category term="machine-learning" scheme="https://mrrostam.github.io/tags/machine-learning/"/>
-    <category term="pytorch" scheme="https://mrrostam.github.io/tags/pytorch/"/>
-    <category term="speech" scheme="https://mrrostam.github.io/tags/speech/"/>
-    <category term="asr" scheme="https://mrrostam.github.io/tags/asr/"/>
-    <category term="ctc" scheme="https://mrrostam.github.io/tags/ctc/"/>
-    <id>https://mrrostam.github.io/2025/12/09/speech-2-ctc-from-first-principles/</id>
-    <link href="https://mrrostam.github.io/2025/12/09/speech-2-ctc-from-first-principles/"/>
-    <published>2025-12-09T18:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p><a href="/2025/11/08/speech-0-audio-features-alignment/">Part 0</a> ended with the alignment problem: about 7 audio frames per character, a ratio that varies, and no labels saying which frame belongs to which letter. Connectionist Temporal Classification (CTC; Graves et al., 2006) solves it with one idea. Don’t pick an alignment: <strong>sum over all of them</strong>.</p>
-<p>This post derives CTC, implements its forward algorithm by hand, and checks it three ways:</p>
-<ul>
-<li>against brute-force enumeration of every alignment;</li>
-<li>against PyTorch’s <code>ctc_loss</code>, for the loss value;</li>
-<li>against PyTorch’s <code>ctc_loss</code>, for the gradients.</li>
-</ul>
-<p>Then it trains a small model to spell words and looks at what CTC actually learns, including two behaviours that surprise most people.</p>]]>
-    </summary>
-    <title>Speech Models, Part 2: CTC from First Principles</title>
-    <updated>2026-12-16T03:06:20.816Z</updated>
+    <updated>2026-12-18T10:18:53.319Z</updated>
   </entry>
 </feed>
