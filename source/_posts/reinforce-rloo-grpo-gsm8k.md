@@ -254,7 +254,7 @@ This is stronger than the first pair of reruns: with the same seed and the same 
 - The trainer and sampler use different numerical paths (merged bf16 weights with a KV cache against unmerged LoRA with full forward passes). The mismatch measures that, but I didn't test whether removing it prevents collapse.
 - Only two greedy outputs per collapsed checkpoint were generated after the fact. The failure modes are examples, not a survey.
 
-**Next:** the next post changes one thing at a time in this setup: Dr. GRPO's removal of the length and standard-deviation normalization, DAPO's clip-higher, dynamic sampling and token-level loss, and GSPO's sequence-level ratios. It measures their effect on response length, entropy and accuracy.
+**Next:** [Fixing GRPO: Dr. GRPO, DAPO, GSPO](/2026/10/04/fixing-grpo-drgrpo-dapo-gspo/) changes one thing at a time in this setup: Dr. GRPO's removal of the length and standard-deviation normalization, DAPO's clip-higher, dynamic sampling and overlong penalty, and GSPO's sequence-level ratios. It measures their effect on response length, entropy and accuracy.
 
 ## References
 
