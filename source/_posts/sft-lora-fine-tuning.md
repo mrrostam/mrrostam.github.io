@@ -202,7 +202,7 @@ for epoch in range(3):
     # validation: the same forward pass under torch.no_grad() on data[400:]
 ```
 
-> **Correction (2026-12-28):** The loop first published with this post passed `labels=input_ids` with every sequence padded to 512 tokens. That computes the loss over the prompt and over hundreds of padding tokens per example, not just the response. The code above masks both. The results in this post were produced with that published loop, including the loss curve, the Go generation and the adapter merged in the next post,, and I have not rerun them with the fix. Read the loss as described in the next section.
+> **Correction (2026-12-28):** The loop first published with this post passed `labels=input_ids` with every sequence padded to 512 tokens. That computes the loss over the prompt and over hundreds of padding tokens per example, not just the response. The code above masks both. The results in this post were produced with that published loop, including the loss curve, the Go generation and the adapter merged in the next post, and I have not rerun them with the fix. Read the loss as described in the next section.
 
 ## Did it learn to return JSON?
 
