@@ -70,7 +70,7 @@ On 300 dev utterances, my decoder with the pruned 3-gram:
 
 The beam is worth 0.4 points and the word LM adds 0.02.
 
-I also ran flashlight's lexicon-free mode with the same word-level LM, and it got slightly *worse* as $\alpha$ grew, while $\beta$ had no effect at all. I think this run doesn't test what I meant it to. As far as I can tell from the torchaudio and flashlight source, in lexicon-free mode flashlight passes individual tokens, here single characters, to the LM, and torchaudio doesn't hand the word bonus to that decoder. So a word-level LM is scoring characters as if they were words. That explains the flat $\beta$ axis, and it probably also explains why my decoder and flashlight agreed on only 78% of transcripts at the same settings. I keep the flashlight lexicon-free row below for completeness, but the 300-utterance table above is the real word-LM result.
+I also ran flashlight's lexicon-free mode with the same word-level LM, and it got slightly *worse* as $\alpha$ grew, while $\beta$ had no effect at all. I think this run doesn't test what I meant it to. I checked torchaudio's source: in lexicon-free mode it builds the LM dictionary from the tokens, so flashlight passes individual tokens, here single characters, to the LM, and torchaudio doesn't hand the word bonus to that decoder. So a word-level LM is scoring characters as if they were words. That explains the flat $\beta$ axis, and it probably also explains why my decoder and flashlight agreed on only 78% of transcripts at the same settings. I keep the flashlight lexicon-free row below for completeness, but the 300-utterance table above is the real word-LM result.
 
 ![Dev WER over the alpha/beta grid, with and without a lexicon](/images/decode/grid.png)
 
