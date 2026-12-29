@@ -12,48 +12,27 @@ categories:
   - Machine Learning
 ---
 
-"Hey Siri", "Alexa", "OK Google": before any assistant recognizes a sentence, a tiny model has to notice that someone said the wake word. It runs on every second of audio, all day, often on a low-power chip. That makes keyword spotting the best first speech model to build. The task is a fixed-size classification problem, so there's no alignment to solve yet, but it forces you to care about what real deployments care about: model size, latency, noise, and false alarms.
+My bigger keyword spotter got 95.5% accuracy on the Speech Commands test set. When I played it half an hour of words over running water and pink noise, it fired by mistake about 8 times an hour at a threshold where it still missed one word in seven. This post builds a small keyword spotter from scratch and then asks what it takes to get from a good classifier to a detector you would leave running.
 
-This post trains a keyword spotter on Speech Commands with a 25k-parameter CNN. Then it tests the model the way it would be used, on a continuous stream of audio, and that's where most of the lessons are.
+Keyword spotting is a good first model for this series because it skips the alignment problem from [Part 0](/2025/11/08/speech-0-audio-features-alignment/): every input is a fixed 1-second window and the output is one label.
 
 <!-- more -->
 
-This is Part 1 of the speech series. [Part 0](/2025/11/08/speech-0-audio-features-alignment/) built the log-mel front end used here.
+## What counts as silence?
 
-## The data: Speech Commands v2
+Google's Speech Commands v2 (Warden, 2018) has 105,829 one-second clips of 35 words spoken by 2,618 people: ten commands ("yes", "no", "up", "stop", ...), the digits "zero" to "nine", and fillers like "bed", "marvin" and "tree". It comes with fixed validation and test lists split by speaker, so no voice appears in both training and test.
 
-Google's Speech Commands v2 (Warden, 2018) has 105,829 one-second clips of 35 words spoken by 2,618 people:
-- Command words: "yes", "no", "up", "down", "left", "right", "on", "off", "stop", "go".
-- Digits: "zero" to "nine".
-- Fillers: "bed", "bird", "cat", "dog", "happy", "house", "marvin", "sheila", "tree", "wow", "backward", "forward", "follow", "learn", "visual".
+An always-on model must be able to say "nothing here", so I added a 36th class, **silence**, built from the dataset's background-noise recordings. I split the noise by *type*. Training silence and training augmentation use dishes, a cat, an exercise bike and white noise. A running tap and pink noise are held out completely: they appear only in the test silence clips and in the streaming test later. The test set ends up with 11,005 word clips and 400 silence clips.
 
-It comes with fixed validation and test lists split by speaker, so no voice appears in both training and test.
+## A keyword spotter in 25,000 parameters
 
-I added a 36th class, **silence**, built from the dataset's background-noise recordings. An always-on model must be able to say "nothing here". I also split the noise by *type*:
-- **Training silence:** dishes, a cat, an exercise bike, and white noise.
-- **Test silence:** a running tap and pink noise, never seen in training.
-
-That split turned out to matter.
-
-| Split | Clips |
-|---|---|
-| Train | 84,843 words + 4,000 silence |
-| Validation | 9,981 + 400 |
-| Test | 11,005 + 400 |
-
-## The model: a depthwise-separable CNN
-
-Keyword-spotting models treat the log-mel features (40 bins × 101 frames per second) as a small image. The workhorse design for tiny devices is the **depthwise-separable CNN** from "Hello Edge" (Zhang et al., 2017). It splits each 3×3 convolution into:
-- a per-channel spatial filter (depthwise), and
-- a 1×1 channel mixer (pointwise).
-
-That costs about 9× fewer multiplications than a regular convolution.
+The model treats log-mel features (40 bins × 101 frames for one second, from the Part 0 front end with fewer mel bins) as a small image. To keep it small I used a **depthwise-separable CNN**, the design from "Hello Edge" (Zhang et al., 2017). Each 3×3 convolution is split into a per-channel spatial filter (depthwise) and a 1×1 channel mixer (pointwise). For 64 channels that replaces $9 \times 64$ multiplications per output with $9 + 64$, about 8× fewer for those layers.
 
 ```python
 class DSCNN(nn.Module):
     def __init__(self, n_classes, width=64, n_blocks=4, n_mels=40):
         super().__init__()
-        self.front = LogMel(n_mels=n_mels)               # from Part 0
+        self.front = LogMel(n_mels=n_mels)  # STFT + mel filterbank + log, as module buffers
         self.stem = nn.Sequential(nn.Conv2d(1, width, (10, 4), stride=2, padding=(5, 1), bias=False),
                                   nn.BatchNorm2d(width), nn.ReLU())
         blocks = []
@@ -72,45 +51,22 @@ class DSCNN(nn.Module):
         return self.head(x.mean(dim=(2, 3)))               # global average pool
 ```
 
-The model takes raw audio and computes features on the GPU itself, so augmentation can happen on the waveform.
+`LogMel` wraps the Part 0 code: the Hann window and filterbank are registered buffers, so the model takes raw audio and computes features on the GPU. That lets augmentation happen on the waveform.
 
-I trained two sizes:
-- **Small:** 64 channels, 4 blocks, 24,740 parameters.
-- **Medium:** 172 channels, 5 blocks, 172,552 parameters.
+I trained two sizes: **small** (64 channels, 4 blocks, 24,740 parameters) and **medium** (172 channels, 5 blocks, 172,552 parameters). Both get 40 epochs of AdamW with a one-cycle schedule and label smoothing 0.1. Augmentation is a random time shift of up to ±100 ms, training background noise mixed in 80% of the time at up to 10% volume, and SpecAugment-style masking (two frequency bands and two time spans zeroed per example).
 
-**Training recipe:** 40 epochs, AdamW with a one-cycle schedule, label smoothing 0.1, and three augmentations:
-- a random time shift of up to ±100 ms;
-- background noise mixed in 80% of the time, at up to 10% volume;
-- SpecAugment-style masking (two frequency bands and two time spans zeroed per example).
-
-The noise augmentation matters most: the clean recordings are nothing like a kitchen.
-
-## Results on the test set
+## The bigger model gets silence wrong
 
 | Model | Parameters | Test accuracy | Silence accuracy | CPU latency (1 thread) | Training time (RTX 3080) |
 |---|---|---|---|---|---|
 | Small | 25k | 94.2% | **84.2%** | **1.6 ms** | 13 min |
 | Medium | 173k | **95.5%** | 55.0% | 6.8 ms | 43 min |
 
-Latency is for one 1-second window at batch size 1 on a single CPU thread, which is roughly what an embedded deployment would see.
+Latency is one 1-second window at batch size 1 on a single thread of the laptop's Core i7-11800H, feature extraction included. The small model is 7× smaller and 4× faster, for 1.3 points less overall accuracy. On the 11,005 word clips alone the gap is wider: 94.5% against 96.9%.
 
-![Validation accuracy per epoch](/images/kws/training.png)
+The medium model is much worse on silence: 55% against 84%. Its most common error is calling the unseen noise "eight" (84 of the 400 silence clips). Both models were tested on noise types they never heard in training, and the bigger one handles them worse. One possible explanation is that it fit the four training noises more closely, though I didn't test that directly. The overall accuracy hides all of this, because 400 silence clips out of 11,405 barely move the average.
 
-Both reach good accuracy quickly. Published small models report around 96–98% on the 35-word task (for example BC-ResNet, Kim et al., 2021), with their own setups and no silence class, so these numbers are in the expected range. The small model is 7× smaller and 4× faster, for 1.3 points less accuracy.
-
-The errors are what you'd expect from a model that hears, rather than reads:
-
-| Most common mistakes (small model) | Count |
-|---|---|
-| silence → "two" | 30 |
-| "tree" → "three" | 25 |
-| "forward" → "four" | 17 |
-| "go" → "no" | 15 |
-| "forward" → "follow" | 12 |
-
-"Tree" vs "three" and "forward" vs "four" are near-homophones. Many people pronounce "three" with almost no "h". These pairs are why real wake words are chosen to be long and phonetically distinctive. "Alexa" has three syllables and unusual sounds. "Go" would be a terrible wake word.
-
-Here is one test-set speaker saying all four words. Each clip is the original 1-second, 16 kHz recording, saved as 64 kbps MP3 with no level normalization.
+The small model's word errors are easier to hear than to read. It confused "tree" with "three" 25 times and "forward" with "four" 17 times. Its single most common mistake was silence → "two" (30 clips). Here is one test-set speaker saying all four words:
 
 <table>
 <thead><tr><th>Word</th><th>Audio</th><th>Word</th><th>Audio</th></tr></thead>
@@ -122,31 +78,31 @@ Here is one test-set speaker saying all four words. Each clip is the original 1-
 
 Audio: Speech Commands v2 (CC BY 4.0, Warden, 2018), speaker 1acc97de, clips tree/, three/, forward/ and four/1acc97de_nohash_0.wav.
 
-![Per-word test accuracy for the medium model](/images/kws/per-class.png)
+## Turning predictions into detections
 
-## The surprise: the bigger model is worse at silence
+Pre-cut 1-second clips are not how a keyword spotter is used. A real one sees a continuous stream and has to decide, many times a second, whether a keyword just happened.
 
-The medium model is more accurate on words but **much worse on silence**: 55% vs 84%. Its most common error is labeling the unseen noise as "eight" (84 of the 400 silence clips).
+So I built a test stream of 29.7 minutes: 600 test words at random gaps of 1 to 3 seconds, with the held-out tap and pink noise mixed underneath the whole thing. The detector slides a 1-second window every 100 ms, averages the probabilities over 3 consecutive windows, and fires when any keyword (silence excluded) crosses a threshold. After firing it ignores the next second, so one word can't fire twice:
 
-This is the held-out noise split at work. The test silence uses noise types the model never heard during training. The bigger model fit the four training noises more closely and generalized worse to new ones. The aggregate accuracy hides this completely: 400 silence clips out of 11,405 barely move the average.
+```python
+probs = softmax(model(windows))                    # one row per 100 ms hop
+smooth = avg_pool1d(probs.T, 3, stride=1, padding=1).T
+last = -inf
+for k, start in enumerate(window_starts):
+    p, word = smooth[k, 1:].max(0)                 # column 0 is silence
+    if p < threshold or start - last < 1.0:        # seconds
+        continue
+    last = start
+    centre = start + 0.5
+    if any(w == word and a - 0.5 <= centre <= b + 0.5 for a, b, w in spoken):
+        hits.add(...)                              # first matching word counts once
+    else:
+        false_alarms += 1
+```
 
-In a product this would be a serious bug. A tap or a fan running continuously in someone's kitchen would trigger the device again and again. The fix is more varied noise data, not a bigger model, and it's a good reminder to evaluate on conditions your training data doesn't cover.
+A detection is a **hit** if the window's center falls within half a second of a word being played and the label matches. Everything else is a **false alarm**.
 
-## Testing it like a real device: an always-on stream
-
-Classification accuracy on pre-cut 1-second clips is not how a keyword spotter is used. A real one sees a continuous stream and has to decide, every few milliseconds, whether a keyword just happened.
-
-So I built a 30-minute test stream:
-- 600 test words, placed at random gaps of 1–3 seconds;
-- the held-out background noise (running tap and pink noise) underneath the whole stream.
-
-The detector:
-1. slides a 1-second window every 100 ms;
-2. averages the model's probabilities over 3 consecutive windows;
-3. fires when a keyword's averaged probability crosses a threshold;
-4. then ignores the next second, so it doesn't fire twice on one word.
-
-A detection is a **hit** if it names the right word while that word is playing. Anything else is a **false alarm**.
+## How many false alarms can you live with?
 
 ![Recall vs false alarms per hour for both models](/images/kws/stream-tradeoff.png)
 
@@ -157,27 +113,23 @@ A detection is a **hit** if it names the right word while that word is playing. 
 | 0.7 | 75.0% | 14.2 | 86.2% | 8.1 |
 | 0.8 | 63.8% | 6.1 | 76.3% | 4.0 |
 | 0.9 | 48.7% | 2.0 | 53.5% | 2.0 |
-| 0.95 | 30.5% | 0.0 | 27.2% | 0.0 |
+| 0.95 | 30.5% | 0 observed | 27.2% | 0 observed |
 
-Even the better model would be unusable as a wake-word detector at these settings. Consumer devices target well under one false alarm per *day* (or per several days) while catching around 95% of real wake words. Here, 8 false alarms per hour still misses one keyword in seven.
+The stream changes which model looks better. At threshold 0.8 the medium model catches 12.5 points more keywords (76.3% against 63.8%) with fewer false alarms (2 events against 3 in the half hour). At 0.9 both produce one false alarm and the medium model still has the higher recall. Only at 0.95 does the small model come out slightly ahead. If you pick a false-alarm budget and compare recall, the medium model wins over most of the curve.
 
-Several things separate this toy from a product:
+So how can the model that is worse at classifying silence be better on the stream? The two tests ask different questions. The silence clips play the held-out noise at a random volume up to full scale, and the model has to pick silence over 35 words. In the stream the noise sits at a fixed, much lower level (0.05 of full scale) under the words, the silence class is excluded, and a false alarm needs one keyword's probability, averaged over three overlapping windows, to cross the threshold. A wrong top-1 label on a loud noise clip doesn't have to turn into a detection.
 
-- **One target word, not 35.** A wake-word model only has to separate one word from everything else, which is a much easier boundary than 35 similar words.
-- **Far more negative data.** Products train on thousands of hours of non-wake-word speech, TV, music and household noise, because false alarms come from the long tail.
-- **Calibrated thresholds.** Thresholds are tuned on hours of realistic negative audio, not on clean test clips.
-- **A second stage.** Many systems confirm a detection with a bigger model, on the device or in the cloud, before waking up.
+The raw counts are small, which matters most at the strict end. Zero observed false alarms in 0.49 hours does not mean a zero rate: the one-sided 95% Poisson upper bound is still about 6 per hour.
 
-The stream test also changes which model looks better. On clean clips the medium model was ahead by 1.3 points. On the stream, at the same false-alarm rate of about 4–6 per hour, it catches 76% of keywords vs 64%. At very strict thresholds (0.9 and above) the two are equal. The right comparison is the whole curve at the false-alarm rate you can tolerate, not one accuracy number.
+## What this test can't tell us
 
-## Takeaways
+The stream is synthetic. It has no conversation, TV or music, and only two held-out noise recordings, so it says little about a real kitchen. And a 35-word classifier solves a harder task than a product wake-word detector, which only has to separate one long, distinctive word from everything else and is trained on far more negative audio. Even so, at 8 false alarms an hour neither model is close to something I'd leave running at home.
 
-- A 25k-parameter depthwise-separable CNN reaches 94% on 35 words plus silence in 13 minutes of training, and runs in 1.6 ms on one CPU thread.
-- Near-homophones ("tree"/"three", "forward"/"four") dominate the errors. Wake words are long and distinctive for a reason.
-- Hold out noise *types*, not just noise clips. The bigger model looked better on average and was much worse on unseen noise.
-- Evaluate on a stream and report recall at a fixed false-alarm rate. Clip accuracy doesn't tell you whether a device will wake up at the wrong moment.
+## From recognizing words to spelling them
 
-**Next:** [Part 2](/2025/12/09/speech-2-ctc-from-first-principles/) moves from fixed windows to sequences. The model has to output a *spelling*, and the alignment problem from Part 0 comes back.
+So far the model has had an easy way out: every window comes with a fixed list of 35 possible answers. What happens if I ask it to spell what it heard instead, without telling it when each letter starts or ends?
+
+In [Part 2: CTC from First Principles](/2025/12/09/speech-2-ctc-from-first-principles/), I implement the loss that makes that possible, and the alignment problem from Part 0 comes back.
 
 ## References
 

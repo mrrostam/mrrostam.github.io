@@ -13,75 +13,67 @@ categories:
   - Machine Learning
 ---
 
-[Part 0](/2025/11/08/speech-0-audio-features-alignment/) ended with the alignment problem: about 7 audio frames per character, a ratio that varies, and no labels saying which frame belongs to which letter. Connectionist Temporal Classification (CTC; Graves et al., 2006) solves it with one idea. Don't pick an alignment: **sum over all of them**.
+My little speech model spelled "seven" correctly. It also emitted the "s" about 300 milliseconds before the speaker started talking.
 
-This post derives CTC, implements its forward algorithm by hand, and checks it three ways:
-- against brute-force enumeration of every alignment;
-- against PyTorch's `ctc_loss`, for the loss value;
-- against PyTorch's `ctc_loss`, for the gradients.
+<audio controls preload="none" src="/audio/speech2/seven-022cd682_nohash_0.mp3"></audio>
 
-Then it trains a small model to spell words and looks at what CTC actually learns, including two behaviours that surprise most people.
+Audio: Speech Commands v2 (CC BY 4.0, Warden, 2018), clip seven/022cd682_nohash_0.wav.
+
+To see how both can be true, I implemented Connectionist Temporal Classification (CTC; Graves et al., 2006) from scratch, checked it against brute force and PyTorch, and trained a small speller with it. CTC is the first answer to the alignment problem from [Part 0](/2025/11/08/speech-0-audio-features-alignment/): we have about 7 frames per character and no labels saying which frame belongs to which letter. CTC doesn't pick an alignment. It adds up all of them.
 
 <!-- more -->
 
-## The idea: a blank and a many-to-one map
+## How CTC spells a word
 
-The model outputs a probability distribution over the alphabet **plus one extra symbol, the blank** (written ∅ here), at every frame. A frame-level sequence of these symbols is called a *path*. Paths map to transcripts with a simple rule, $\mathcal{B}$:
-
-1. merge consecutive repeated symbols;
-2. remove blanks.
+At every frame the model outputs a probability distribution over the alphabet **plus one extra symbol, the blank** (written ∅ here). A frame-level sequence of these symbols is called a *path*. Paths map to transcripts with a collapse rule $\mathcal{B}$: first merge consecutive repeated symbols, then remove blanks.
 
 ```
 s s ∅ ∅ e v v ∅ e n n ∅   →  s ∅ e v ∅ e n ∅   →  seven
 ```
 
-The blank does two jobs:
-- It lets the model say "nothing new here" on most frames.
-- It separates genuine double letters. "hello" needs `l ∅ l`, because `l l` would merge into one "l".
+The blank lets the model say "nothing new here", and it separates genuine double letters: "hello" needs `l ∅ l`, because `l l` would merge into one "l".
 
-The probability of a transcript $y$ is the sum over every path that maps to it. Frames are treated as independent given the audio:
-
-$$p(y \mid x) = \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} p_t(\pi_t \mid x)$$
-
-The loss is $-\log p(y \mid x)$. No alignment labels needed.
-
-## How many paths are there?
-
-Far too many to enumerate. I counted them for tiny sizes, with an alphabet of $V$ symbols (including blank) and $T$ frames:
-
-| T (frames) | V (symbols) | Target | All paths ($V^T$) | Paths that collapse to the target |
-|---|---|---|---|---|
-| 4 | 3 | `a` | 81 | 10 |
-| 5 | 3 | `ab` | 243 | 35 |
-| 6 | 3 | `aa` | 729 | 35 |
-| 7 | 4 | `abc` | 16,384 | 210 |
-| 8 | 3 | `bba` | 6,561 | 210 |
-
-A 1-second clip in this post has about 50 frames and 27 symbols: roughly $27^{50} \approx 10^{71}$ paths. Summing them one by one is out of the question.
-
-## The forward algorithm
-
-The trick is dynamic programming, the same as for hidden Markov models.
-
-**Extended label sequence.** Insert a blank between every label and at both ends: "cat" becomes $l^{\prime} =$ `∅ c ∅ a ∅ t ∅`, which has $S = 2U + 1$ states. Every valid path walks through $l^{\prime}$ from left to right, one state per frame.
-
-**Forward variable.** $\alpha_t(s)$ is the total probability of all path prefixes that are in state $s$ at frame $t$. At each frame a path can:
-- **stay** in the same state (a repeated symbol);
-- **step** to the next state;
-- **skip** over a blank to the next label. This is allowed only when the next label differs from the current one, because `a ∅ a` must keep its blank.
+The probability of a transcript $y$ is the sum over every path that collapses to it. The outputs at different frames are treated as conditionally independent given the audio $x$:
 
 <div>
-$$\alpha_t(s) = p_t(l^{\prime}_s)\,\Big[\alpha_{t-1}(s) + \alpha_{t-1}(s-1) + \mathbb{1}[\text{skip ok}]\,\alpha_{t-1}(s-2)\Big]$$
+$$p(y \mid x) = \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} p_t(\pi_t \mid x)$$
+</div>
+
+The loss is $-\log p(y \mid x)$. No alignment labels are needed.
+
+## Adding up $10^{71}$ paths
+
+Even tiny cases have a lot of paths. With three symbols (∅, a, b) and five frames there are $3^5 = 243$ paths, and 35 of them collapse to `ab`. A 1-second clip in this post has about 50 output frames and 27 symbols, roughly $27^{50} \approx 10^{71}$ paths. Summing them one by one is out of the question.
+
+Start with three frames. For target `aa` the only valid path is `a ∅ a`: `a a a` collapses to a single "a", so the blank is mandatory. For target `ab` there are five: `a a b`, `a b b`, `a b ∅`, `a ∅ b` and `∅ a b`. The difference is the skip from "a" straight to "b". It's allowed when the letters differ and forbidden when they repeat.
+
+The way out is to notice that once two paths reach the same position in the target at the same frame, their possible continuations are identical. So we only need to track the total probability of reaching each position, not every path.
+
+**Extended label sequence.** Insert a blank between every label and at both ends. For a target of $U$ labels, "cat" ($U = 3$) becomes $l^{\prime} =$ `∅ c ∅ a ∅ t ∅`, with $S = 2U + 1$ states. Every valid path walks through $l^{\prime}$ from left to right.
+
+**Forward variable.** $\alpha_t(s)$ is the total probability of all path prefixes that are in state $s$ at frame $t$. At each frame a path can **stay** in the same state, **step** to the next one, or **skip** over a blank to the next label, which is allowed only when that label differs from the current one (the `aa` case above):
+
+<div>
+$$\alpha_t(s) = p_t(l^{\prime}_s) \Big[\alpha_{t-1}(s) + \alpha_{t-1}(s-1) + \mathbb{1}[\text{skip ok}] \alpha_{t-1}(s-2)\Big]$$
 </div>
 
 A path may end on the last label or on the final blank, so $p(y \mid x) = \alpha_T(S) + \alpha_T(S-1)$. That's $O(T \cdot S)$ work instead of exponential.
 
+![CTC forward variables for a recording of "seven", with the best path](/images/ctc/lattice.png)
+
+This is $\log \alpha$ for the "seven" recording, using the trained model below. The rows are the 11 states of `∅ s ∅ e ∅ v ∅ e ∅ n ∅`, and probability flows from top left to bottom right. Replace the sum with a max and backtrack, and you get the orange line: the single most likely path consistent with the transcript (Viterbi, or forced alignment). Keep in mind that this is the most likely path under the model, which is not the same as when each sound was spoken.
+
+## Implementing CTC in PyTorch
+
 In log space, so that products of small probabilities don't underflow:
 
 ```python
-NEG = -1e30  # "log 0"
+import torch
 
-def ctc_forward(log_probs, target):          # log_probs: (T, V), target: list of label ids
+BLANK = 0
+NEG = -1e30  # finite stand-in for log 0 (see below)
+
+def ctc_forward(log_probs, target):          # log_probs: (T, V) on CPU, target: non-empty list of ids
     ext = [BLANK]
     for y in target:
         ext += [y, BLANK]
@@ -99,110 +91,50 @@ def ctc_forward(log_probs, target):          # log_probs: (T, V), target: list o
     return -torch.logsumexp(alpha[-2:], 0)    # end on the last label or the final blank
 ```
 
-One trap I hit: my first version used `float("-inf")` for log 0. The loss was correct, but **every gradient was NaN**. When all inputs to `logsumexp` are −∞, its gradient is 0/0. A large finite negative number avoids it.
-
-## Checking it three ways
+One trap I hit: my first version used `float("-inf")` for log 0. The loss was correct, but **every gradient was NaN**. When all inputs to `logsumexp` are −∞, its gradient is 0/0. A large finite negative number avoids that here. It's a hack with limits: an impossible alignment returns a huge finite loss instead of infinity, and `-1e30` doesn't fit in float16.
 
 | Check | Sizes | Max absolute difference |
 |---|---|---|
-| Forward vs. brute force over every path | the five tiny cases above | 1.8×10⁻¹⁵ |
+| Forward vs. brute force over every path | five tiny cases (T = 4 to 8, up to 16,384 paths) | 1.8×10⁻¹⁵ |
 | Forward vs. `F.ctc_loss`, loss | T up to 200, target up to 60 labels | 0.0 |
 | Forward vs. `F.ctc_loss`, gradient w.r.t. logits | same | 2.1×10⁻¹³ |
 
-All in float64. The hand-written version agrees with brute force and with PyTorch's CUDA-ready implementation to machine precision. From here on, training uses `F.ctc_loss`, which is much faster, knowing exactly what it computes.
+All checks used float64 and `reduction="sum"` (PyTorch's default `"mean"` divides by target length). For training I used `F.ctc_loss`, which is much faster.
 
-![CTC forward variables for a recording of "seven", with the best path](/images/ctc/lattice.png)
+## Can a model trained on 30 words spell a new one?
 
-The figure shows $\log \alpha$ for a real recording of "seven", using the trained model below:
-- **Rows** are the 11 states of `∅ s ∅ e ∅ v ∅ e ∅ n ∅`.
-- **Probability** flows from the top left to the bottom right.
-- **The orange line** is the single most likely path, found by replacing the sum with a max (the Viterbi algorithm). That's **forced alignment**: given the audio and the transcript, find which frames belong to which letter.
+I reused the Speech Commands recordings from [Part 1](/2025/11/20/speech-1-keyword-spotting/) and changed the targets from word labels to character sequences. The model (1.2M parameters) is 80-bin log-mel features, a stride-2 convolution down to 50 frames per second, two bidirectional GRU layers, and a softmax over 26 letters plus the blank. It trained for 25 epochs on 77k clips, 10 minutes on the RTX 3080. The bidirectional part matters later: every output can see the whole clip.
 
-This is the recording (1 s, original 16 kHz, saved as 64 kbps MP3 with no level normalization):
-
-<table>
-<thead><tr><th>Word</th><th>Audio</th></tr></thead>
-<tbody>
-<tr><td>seven</td><td><audio controls preload="none" src="/audio/speech2/seven-022cd682_nohash_0.mp3"></audio></td></tr>
-</tbody>
-</table>
-
-Audio: Speech Commands v2 (CC BY 4.0, Warden, 2018), clip seven/022cd682_nohash_0.wav.
-
-## Training a speller
-
-To see CTC learn, I trained a small model on Speech Commands from [Part 1](/2025/11/20/speech-1-keyword-spotting/). This time it doesn't classify the word; it **spells** it, letter by letter.
-
-**Model** (1.2M parameters):
-- 80-bin log-mel features;
-- a stride-2 convolution, giving 50 frames per second;
-- two bidirectional GRU layers;
-- a softmax over 26 letters plus the blank.
-
-**Training:** 25 epochs on 77k clips, 10 minutes on the RTX 3080.
-
-To test whether it really learned letters, **five words were held out entirely**: "dog", "follow", "learn", "tree", "wow". The model never heard or saw them in training.
+To test whether it learned letters, **five words were held out entirely**: "dog", "follow", "learn", "tree" and "wow". The model never heard or saw them in training.
 
 | Test set | Word accuracy (exact spelling) | Character error rate |
 |---|---|---|
 | 30 words seen in training (10,053 clips) | 88.6% | 7.5% |
 | 5 words never seen (952 clips) | **0.0%** | 73.3% |
 
-On the seen words it does well. Its mistakes are mostly the confusions from Part 1 ("four" for "forward" 14 times), plus a few near-misses like "thre" and "forwar".
+On the seen words its mistakes are mostly the confusions from Part 1 ("four" for "forward" 14 times), plus near-misses like "thre" and "forwar". On the held-out words it never once produces the right spelling. It usually writes a familiar word or a fragment of one: "tree" came out as "three" 174 times, and "dog" as "down" 95 times.
 
-On the held-out words it never once produces the right spelling. Instead it writes the nearest word it knows:
+The CTC assumption is about the outputs: given the audio, each frame's prediction is independent. But the encoder is a bidirectional RNN that hears the whole clip first, and with only 30 distinct training transcripts it can get very low loss by mapping each sound pattern to a word it knows. This experiment shows that 30 words weren't enough for this model to learn spelling that transfers to new words. It doesn't tell us how many would be.
 
-| Held-out word | What the model wrote (top 3) |
-|---|---|
-| tree | three (174), two (6), to (2) |
-| dog | down (95), go (18), don (11) |
-| follow | four (54), forward (26), forwar (10) |
-| learn | nine (36), one (26), no (12) |
-| wow | one (29), nine (21), no (17) |
-
-### Lesson 1: with a tiny vocabulary, CTC memorizes words, not letters
-
-CTC assumes each frame's output is independent given the audio, so in principle it can't learn a language model. In practice, a bidirectional RNN sees the whole utterance before emitting anything, and with only 30 distinct training transcripts it simply learns "this sound pattern spells *three*". An internal language model forms anyway.
-
-To learn letters that generalize, you need thousands of different words, so the model is forced to map sounds to letters rather than recordings to words. That's exactly why Part 3 moves to LibriSpeech, with 100 hours of read books and an open vocabulary.
-
-### Lesson 2: CTC is peaky
+## Why the first letter arrives 300 ms early
 
 ![Posteriors for one recording of "seven" during training](/images/ctc/peaky.png)
 
-Watching one recording through training shows CTC's signature behaviour:
+Following the "seven" recording through training shows CTC's best-known behaviour. At step 0 all 27 outputs are about equally likely. By step 50, blank wins on every frame. Letters then appear as small bumps, and from about step 1,000 each letter is a narrow spike a few frames wide, with blank everywhere else. This "peaky" behaviour is well documented, and why it happens is subtler than it looks (Zeyer et al., 2021).
 
-1. **Step 0:** all 27 outputs are about equally likely.
-2. **Step 50:** the model learns the easy thing first. It predicts **blank everywhere**, because most frames in every alignment are blank.
-3. **Step 200:** letters start to emerge as small bumps.
-4. **Step 1,000 onwards:** each letter becomes a **single sharp spike**, one or two frames wide, and everything else is blank.
-
-At the end, 78% of frames are blank. The best path is:
+At the end, 40 of the 51 output frames (78%) are blank, and the best path is:
 
 ```
 s------------------------eeevvv---eenn-------------
 ```
 
-This "peaky" behaviour is well documented (Zeyer et al., 2021). It's convenient for decoding, since you can read the transcript off the spikes. It also lets you drop many frames cheaply in streaming systems.
+The "s" fires on the **very first frame**. But the audio is silent until about 0.30 s, the "s" is audible from about 0.30 to 0.45 s, and the vowel starts at about 0.46 s.
 
-### Lesson 3: the spikes are not timestamps
+That makes sense once you've seen the loss. CTC rewards the model for producing the letters in the right *order* and gives it no deadline for each one. A bidirectional model can see the whole utterance from frame 0, so it's free to emit early. If you need word timings, CTC spikes from a bidirectional model can be off by hundreds of milliseconds.
 
-Look again at the path above. The "s" fires on the **very first frame**, but the audio is silent until about 0.30 s. The fricative "s" is audible from about 0.30 to 0.45 s, and the vowel starts at about 0.46 s.
+## From commands to sentences
 
-The loss only cares that the letters come out in the right *order*, not *when*. A bidirectional model can see the whole utterance from frame 0, so it's free to emit early.
-
-If you need word timings (subtitles, keyword timestamps, diarization), CTC spikes from a bidirectional model can be off by hundreds of milliseconds. Unidirectional (streaming) models drift *later* instead, since they must wait for evidence. Dedicated forced aligners constrain the model or add priors to fix this.
-
-## Takeaways
-
-- CTC solves alignment by adding a blank symbol and summing over every path that collapses to the transcript.
-- The forward algorithm makes that sum $O(T \cdot S)$. About 25 lines of PyTorch, matching brute force and `F.ctc_loss` to machine precision. Use a finite "log 0", or the gradients go NaN.
-- Replace the sum with a max and you get forced alignment.
-- CTC outputs are peaky: mostly blank, with one-frame spikes per letter.
-- The spikes don't mark *when* a letter was spoken, especially with bidirectional encoders.
-- With a tiny vocabulary the model memorizes whole words. Generalizing to new words takes a large vocabulary.
-
-**Next:** [Part 3](/2025/12/28/speech-3-deepspeech2-librispeech/) scales this up into a DeepSpeech2-style recognizer: convolutions plus bidirectional LSTMs, trained with CTC on 100 hours of LibriSpeech, with SortaGrad and SpecAugment. It's the first model in the series that transcribes real sentences.
+The bigger problem was vocabulary. Across 952 recordings of five unfamiliar words, the model didn't spell a single one correctly. In [Part 3](/2025/12/28/speech-3-deepspeech2-librispeech/), I train a DeepSpeech2-style recognizer on 100 hours of audiobooks, with an open vocabulary, to see how far character-level CTC gets on real sentences.
 
 ## References
 
