@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="Every experiment in this series so far used Qwen2.5-1.5B-Instruct. That isn’t because 1.5B is the right size. It’s what fits comfortably on my laptop’s RTX 3080 (16 GB) with plain LoRA. This post move"><meta property="og:type" content="article"><meta property="og:title" content="QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU"><meta property="og:url" content="https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="Every experiment in this series so far used Qwen2.5-1.5B-Instruct. That isn’t because 1.5B is the right size. It’s what fits comfortably on my laptop’s RTX 3080 (16 GB) with plain LoRA. This post move"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2026-07-05T17:00:00.000Z"><meta property="article:modified_time" content="2026-12-29T01:12:39.596Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="llm"><meta property="article:tag" content="fine-tuning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="post-training"><meta property="article:tag" content="lora"><meta property="article:tag" content="quantization"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"},"headline":"QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU","image":["https://mrrostam.github.io/images/qlora/memory-1.5b.png","https://mrrostam.github.io/images/qlora/ladder-7b.png","https://mrrostam.github.io/images/qlora/nf4-vs-bf16.png"],"datePublished":"2026-07-05T17:00:00.000Z","dateModified":"2026-12-29T01:12:39.596Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"Every experiment in this series so far used Qwen2.5-1.5B-Instruct. That isn’t because 1.5B is the right size. It’s what fits comfortably on my laptop’s RTX 3080 (16 GB) with plain LoRA. This post move"}</script><link rel="canonical" href="https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="I loaded Qwen2.5-7B-Instruct in 4-bit on my laptop’s 16 GB RTX 3080 and still ran out of memory during fine-tuning. Turning on gradient checkpointing brought the training peak down to 8.55 GiB. About"><meta property="og:type" content="article"><meta property="og:title" content="QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU"><meta property="og:url" content="https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="I loaded Qwen2.5-7B-Instruct in 4-bit on my laptop’s 16 GB RTX 3080 and still ran out of memory during fine-tuning. Turning on gradient checkpointing brought the training peak down to 8.55 GiB. About"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2026-07-05T17:00:00.000Z"><meta property="article:modified_time" content="2026-12-29T01:16:21.147Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="llm"><meta property="article:tag" content="fine-tuning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="post-training"><meta property="article:tag" content="lora"><meta property="article:tag" content="quantization"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"},"headline":"QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU","image":["https://mrrostam.github.io/images/qlora/memory-1.5b.png","https://mrrostam.github.io/images/qlora/ladder-7b.png","https://mrrostam.github.io/images/qlora/nf4-vs-bf16.png"],"datePublished":"2026-07-05T17:00:00.000Z","dateModified":"2026-12-29T01:16:21.147Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"I loaded Qwen2.5-7B-Instruct in 4-bit on my laptop’s 16 GB RTX 3080 and still ran out of memory during fine-tuning. Turning on gradient checkpointing brought the training peak down to 8.55 GiB. About"}</script><link rel="canonical" href="https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
     document.documentElement.classList.add('is-animating');
 }</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
       restartOnPushState: false,
@@ -47,282 +47,29 @@
       }
       window.addEventListener('hashchange', switchTab, false);
   })();
-  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2026-07-05T17:00:00.000Z" title="2026-07-05 10:00:00">2026-07-05</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-29T01:12:39.596Z" title="2026-12-28 17:12:39">2026-12-28</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">14 minutes read (About 2127 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU</h1><div class="content"><p>Every experiment in this series so far used Qwen2.5-1.5B-Instruct. That isn’t because 1.5B is the right size. It’s what fits comfortably on my laptop’s RTX 3080 (16 GB) with plain LoRA. This post moves up to Qwen2.5-7B-Instruct on the same card using <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.14314">QLoRA</a>: a frozen base model stored in 4-bit NF4, with a LoRA adapter trained on top in bf16.</p>
-<p>I did three things. First, I measured how much memory each trick saves and what it costs in speed, on the 1.5B and the 7B. Second, I checked whether training on a 4-bit base hurts quality, using three QLoRA seeds against the five-seed LoRA band from the <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a>. Third, I trained the 7B on the same SQL task.</p>
-<p>The short version: the 7B fits at 8.55 GB and trains in about 12 minutes. It gains 14 points on SQL and loses nothing measurable on the general benchmarks. On the 1.5B, QLoRA matches LoRA on SQL, but the quantized model scores about 4.5 points lower on the general benchmarks. Most of that gap disappears when the same adapter runs on the bf16 base.</p>
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2026-07-05T17:00:00.000Z" title="2026-07-05 10:00:00">2026-07-05</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-29T01:16:21.147Z" title="2026-12-28 17:16:21">2026-12-28</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">10 minutes read (About 1566 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU</h1><div class="content"><p>I loaded Qwen2.5-7B-Instruct in 4-bit on my laptop’s 16 GB RTX 3080 and still ran out of memory during fine-tuning. Turning on gradient checkpointing brought the training peak down to 8.55 GiB. About twelve minutes later, the model’s SQL accuracy had gone from 57.7% to 71.7%, with no measurable change on four general benchmarks.</p>
+<p>Every experiment in this series so far used Qwen2.5-1.5B, because that is what fits comfortably with plain LoRA. This post moves to the 7B with <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.14314">QLoRA</a>: a frozen base stored in 4-bit NF4, with a LoRA adapter trained on top. It covers where the memory goes, the ladder of configurations I tried on the 7B, the full run, and a check on the 1.5B of what a 4-bit base costs in accuracy.</p>
 <span id="more"></span>
 
-<h2><span id="setup">Setup</span><a href="#setup" class="header-anchor"></a></h2><p>The task, data and evaluation are the ones from the <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a>: one epoch over 2,000 text-to-SQL examples (125 steps at batch 16, micro-batch 4), LoRA rank 64 with alpha 64 on all linear layers, and a learning rate of 1e-4 with 10 warmup steps and cosine decay. SQL and tool calling have 300 test items each. “General” is the mean of MMLU (1,000 items), ARC-Challenge (500), HellaSwag (500) and GSM8K (250). Tool calling is never trained here, so it measures forgetting of a skill the base model had.</p>
-<p>The baseline is the five-seed LoRA band from that post: bf16 base, gradient checkpointing on, same everything else.</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>5-seed bf16 LoRA, mean ± SD</th>
-<th>Range</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>SQL</td>
-<td>65.7 ± 1.7</td>
-<td>63.7 to 68.0</td>
-</tr>
-<tr>
-<td>Tool calling</td>
-<td>22.3 ± 1.8</td>
-<td>19.7 to 24.3</td>
-</tr>
-<tr>
-<td>General</td>
-<td>64.5 ± 0.6</td>
-<td>63.6 to 65.2</td>
-</tr>
-</tbody></table>
-<p>The code is <code>lab/peft_train.py</code> (a configurable PEFT trainer with the same data order and schedule as the earlier SFT script) and <code>lab/qlora.py</code> (the memory profile, the 7B ladder and the 7B run). The quantization is bitsandbytes NF4 with double quantization and bf16 compute.</p>
-<p>Memory is <code>torch.cuda.max_memory_allocated()</code> for the process, in GiB, the unit PyTorch reports. I write it as GB. No other process was on the GPU during these runs, so the step times are comparable.</p>
-<h2><span id="where-the-memory-goes">Where the memory goes</span><a href="#where-the-memory-goes" class="header-anchor"></a></h2><p>Training memory has four parts:</p>
-<ul>
-<li><strong>Frozen weights.</strong> 2 bytes per parameter in bf16.</li>
-<li><strong>Activations</strong> saved during the forward pass for the backward pass. They grow with batch size, sequence length and depth.</li>
-<li><strong>Adapter weights and gradients.</strong> The 1.5B adapter has 73.9M trainable parameters.</li>
-<li><strong>Optimizer state.</strong> AdamW keeps two moments per trainable parameter.</li>
-</ul>
-<p>QLoRA’s 4-bit weights only shrink the first part. Gradient checkpointing shrinks the second. A paged 8-bit optimizer shrinks the fourth.</p>
-<p>Here is each trick on the 1.5B, 30 steps per configuration:</p>
+<h2><span id="the-recipe">The recipe</span><a href="#the-recipe" class="header-anchor"></a></h2><p>The task and evaluation are the ones from the <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a>: one epoch over 2,000 text-to-SQL examples (125 steps at batch 16, micro-batch 4), LoRA rank 64 with alpha 64 on all linear layers, learning rate 1e-4 with 10 warmup steps and cosine decay. SQL is scored by exact match after normalizing whitespace, quotes and code fences, on 300 test items. “General” is the mean of MMLU, ARC-Challenge, HellaSwag and GSM8K. On the 1.5B I also score tool calling, which is never trained here, so it measures forgetting of a skill the base model had.</p>
+<p>The model loading is a few lines with bitsandbytes and PEFT:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">bnb = BitsAndBytesConfig(load_in_4bit=<span class="literal">True</span>, bnb_4bit_quant_type=<span class="string">&quot;nf4&quot;</span>,</span><br><span class="line">                         bnb_4bit_use_double_quant=<span class="literal">True</span>, bnb_4bit_compute_dtype=torch.bfloat16)</span><br><span class="line">model = AutoModelForCausalLM.from_pretrained(<span class="string">&quot;Qwen/Qwen2.5-7B-Instruct&quot;</span>, dtype=torch.bfloat16,</span><br><span class="line">                                             quantization_config=bnb, device_map=<span class="string">&quot;cuda&quot;</span>)</span><br><span class="line">model = get_peft_model(model, LoraConfig(task_type=<span class="string">&quot;CAUSAL_LM&quot;</span>, r=<span class="number">64</span>, lora_alpha=<span class="number">64</span>, lora_dropout=<span class="number">0.0</span>,</span><br><span class="line">                                         target_modules=[<span class="string">&quot;q_proj&quot;</span>, <span class="string">&quot;k_proj&quot;</span>, <span class="string">&quot;v_proj&quot;</span>, <span class="string">&quot;o_proj&quot;</span>,</span><br><span class="line">                                                         <span class="string">&quot;gate_proj&quot;</span>, <span class="string">&quot;up_proj&quot;</span>, <span class="string">&quot;down_proj&quot;</span>]))</span><br><span class="line">model.gradient_checkpointing_enable()</span><br><span class="line">model.enable_input_require_grads()   <span class="comment"># checkpointing needs inputs that require grad; the embeddings are frozen</span></span><br></pre></td></tr></table></figure>
+
+<p>One pitfall: I skipped PEFT’s <code>prepare_model_for_kbit_training</code>. It upcasts the embeddings and output layer to fp32, about 2 GB extra on the 7B, and turns checkpointing on unconditionally. I wanted both under my control. PEFT keeps the adapter weights themselves in fp32; the frozen base computes in bf16.</p>
+<p>Memory below is <code>torch.cuda.max_memory_allocated()</code> converted to GiB (the figures label it GB). That is the peak of PyTorch’s allocated tensors, not total GPU usage. No other process was on the GPU, so step times are comparable. The scripts are <code>lab/peft_train.py</code> and <code>lab/qlora.py</code>.</p>
+<h2><span id="why-4-bit-weights-still-ran-out-of-memory">Why 4-bit weights still ran out of memory</span><a href="#why-4-bit-weights-still-ran-out-of-memory" class="header-anchor"></a></h2><p>Training memory has four parts: the frozen weights (2 bytes per parameter in bf16), the activations saved for the backward pass, the adapter weights and gradients, and the AdamW optimizer state (two moments per trainable parameter). NF4 only shrinks the first. Gradient checkpointing shrinks the second. A paged 8-bit optimizer shrinks the fourth.</p>
+<p>I measured each trick on the 1.5B, 30 steps per configuration:</p>
 <p><img src="/images/qlora/memory-1.5b.png" alt="Peak memory on Qwen2.5-1.5B. bf16 LoRA 8.22 GB at 1.12 s&#x2F;step; with gradient checkpointing 4.85 GB at 1.58 s&#x2F;step; NF4 6.41 GB at 1.22 s&#x2F;step; NF4 with checkpointing 3.04 GB at 1.74 s&#x2F;step; adding paged 8-bit AdamW 2.54 GB at 1.74 s&#x2F;step. The frozen weights are 2.88 GB in bf16 and 1.06 GB in NF4"></p>
-<table>
-<thead>
-<tr>
-<th>Configuration</th>
-<th>Peak memory</th>
-<th>Weights</th>
-<th>Step time</th>
-<th>Tokens&#x2F;s</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>bf16 LoRA</td>
-<td>8.22 GB</td>
-<td>2.88 GB</td>
-<td>1.12 s</td>
-<td>1,365</td>
-</tr>
-<tr>
-<td>bf16 + gradient checkpointing</td>
-<td>4.85 GB</td>
-<td>2.88 GB</td>
-<td>1.58 s</td>
-<td>972</td>
-</tr>
-<tr>
-<td>NF4</td>
-<td>6.41 GB</td>
-<td>1.06 GB</td>
-<td>1.22 s</td>
-<td>1,254</td>
-</tr>
-<tr>
-<td>NF4 + gradient checkpointing</td>
-<td>3.04 GB</td>
-<td>1.06 GB</td>
-<td>1.74 s</td>
-<td>882</td>
-</tr>
-<tr>
-<td>NF4 + GC + paged 8-bit AdamW</td>
-<td>2.54 GB</td>
-<td>1.06 GB</td>
-<td>1.74 s</td>
-<td>883</td>
-</tr>
-</tbody></table>
-<p>Each saving can be traced to one part of the budget.</p>
-<p><strong>NF4 saves exactly the weights.</strong> Going from bf16 to NF4 lowers the peak by 1.81 GB, and the weights shrink from 2.88 to 1.06 GB, also 1.81 GB. NF4 stores each weight in 4 bits, with one scale per block of 64 weights. Double quantization then quantizes those scales to 8 bits, so the overhead is about 0.13 bits per weight. bitsandbytes only quantizes the linear layers. The embedding table stays in bf16, and here it is about 0.43 GB of the 1.06 GB. The math is still done in bf16: each layer dequantizes its weights on the fly. That costs about 10% per step (1.12 → 1.22 s, and 1.58 → 1.74 s with checkpointing).</p>
-<p><strong>Gradient checkpointing saves the activations.</strong> It lowers the peak by 3.37 GB, both on the bf16 base (8.22 → 4.85) and on NF4 (6.41 → 3.04). Normally the forward pass keeps every intermediate tensor for the backward pass. With checkpointing it keeps only each layer’s input, and recomputes the rest during the backward pass. That is roughly one extra forward pass, and steps were about 40% slower (1.12 → 1.58 s, 1.22 → 1.74 s). Checkpointing doesn’t change the math. The 30-step loss was identical with and without it, and so were the full NF4 runs: same training loss at every step, same scores on every benchmark.</p>
-<p>On the 1.5B at micro-batch 4, checkpointing saves almost twice as much as 4-bit weights. For a small model with short sequences, the activations are a bigger share of memory than the weights.</p>
-<p><strong>Paged 8-bit AdamW saves optimizer state.</strong> It saved 0.50 GB at no measurable speed cost. AdamW stores two moments per trainable parameter. PEFT keeps the adapter in fp32 by default, so that is 8 bytes per parameter, and the 8-bit version stores both moments in about 2 bytes. For 73.9M adapter parameters, that predicts a saving of about 0.41 GB, in the same range as the 0.50 GB measured. “Paged” means the state lives in CUDA unified memory, so it can move to CPU RAM under pressure instead of crashing with an out-of-memory error. With this much headroom it never had to.</p>
-<p>Together, the three tricks take the 1.5B from 8.22 GB to 2.54 GB, a factor of 3.2, at the cost of 55% longer steps (1.12 → 1.74 s).</p>
-<h2><span id="the-7b-ladder">The 7B ladder</span><a href="#the-7b-ladder" class="header-anchor"></a></h2><p>On the 7B, each configuration ran in its own process for 20 steps. “Out of memory” means it crashed. The card has 15.63 GB usable.</p>
+<p>Switching to NF4 freed 1.81 GiB, almost exactly the shrinkage of the weights (2.88 to 1.06 GiB). bitsandbytes only quantizes the linear layers. The embedding table stays in bf16, and it is about 0.43 GiB of the 1.06. The math still runs in bf16: each layer dequantizes its weights on the fly, which made steps about 10% slower (1.12 to 1.22 s).</p>
+<p>Recomputing activations freed another 3.37 GiB, both on the bf16 base (8.22 to 4.85) and on NF4 (6.41 to 3.04). Without checkpointing, autograd keeps every tensor the backward pass needs. With it, only each layer’s input is kept and the rest is recomputed during the backward pass. That costs roughly one extra forward pass, and steps were about 40% slower. It doesn’t change the math: the full NF4 runs with and without it had the same training loss at every step and the same scores.</p>
+<p>So on these short SQL examples, checkpointing saved nearly twice as much memory as quantization. For a small model at micro-batch 4, activations are a bigger share of memory than the weights. The paged 8-bit optimizer saved another 0.50 GiB at no measurable speed cost.</p>
+<h2><span id="getting-qwen2-5-7b-onto-a-16-gb-gpu">Getting Qwen2.5-7B onto a 16 GB GPU</span><a href="#getting-qwen2-5-7b-onto-a-16-gb-gpu" class="header-anchor"></a></h2><p>On the 7B, each configuration ran in its own process for 20 steps on the first 320 training examples. The card has 15.63 GiB usable.</p>
 <p><img src="/images/qlora/ladder-7b.png" alt="Memory ladder on Qwen2.5-7B-Instruct. bf16, bf16 with gradient checkpointing, int8 without checkpointing, and NF4 without checkpointing all run out of memory. NF4 with checkpointing fits at 8.55 GB and 5.9 s&#x2F;step. Adding paged 8-bit AdamW gives 7.35 GB; micro-batch 1 gives 6.63 GB at 8.0 s&#x2F;step; capping the length at 256 tokens changes nothing"></p>
-<table>
-<thead>
-<tr>
-<th>Configuration</th>
-<th>Fits?</th>
-<th>Peak memory</th>
-<th>Step time</th>
-<th>Tokens&#x2F;s</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>bf16</td>
-<td>out of memory</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>bf16 + GC</td>
-<td>out of memory</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>int8, no GC</td>
-<td>out of memory</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>NF4, no GC</td>
-<td>out of memory</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>NF4 + GC</td>
-<td>yes</td>
-<td>8.55 GB</td>
-<td>5.88 s</td>
-<td>262</td>
-</tr>
-<tr>
-<td>+ paged 8-bit AdamW</td>
-<td>yes</td>
-<td>7.35 GB</td>
-<td>5.93 s</td>
-<td>260</td>
-</tr>
-<tr>
-<td>+ micro-batch 1</td>
-<td>yes</td>
-<td>6.63 GB</td>
-<td>8.01 s</td>
-<td>193</td>
-</tr>
-<tr>
-<td>+ max length 256</td>
-<td>yes</td>
-<td>6.63 GB</td>
-<td>8.00 s</td>
-<td>193</td>
-</tr>
-</tbody></table>
-<p><strong>bf16 can’t fit.</strong> The 7.6B weights alone take 15.2 GB (decimal) on disk, which is about 14.2 GiB. That leaves almost nothing on the card for activations or the adapter, with or without checkpointing.</p>
-<p><strong>NF4 needs checkpointing.</strong> In NF4 the 7B weights take 5.17 GB. Like on the 1.5B, the embedding table and output layer stay in bf16. On the 7B they are separate matrices, about 2 GB together. Without checkpointing, NF4 crashed at about 15.1 GB. I only tried int8 without checkpointing, so I can’t say whether int8 with checkpointing would have fit.</p>
-<p><strong>The paged 8-bit optimizer saves more here.</strong> It saved 1.20 GB. The 7B adapter has 161.5M trainable parameters, more than twice the 1.5B’s, so the optimizer state is larger too.</p>
-<p><strong>Micro-batch 1 trades speed for memory.</strong> It keeps the effective batch at 16 by accumulating 16 micro-batches instead of 4. It saved another 0.73 GB, but steps took 35% longer.</p>
-<p><strong>The length cap did nothing.</strong> The longest training example is 217 tokens, so a 256-token cap never cuts anything. On a task with long examples, this would be the step that matters most.</p>
-<p>The smallest setting is 6.63 GB. I didn’t need it. The script picks the fastest NF4 configuration whose 20-step peak is below 13 GB, which left headroom for longer batches later in the epoch. That was NF4 + gradient checkpointing with plain AdamW.</p>
-<h2><span id="does-4-bit-training-cost-quality-1-5b">Does 4-bit training cost quality? (1.5B)</span><a href="#does-4-bit-training-cost-quality-1-5b" class="header-anchor"></a></h2><p>Before trusting a 7B result, I checked QLoRA where I have a baseline. I ran three seeds of QLoRA (NF4 + checkpointing) on the 1.5B and compared them with the five bf16 LoRA seeds. A seed changes the LoRA initialization and the order of the training data, and seed <em>s</em> here sees the same batches as bf16 seed <em>s</em>.</p>
-<p>QLoRA was evaluated the way it was trained, on the NF4 base. For seed 0 I also loaded the bf16 base, attached the same adapter, and evaluated again.</p>
-<p><img src="/images/qlora/nf4-vs-bf16.png" alt="Three panels. SQL: three NF4 seeds (65.3, 65.7, 63.7) sit inside the five bf16 seeds&#39; range; the NF4 adapter on the bf16 base scores 64.3. Tool calling: NF4 seeds score 13.0 to 16.3, below the bf16 range of 19.7 to 24.3; on the bf16 base the adapter scores 26.7. General average: NF4 seeds score 59.7 to 60.3, below the bf16 range of 63.6 to 65.2; on the bf16 base the adapter scores 64.05"></p>
-<table>
-<thead>
-<tr>
-<th>Model</th>
-<th>SQL</th>
-<th>Tool</th>
-<th>MMLU</th>
-<th>ARC-C</th>
-<th>HellaSwag</th>
-<th>GSM8K</th>
-<th>General</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Base (bf16, no training)</td>
-<td>43.0</td>
-<td>41.0</td>
-<td>59.4</td>
-<td>74.6</td>
-<td>66.2</td>
-<td>64.4</td>
-<td>66.15</td>
-</tr>
-<tr>
-<td>bf16 LoRA, 5 seeds (mean)</td>
-<td>65.7</td>
-<td>22.3</td>
-<td>59.3</td>
-<td>73.9</td>
-<td>65.2</td>
-<td>59.8</td>
-<td>64.5</td>
-</tr>
-<tr>
-<td>QLoRA (NF4), 3 seeds (mean)</td>
-<td>64.9</td>
-<td>14.9</td>
-<td>56.6</td>
-<td>68.7</td>
-<td>63.4</td>
-<td>51.5</td>
-<td>60.0</td>
-</tr>
-<tr>
-<td>QLoRA seed 0, on NF4 base</td>
-<td>65.3</td>
-<td>13.0</td>
-<td>56.3</td>
-<td>68.8</td>
-<td>62.6</td>
-<td>51.2</td>
-<td>59.7</td>
-</tr>
-<tr>
-<td>QLoRA seed 0, on bf16 base</td>
-<td>64.3</td>
-<td>26.7</td>
-<td>59.0</td>
-<td>74.0</td>
-<td>64.8</td>
-<td>58.4</td>
-<td>64.05</td>
-</tr>
-</tbody></table>
-<p><strong>SQL: no difference.</strong> All three QLoRA seeds (65.3, 65.7, 63.7) are inside the bf16 range of 63.7 to 68.0. The paired test against each bf16 seed excluded zero in 1 of 15 seed pairs.</p>
-<p><strong>General and tool calling: clearly lower.</strong> The three QLoRA general averages (59.7, 60.1, 60.3) are all 3.3 or more points below the lowest bf16 seed (63.6). That is about seven bf16 standard deviations below the bf16 mean, and the paired interval excluded zero for all 15 seed pairs. Every benchmark drops, GSM8K the most (51.5 against 59.8). Tool calling falls from 22.3 to 14.9.</p>
-<p><strong>But it’s the base, not the adapter.</strong> On the bf16 base, the same seed-0 adapter scores 64.05 on general, inside the bf16 range. That is 4.3 points above the same adapter on NF4 (paired 95% interval [+2.5, +6.2]). Tool calling goes from 13.0 to 26.7: 46 items right only on bf16 against 5 right only on NF4 (McNemar p &#x3D; 2e-9). SQL barely moves (65.3 vs 64.3, p &#x3D; 0.55).</p>
-<p>So the adapter learned SQL just as well on the 4-bit base, and it didn’t damage general ability any more than bf16 LoRA did. The lower general score comes from running the model in NF4. I didn’t evaluate the 1.5B NF4 base without an adapter, so I can’t say how much of the 4.3 points is NF4 rounding of the base model and how much is the adapter fitting NF4-specific errors. The bf16 check is also a single seed. For a 1.5B model, NF4 is a noticeable hit, and you can avoid it by training in NF4 and serving on bf16.</p>
-<h2><span id="the-7b-run">The 7B run</span><a href="#the-7b-run" class="header-anchor"></a></h2><p>The full 7B run used NF4 + gradient checkpointing, micro-batch 4, plain AdamW, and the same data, schedule and hyperparameters as the 1.5B runs.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Trainable parameters</td>
-<td>161.5M</td>
-</tr>
-<tr>
-<td>Training time (125 steps)</td>
-<td>734 s (12.2 min)</td>
-</tr>
-<tr>
-<td>Step time</td>
-<td>5.87 s</td>
-</tr>
-<tr>
-<td>Throughput</td>
-<td>263 tokens&#x2F;s</td>
-</tr>
-<tr>
-<td>Peak memory, training</td>
-<td>8.55 GB</td>
-</tr>
-<tr>
-<td>Peak memory, evaluation</td>
-<td>11.48 GB</td>
-</tr>
-</tbody></table>
-<p>That is 3.4 times the 1.5B QLoRA training time (217 s), for a model about five times larger.</p>
-<p>I compared the trained model with the 7B base, also in NF4, so both rows use the same quantized weights. I didn’t evaluate tool calling on the 7B to save time, so there’s no tool column.</p>
+<p>bf16 can’t fit. The 7.6B weights alone take 15.2 GB (decimal) on disk, about 14.2 GiB, which leaves almost nothing for activations or the adapter, with or without checkpointing. In NF4 the weights take 5.17 GiB. As on the 1.5B, the embedding table and output layer stay in bf16; on the 7B they are separate matrices, about 2 GiB together. Without checkpointing, NF4 crashed at about 15.1 GiB. NF4 plus checkpointing was the first configuration I tried that fit, at 8.55 GiB and 5.88 s per step. I only tried int8 without checkpointing, so I can’t say whether int8 with checkpointing would have fit.</p>
+<p>Below that there are more trade-offs. The paged 8-bit optimizer saved 1.20 GiB, more than on the 1.5B because the 7B adapter has 161.5M trainable parameters against 73.9M. Micro-batch 1 (accumulating 16 micro-batches instead of 4) saved about 0.7 GiB more but made steps 35% slower. A 256-token length cap saved nothing, because the longest training example is 217 tokens. On a task with long examples, the length cap and checkpointing would matter far more.</p>
+<p>I kept micro-batch 4 and plain AdamW. It fit comfortably and ran fastest. My script picks the fastest NF4 configuration whose 20-step peak stays under 13 GiB, leaving room in case later batches are longer.</p>
+<h2><span id="12-minutes-of-training-14-points-of-sql-accuracy">12 minutes of training, 14 points of SQL accuracy</span><a href="#12-minutes-of-training-14-points-of-sql-accuracy" class="header-anchor"></a></h2><p>The full 7B run took 734 s (12.2 minutes) for 125 steps, at 5.87 s per step and 263 tokens&#x2F;s. Training peaked at 8.55 GiB, the same as in the ladder. Evaluation peaked higher, at 11.48 GiB, which matters if you’re sizing a GPU.</p>
+<p>I compared the trained model with the 7B base, also in NF4, so both rows use the same quantized weights. I didn’t evaluate tool calling on the 7B.</p>
 <table>
 <thead>
 <tr>
@@ -363,30 +110,23 @@
 <td><em>64.5</em></td>
 </tr>
 </tbody></table>
-<p><strong>SQL: +14.0 points.</strong> The paired 95% interval is [+9.0, +19.0]: 54 items were right only after training and 12 only before (McNemar p &#x3D; 2e-7). The 7B also ends 5.9 points above the mean of the 1.5B seeds and beats the best 1.5B seed (68.0). On the same 300 items, the paired test against each 1.5B seed excluded zero for 4 of 5 seeds. The exception is seed 3: +3.7, interval [−0.3, +7.7]. This is one 7B seed.</p>
-<p><strong>General: no measurable forgetting.</strong> The change is +0.85 with a paired interval of [−0.6, +2.4]. MMLU, ARC-C and HellaSwag moved by less than one point. GSM8K went up 3.2 points (p &#x3D; 0.31), which is well within the noise of a 250-question test. I read this as “no forgetting detected”, not as an improvement.</p>
-<p>The 1.5B lost about 1.6 points of general ability to SQL training in the error bars post. The 7B lost nothing I could detect. One run is not enough to say bigger models forget less. But the 7B started further above the task (57.7 on SQL before training, against 43.0 for the 1.5B), so it may have needed to change less.</p>
-<h2><span id="what-i-d-take-away">What I’d take away</span><a href="#what-i-d-take-away" class="header-anchor"></a></h2><ul>
-<li><strong>On a 16 GB card, a 7B LoRA needs both 4-bit weights and gradient checkpointing.</strong> Neither is enough alone. Together they leave about 7 GB of headroom at micro-batch 4.</li>
-<li><strong>Check what each trick actually saves on your workload.</strong> On the 1.5B with short SQL examples, checkpointing saved more than NF4. The length cap saved nothing because no example was long enough.</li>
-<li><strong>Training in NF4 didn’t hurt what the adapter learned.</strong> On the 1.5B, SQL matched bf16 LoRA. Running the model in NF4 cost about 4 general points, and moving the adapter to the bf16 base recovered them.</li>
-<li><strong>The 7B QLoRA run is the best SQL model in this series so far (71.7), with no measured forgetting.</strong> It is one seed.</li>
-</ul>
-<h2><span id="limitations">Limitations</span><a href="#limitations" class="header-anchor"></a></h2><ul>
-<li>The 7B results are single runs: one QLoRA seed and one base evaluation. The 7B had no tool-calling evaluation.</li>
-<li>I evaluated the bf16 base with the NF4-trained adapter for seed 0 only. I didn’t evaluate the 1.5B NF4 base without an adapter, so the 4.3-point serving gap can’t be split further.</li>
-<li>The ladder ran 20 steps per configuration on the first 320 training examples. Later batches could be longer. The full 7B run peaked at the same 8.55 GB.</li>
-<li>The ladder skipped some combinations, including int8 with checkpointing.</li>
-<li>GSM8K has 250 items and is noisy. The <a href="/2026/06/14/error-bars-small-eval-sets/">error bars post</a> found that two seeds of the same recipe disagree on 22% of its items.</li>
-</ul>
-<p><strong>Next:</strong> <a href="/2026/07/26/lora-rank-and-learning-rate-sweep/">LoRA rank and learning rate</a> goes back to the 1.5B and sweeps rank from 1 to 256, learning rate, and attention-only against MLP-only adapters, all against the same five-seed band.</p>
+<p>SQL went up 14.0 points, with a paired 95% interval of [+9.0, +19.0]: 54 items were right only after training and 12 only before (McNemar p &#x3D; 2e-7). The 7B ends about six points above the mean of the five 1.5B LoRA seeds and above the best of them (68.0).</p>
+<p>The general average changed by +0.85 points (from unrounded scores), with a paired interval of [−0.6, +2.4]. The interval includes zero, so I can’t tell whether general accuracy changed. MMLU, ARC-C and HellaSwag moved by less than a point. GSM8K went up 3.2 points (p &#x3D; 0.31), well within the noise of a 250-question test. All of this is one 7B seed.</p>
+<h2><span id="how-much-accuracy-does-nf4-cost">How much accuracy does NF4 cost?</span><a href="#how-much-accuracy-does-nf4-cost" class="header-anchor"></a></h2><p>The 7B has no bf16 baseline, but the 1.5B does: five ordinary LoRA seeds from the error bars post. I ran three QLoRA seeds on the 1.5B, each seeing the same batches as the matching bf16 seed, and evaluated them on the NF4 base they were trained on. For seed 0, I also attached the same adapter to the bf16 base and evaluated again.</p>
+<p><img src="/images/qlora/nf4-vs-bf16.png" alt="Three panels. SQL: three NF4 seeds (65.3, 65.7, 63.7) sit inside the five bf16 seeds&#39; range; the NF4 adapter on the bf16 base scores 64.3. Tool calling: NF4 seeds score 13.0 to 16.3, below the bf16 range of 19.7 to 24.3; on the bf16 base the adapter scores 26.7. General average: NF4 seeds score 59.7 to 60.3, below the bf16 range of 63.6 to 65.2; on the bf16 base the adapter scores 64.05"></p>
+<p>On SQL the QLoRA seeds averaged 64.9 against 65.7 for bf16 LoRA, and all three sit inside the bf16 range. That is similar accuracy across these runs, not a proof of equivalence.</p>
+<p>The general average and tool calling are clearly lower. The QLoRA seeds average 60.0 on general against 64.5, every one at least 3.3 points below the lowest bf16 seed. GSM8K drops the most, from 59.8 to 51.5. Tool calling falls from 22.3 to 14.9.</p>
+<p>Then I swapped the base back to bf16. The same seed-0 adapter scored 64.05 on general, inside the bf16 range and 4.3 points above itself on NF4 (paired 95% interval [+2.5, +6.2]). Tool calling went from 13.0 to 26.7: 46 items right only on bf16 against 5 right only on NF4 (McNemar p &#x3D; 2e-9). SQL barely moved (65.3 vs. 64.3, p &#x3D; 0.55).</p>
+<p>So for this checkpoint, the precision of the base at evaluation time explains most of the general-ability gap. I didn’t evaluate the 1.5B NF4 base without an adapter, so I can’t split the 4.3 points into NF4 rounding of the base model versus the adapter fitting NF4-specific errors. The swap is also one seed on one model size. For a 1.5B model, though, the practical option is clear: train in NF4 and serve the adapter on the bf16 base.</p>
+<h2><span id="what-i-d-run-on-this-laptop">What I’d run on this laptop</span><a href="#what-i-d-run-on-this-laptop" class="header-anchor"></a></h2><p>For another run on short examples like these, I’d start with NF4, gradient checkpointing, micro-batch 4 and plain AdamW. On the 7B that left plenty of room, and cutting the micro-batch further saved about 0.7 GiB but slowed training down. With longer sequences I’d add the paged 8-bit optimizer and a smaller micro-batch before anything else. And I’d evaluate the final adapter on a bf16 base too, because on the 1.5B (one seed) that recovered four general points.</p>
+<p>One setting I still hadn’t questioned is the LoRA rank. I’ve used rank 64 throughout the series, which means 161.5 million adapter parameters on the 7B. How many of those did I actually need? In the <a href="/2026/07/26/lora-rank-and-learning-rate-sweep/">next post</a>, I go back to the 1.5B and sweep rank from 1 to 256, the learning rate, and attention-only against MLP-only adapters, all against the same five-seed band.</p>
 <h2><span id="references">References</span><a href="#references" class="header-anchor"></a></h2><ul>
 <li>Dettmers, T., Pagnoni, A., Holtzman, A., &amp; Zettlemoyer, L. (2023). QLoRA: Efficient Finetuning of Quantized LLMs. NeurIPS 2023. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.14314">arXiv:2305.14314</a></li>
 <li>Dettmers, T., Lewis, M., Shleifer, S., &amp; Zettlemoyer, L. (2022). 8-bit Optimizers via Block-wise Quantization. ICLR 2022. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2110.02861">arXiv:2110.02861</a></li>
 <li>Chen, T., Xu, B., Zhang, C., &amp; Guestrin, C. (2016). Training Deep Nets with Sublinear Memory Cost. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1604.06174">arXiv:1604.06174</a></li>
 <li>Hu, E. J., et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></li>
 </ul>
-</div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/machine-learning/">machine-learning</a><a class="link-muted mr-2" rel="tag" href="/tags/llm/">llm</a><a class="link-muted mr-2" rel="tag" href="/tags/fine-tuning/">fine-tuning</a><a class="link-muted mr-2" rel="tag" href="/tags/pytorch/">pytorch</a><a class="link-muted mr-2" rel="tag" href="/tags/post-training/">post-training</a><a class="link-muted mr-2" rel="tag" href="/tags/lora/">lora</a><a class="link-muted mr-2" rel="tag" href="/tags/quantization/">quantization</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-start"><a class="article-nav-prev level level-item link-muted" href="/2026/07/26/lora-rank-and-learning-rate-sweep/"><i class="level-item fas fa-chevron-left" aria-hidden="true"></i><span class="level-item">LoRA Rank and Learning Rate: A Sweep from Rank 1 to 256</span></a></div><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/06/14/error-bars-small-eval-sets/"><span class="level-item">Error Bars for Small Evals: Which of My Post-Training Results Are Real?</span><i class="level-item fas fa-chevron-right" aria-hidden="true"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">Comments</h3><div class="giscus" id="giscus-thread"></div><script>(function () {
+</div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/machine-learning/">machine-learning</a><a class="link-muted mr-2" rel="tag" href="/tags/llm/">llm</a><a class="link-muted mr-2" rel="tag" href="/tags/fine-tuning/">fine-tuning</a><a class="link-muted mr-2" rel="tag" href="/tags/pytorch/">pytorch</a><a class="link-muted mr-2" rel="tag" href="/tags/post-training/">post-training</a><a class="link-muted mr-2" rel="tag" href="/tags/lora/">lora</a><a class="link-muted mr-2" rel="tag" href="/tags/quantization/">quantization</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-start"><a class="article-nav-prev level level-item link-muted" href="/2026/07/26/lora-rank-and-learning-rate-sweep/"><i class="level-item fas fa-chevron-left" aria-hidden="true"></i><span class="level-item">LoRA Rank and Learning Rate: A Sweep from Rank 1 to 256</span></a></div><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/06/14/error-bars-small-eval-sets/"><span class="level-item">Error Bars for Small Evals: My Best Evidence for Less Forgetting Was a Bad Baseline</span><i class="level-item fas fa-chevron-right" aria-hidden="true"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">Comments</h3><div class="giscus" id="giscus-thread"></div><script>(function () {
     var element = document.querySelector("head");
     if (!element) {
       return;

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://mrrostam.github.io/projects/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/adaptive-optics/index.html</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -12,6 +12,24 @@
   
   <url>
     <loc>https://mrrostam.github.io/teaching/index.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/projects/index.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/projects/bogie-dynamics/index.html</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -38,7 +56,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/locomotive-diagnostics/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/revenue-optimization/index.html</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -47,7 +65,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/revenue-optimization/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/locomotive-diagnostics/index.html</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -65,25 +83,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/adaptive-optics/index.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/projects/train-monitoring/index.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/projects/bogie-dynamics/index.html</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -119,15 +119,6 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2025/12/28/speech-3-deepspeech2-librispeech/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/2026/01/11/speech-4-beam-search-language-model/</loc>
     
     <lastmod>2026-12-29</lastmod>
@@ -137,7 +128,34 @@
   </url>
   
   <url>
+    <loc>https://mrrostam.github.io/2025/12/28/speech-3-deepspeech2-librispeech/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://mrrostam.github.io/2026/02/01/speech-5-listen-attend-spell/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/02/15/tts-1-griffin-lim/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -164,24 +182,6 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/02/15/tts-1-griffin-lim/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/2026/03/22/tts-3-tacotron-2/</loc>
     
     <lastmod>2026-12-29</lastmod>
@@ -192,6 +192,42 @@
   
   <url>
     <loc>https://mrrostam.github.io/2026/04/12/tts-4-neural-vocoders-hifigan/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/07/26/lora-rank-and-learning-rate-sweep/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/03/08/model-merging-after-post-training/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/08/16/lora-variants-dora-pissa-rslora-loraplus/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/05/17/opd-vs-sdft-vs-sft/</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -227,7 +263,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2025/11/20/speech-1-keyword-spotting/</loc>
+    <loc>https://mrrostam.github.io/2025/11/08/speech-0-audio-features-alignment/</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -236,7 +272,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2025/11/08/speech-0-audio-features-alignment/</loc>
+    <loc>https://mrrostam.github.io/2025/11/20/speech-1-keyword-spotting/</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -273,42 +309,6 @@
   
   <url>
     <loc>https://mrrostam.github.io/2026/11/01/kl-entropy-keeping-grpo-stable/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/07/26/lora-rank-and-learning-rate-sweep/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/03/08/model-merging-after-post-training/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/05/17/opd-vs-sdft-vs-sft/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/08/16/lora-variants-dora-pissa-rslora-loraplus/</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -508,14 +508,14 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/keyword-spotting/</loc>
+    <loc>https://mrrostam.github.io/tags/asr/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/asr/</loc>
+    <loc>https://mrrostam.github.io/tags/keyword-spotting/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -543,14 +543,14 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/nlp/</loc>
+    <loc>https://mrrostam.github.io/tags/signal-processing/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/tags/signal-processing/</loc>
+    <loc>https://mrrostam.github.io/tags/nlp/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
