@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-12-29T01:16:32.471Z</updated>
+  <updated>2026-12-29T01:19:27.597Z</updated>
   <entry>
     <author>
       <name>Reza Rostam</name>
@@ -31,7 +31,7 @@
 <p>With two of the three standard KL estimators in the loss, the run held together. With the third one, k1, it collapsed just like doing nothing. That’s odd at first, because k1 is an unbiased estimate of exactly the KL I was penalizing. The explanation is short, and it applies to any trainer that puts sampled k1 in its loss.</p>]]>
     </summary>
     <title>The KL Penalty That Does Nothing: k1, k2, k3 and Entropy Bonuses in GRPO</title>
-    <updated>2026-12-29T01:16:32.471Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -53,7 +53,7 @@
 <p>In the <a href="/2026/09/06/reinforce-rloo-grpo-gsm8k/">last post</a> (C1 below), plain GRPO with seed 0 went from 54.0% at step 150 to 0.0% at step 200. I implemented five published fixes in <code>lab/rl.py</code> and reran that seed with each, plus one extra baseline. Of the six runs, two collapsed again and four reached step 200. The hard part was working out what those survivals show.</p>]]>
     </summary>
     <title>Fixing GRPO: Dr. GRPO, DAPO, GSPO on a Run That Collapsed</title>
-    <updated>2026-12-29T01:16:32.471Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -75,7 +75,7 @@
 <p>I had set out to answer a simpler question: with a reward as plain as “did it get the number right?”, how much does the choice of baseline matter? I wrote REINFORCE, RLOO and GRPO from scratch in one file and gave each the same budget. My data can’t answer that. The collapse turned out to be the more useful result.</p>]]>
     </summary>
     <title>REINFORCE vs RLOO vs GRPO on GSM8K: How a 54% Run Fell to Zero</title>
-    <updated>2026-12-29T01:16:32.472Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -97,7 +97,7 @@
 <p>LoRA+ was one of four LoRA variants I switched on with the same settings as my plain-LoRA baseline: rank 64, alpha 64, LR 1e-4, on Qwen2.5-1.5B-Instruct. All four landed in plain LoRA’s SQL range. Three of them lost 7 to 17 points on general benchmarks. I didn’t retune anything, so this post is about how well plain-LoRA settings transfer to each variant, not about which method is better.</p>]]>
     </summary>
     <title>LoRA Variants Without Retuning: DoRA, rsLoRA, PiSSA and LoRA+</title>
-    <updated>2026-12-29T01:16:32.471Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -119,7 +119,7 @@
 <p>Every LoRA run in this series has used rank 64, alpha 64, all linear layers and learning rate 1e-4. I picked those once and never checked them. This post sweeps rank from 1 to 256 and the learning rate at three ranks, and tries attention-only against MLP-only adapters, on SQL with Qwen2.5-1.5B-Instruct.</p>]]>
     </summary>
     <title>LoRA Rank and Learning Rate: A Sweep from Rank 1 to 256</title>
-    <updated>2026-12-29T01:16:32.471Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -141,7 +141,7 @@
 <p>Every experiment in this series so far used Qwen2.5-1.5B, because that is what fits comfortably with plain LoRA. This post moves to the 7B with <a href="https://arxiv.org/abs/2305.14314">QLoRA</a>: a frozen base stored in 4-bit NF4, with a LoRA adapter trained on top. It covers where the memory goes, the ladder of configurations I tried on the 7B, the full run, and a check on the 1.5B of what a 4-bit base costs in accuracy.</p>]]>
     </summary>
     <title>QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU</title>
-    <updated>2026-12-29T01:16:32.472Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -163,7 +163,7 @@
 <p>This post covers how wide a score on a few hundred questions really is, why paired comparisons are much sharper, and why even a correct paired test can’t tell you whether one training method beats another.</p>]]>
     </summary>
     <title>Error Bars for Small Evals: My Best Evidence for Less Forgetting Was a Bad Baseline</title>
-    <updated>2026-12-29T01:16:32.471Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -184,7 +184,7 @@
 <p>I had expected the opposite. In the <a href="/2026/03/08/sdft-self-distillation-fine-tuning/">SDFT post</a>, self-distillation looked like it forgot less than SFT, and the usual explanation is that it trains on the model’s own samples. On-policy distillation (OPD) also trains on the student’s own samples. If that were the whole story, OPD should forget less too. This post tests that prediction on SQL and tool calling.</p>]]>
     </summary>
     <title>On-Policy Distillation vs. SDFT vs. SFT: Does Training on Your Own Samples Prevent Forgetting?</title>
-    <updated>2026-12-29T01:16:32.472Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -213,7 +213,7 @@
 <p>Part 3’s Tacotron scored 1.39 through Griffin-Lim, and I wanted to know how much of that was the vocoder. The answer turned out to be less interesting than the ranking flip.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 4: Neural Vocoders, and Why a Tiny HiFi-GAN Beat BigVGAN on Tacotron's Mels</title>
-    <updated>2026-12-29T01:16:32.473Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -235,7 +235,7 @@
 <p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> turned mel spectrograms into audio and <a href="/2026/03/01/tts-2-text-front-end/">Part 2</a> prepared the text. This post is the piece in between: I trained Tacotron 2 (Shen et al., 2018) from scratch on LJSpeech, on one laptop GPU, for 60,000 steps, and tracked exactly when it learned to read.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 3: Tacotron 2 and the Attention Alignment Problem</title>
-    <updated>2026-12-29T01:16:32.473Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -256,7 +256,7 @@
 <p>This post walks through SDFT, the PyTorch loop I wrote for it, how I tracked down the refusals, and what the method bought me on a second task, text-to-SQL, once I checked the numbers across several seeds.</p>]]>
     </summary>
     <title>Self-Distillation Fine-Tuning (SDFT): Why My Model Learned to Refuse Tool Calls</title>
-    <updated>2026-12-29T01:16:32.472Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -276,7 +276,7 @@
 <p>That is model merging: arithmetic on weight differences, with no data and no gradients. This post builds the main merge rules in a few lines of PyTorch, runs them on two real adapters, and then uses the same idea on a single adapter to buy back general ability after fine-tuning.</p>]]>
     </summary>
     <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
-    <updated>2026-12-29T01:16:32.471Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -296,7 +296,7 @@
 <p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> dealt with the audio end of a TTS system. This post is about the other end, the <strong>text front end</strong>, which has to decide what words a sentence actually says (“£1400” is fourteen hundred pounds or one thousand four hundred pounds) and how each word is pronounced. I built a rule-based normalizer and scored it against LJSpeech’s own transcripts, then trained a small transformer to guess pronunciations for words that aren’t in the dictionary.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</title>
-    <updated>2026-12-29T01:16:32.473Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -316,7 +316,7 @@
 <p>The setting was how many characters the decoder may write on one audio frame. This post explains why that matters for a transducer, and what the model I trained actually does with its frames.</p>]]>
     </summary>
     <title>Speech Models, Part 6: RNN-Transducer</title>
-    <updated>2026-12-29T01:16:32.473Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -345,7 +345,7 @@
 <p>This post does it the classical way, with the Griffin-Lim algorithm from 1984, which the first Tacotron (2017) used as its vocoder. I implement it by hand along with its accelerated variant and run it from two starting points: the true spectrogram magnitude, and an 80-bin mel spectrogram like the one a TTS model actually predicts.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 1: From Spectrogram Back to Audio with Griffin-Lim</title>
-    <updated>2026-12-29T01:16:32.473Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -367,7 +367,7 @@
 <p>During training, this model was getting up to two thirds of its next-character predictions right. This post is about how that’s possible, and what fixed it.</p>]]>
     </summary>
     <title>Speech Models, Part 5: Listen, Attend and Spell</title>
-    <updated>2026-12-29T01:16:32.472Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -397,7 +397,7 @@
 <p>This series builds text-to-speech (TTS) systems on one laptop GPU, starting with Griffin-Lim and the classic neural pipeline and ending with language-model TTS post-trained with RL. Every model will be judged by those three numbers, so before I trust them I wanted to know what they miss.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 0: Why Broken Speech Can Get a Good Score</title>
-    <updated>2026-12-29T01:16:32.473Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -412,8 +412,7 @@
     <link href="https://mrrostam.github.io/2026/01/20/quantizing-your-own-model/"/>
     <published>2026-01-20T08:00:00.000Z</published>
     <summary>
-      <![CDATA[<p>You can find almost any popular model pre-quantized on <a href="https://huggingface.co/models?sort=trending&search=gguf">Hugging Face</a> in every GGUF variant imaginable. But the moment you fine-tune your own model, you are on your own. Nobody has uploaded a Q4_K_M of your custom checkpoint. If you want to run it through <a href="https://ollama.com/">Ollama</a> or <a href="https://github.com/ggerganov/llama.cpp">llama.cpp</a> and actually use your GPU efficiently, you need to quantize it yourself.</p>
-<p>This post walks through the full pipeline: taking the merged safetensors model from <a href="/2025/11/26/merging-lora-serving-locally/">the merging post</a>, converting it to GGUF, quantizing it at different levels, and measuring what you lose. If you want to understand the theory behind these quantization types, see <a href="/2026/01/05/quantization-making-small-models-smaller/">the quantization post</a>.</p>]]>
+      <![CDATA[<p>My fine-tuned TinyLlama took 2.1 GB as an FP16 GGUF and generated about 45 tokens per second on my M2 MacBook. Quantized to Q4_K_M, the file was 668 MB and generation went to about 85 tokens per second. Nobody uploads a Q4_K_M of your custom checkpoint to Hugging Face, so if you fine-tune, this is a step you do yourself. Here’s the pipeline, the numbers, and the part I haven’t measured yet.</p>]]>
     </summary>
     <title>Quantizing Your Own Fine-Tuned Model with llama.cpp</title>
     <updated>2026-02-05T08:00:00.000Z</updated>
@@ -436,7 +435,7 @@
 <p>I reused the Part 3 checkpoint for every run and changed only the decoder. This post walks through CTC beam search, what happened when I added the language model, and why “brofels” disappeared while “flower” survived.</p>]]>
     </summary>
     <title>Speech Models, Part 4: Beam Search and a Language Model</title>
-    <updated>2026-12-29T01:16:32.472Z</updated>
+    <updated>2026-12-29T01:19:27.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -451,9 +450,10 @@
     <link href="https://mrrostam.github.io/2026/01/05/quantization-making-small-models-smaller/"/>
     <published>2026-01-05T08:00:00.000Z</published>
     <summary>
-      <![CDATA[<p>I got interested in quantization from two directions. At work, I spent time inside <a href="https://picovoice.ai/platform/picollm/">picoLLM</a>‘s inference engine, digging into how its compression algorithm squeezes models down for on-device deployment. Outside of work, every time a new local model drops, I find myself staring at a list of <a href="https://github.com/ggerganov/ggml/blob/master/docs/gguf.md">GGUF</a> variants on <a href="https://ollama.com/">Ollama</a> or <a href="https://github.com/ggerganov/llama.cpp">llama.cpp</a> trying to pick between Q4_K_M, Q5_K_S, Q8_0, and wondering what I am actually trading off. This post is what I have learned about quantization through those experiences.</p>]]>
+      <![CDATA[<p>A 7-billion-parameter model at four bits per weight should take 3.5 GB. So why is the Q4_K_M download over 4 GB?</p>
+<p>I’ve spent time inside <a href="https://picovoice.ai/platform/picollm/">picoLLM</a>‘s inference engine at work, digging into how it compresses models for on-device use. And every time a new local model drops, I still end up staring at a list of <a href="https://github.com/ggerganov/ggml/blob/master/docs/gguf.md">GGUF</a> files on <a href="https://ollama.com/">Ollama</a> or <a href="https://github.com/ggerganov/llama.cpp">llama.cpp</a>, trying to pick between Q4_K_M, Q5_K_S and Q8_0. This post is what I wish I’d known when I started: where the bits go, and what you’re trading when you pick one.</p>]]>
     </summary>
-    <title>How LLM Quantization Actually Works</title>
+    <title>How LLM Quantization Actually Works: Why 4-Bit Takes More Than 4 Bits</title>
     <updated>2026-01-22T08:00:00.000Z</updated>
   </entry>
 </feed>
