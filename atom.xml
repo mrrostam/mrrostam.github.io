@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-12-29T01:03:16.327Z</updated>
+  <updated>2026-12-29T01:11:59.116Z</updated>
   <entry>
     <author>
       <name>Reza Rostam</name>
@@ -31,7 +31,7 @@
 <p>With two of the three standard KL estimators in the loss, the run held together. With the third one, k1, it collapsed just like doing nothing. That’s odd at first, because k1 is an unbiased estimate of exactly the KL I was penalizing. The explanation is short, and it applies to any trainer that puts sampled k1 in its loss.</p>]]>
     </summary>
     <title>The KL Penalty That Does Nothing: k1, k2, k3 and Entropy Bonuses in GRPO</title>
-    <updated>2026-12-29T01:03:16.327Z</updated>
+    <updated>2026-12-29T01:11:59.116Z</updated>
   </entry>
   <entry>
     <author>
@@ -49,12 +49,11 @@
     <link href="https://mrrostam.github.io/2026/10/04/fixing-grpo-drgrpo-dapo-gspo/"/>
     <published>2026-10-04T17:00:00.000Z</published>
     <summary>
-      <![CDATA[<p>In the <a href="/2026/09/06/reinforce-rloo-grpo-gsm8k/">last post</a> plain GRPO with seed 0 collapsed: GSM8K accuracy went from 54.0% at step 150 to 0.0% at step 200. Several papers since GRPO propose fixes. Dr. GRPO removes two normalizations. DAPO adds clip-higher, dynamic sampling and a penalty for overlong answers. GSPO uses one importance ratio per response instead of one per token. I implemented the pieces in the same file, <code>lab/rl.py</code>, and reran that collapsing seed six times, changing one thing each time.</p>
-<p>Two of the six runs collapsed again: dynamic sampling, and plain GRPO with two optimizer steps per batch (the baseline for the clip-higher and GSPO runs). Their collapses looked like C1’s. The rollout/trainer mismatch and the gradient norm rose first, then the reward fell while entropy and response length blew up. The other four (Dr. GRPO, clip-higher, GSPO, overlong shaping) reached step 200 at 46.4–54.4%, against 43.2% for the base model.</p>
-<p>Survival on one seed is weak evidence, and these runs can’t credit the fixes for it. In C1, plain GRPO survived seed 1, and lowering the learning rate or adding a KL penalty also kept seed 0 alive. Any change to the run puts it on a different random path. In the clip-higher run, the clip that it changes fired on about 0.1% of tokens. That run ended at 54.4%. Its baseline, whose step-0 update differed from it by a fraction of a percent of tokens, ended at 0.4%.</p>]]>
+      <![CDATA[<p>I trained the same model twice, on the same math problems, starting from the same 256 sampled answers. With GRPO’s upper clip bound at 1.2, it finished at 0.4% on GSM8K. With DAPO’s clip-higher bound of 1.28, it finished at 54.4%. Then I checked how often the clip had fired. In the clip-higher run it fired on about 0.1% of tokens.</p>
+<p>In the <a href="/2026/09/06/reinforce-rloo-grpo-gsm8k/">last post</a> (C1 below), plain GRPO with seed 0 went from 54.0% at step 150 to 0.0% at step 200. I implemented five published fixes in <code>lab/rl.py</code> and reran that seed with each, plus one extra baseline. Of the six runs, two collapsed again and four reached step 200. The hard part was working out what those survivals show.</p>]]>
     </summary>
-    <title>Fixing GRPO: Dr. GRPO, DAPO, GSPO</title>
-    <updated>2026-12-29T01:03:16.327Z</updated>
+    <title>Fixing GRPO: Dr. GRPO, DAPO, GSPO on a Run That Collapsed</title>
+    <updated>2026-12-29T01:11:59.116Z</updated>
   </entry>
   <entry>
     <author>
@@ -72,12 +71,11 @@
     <link href="https://mrrostam.github.io/2026/09/06/reinforce-rloo-grpo-gsm8k/"/>
     <published>2026-09-06T17:00:00.000Z</published>
     <summary>
-      <![CDATA[<p>This post starts the reinforcement learning part of the series. I wrote REINFORCE, RLOO and GRPO from scratch, in one file, and trained Qwen2.5-0.5B-Instruct on GSM8K math problems with a 0/1 reward for the right final number. All three got the same budget: 200 steps, 32 prompts per step, 8 samples per prompt, the same prompts in the same order.</p>
-<p>The base model scores 43.2% on my 250-item GSM8K test set. The best checkpoints of the four main runs scored 48.8–54.0%. Then two of the four runs collapsed. GRPO and REINFORCE with seed 0 both fell to 0.0% by step 200, while RLOO with the same seed and the same prompts kept going, and GRPO with seed 1 did too. Reruns of GRPO seed 0 with a KL penalty or half the learning rate did not collapse, and gained less.</p>
-<p>With 250 test items and one seed per method, the data can’t rank the three algorithms. It does say that RL improved the model at several checkpoints, and that this setup is fragile: the same recipe collapsed with one seed and not with another.</p>]]>
+      <![CDATA[<p>At step 150, my GRPO run scored 54.0% on a 250-item GSM8K test set, up from 43.2% for the base model. At step 200 it scored 0.0%. The same recipe with a different seed finished at 51.2%.</p>
+<p>I had set out to answer a simpler question: with a reward as plain as “did it get the number right?”, how much does the choice of baseline matter? I wrote REINFORCE, RLOO and GRPO from scratch in one file and gave each the same budget. My data can’t answer that. The collapse turned out to be the more useful result.</p>]]>
     </summary>
-    <title>REINFORCE vs RLOO vs GRPO on GSM8K, from Scratch</title>
-    <updated>2026-12-29T01:03:16.328Z</updated>
+    <title>REINFORCE vs RLOO vs GRPO on GSM8K: How a 54% Run Fell to Zero</title>
+    <updated>2026-12-29T01:11:59.117Z</updated>
   </entry>
   <entry>
     <author>
@@ -107,7 +105,7 @@
 <p>The main caveat: I didn’t tune any variant’s learning rate. rsLoRA, PiSSA and LoRA+ each make the effective update larger at the same learning rate, and the training logs show it. This post shows what happens when you switch a variant on without retuning. It doesn’t show that any of them is worse than LoRA.</p>]]>
     </summary>
     <title>LoRA Variants at Default Settings: DoRA, rsLoRA, PiSSA and LoRA+</title>
-    <updated>2026-12-29T01:03:16.327Z</updated>
+    <updated>2026-12-29T01:11:59.116Z</updated>
   </entry>
   <entry>
     <author>
@@ -134,7 +132,7 @@
 </ol>]]>
     </summary>
     <title>LoRA Rank and Learning Rate: A Sweep from Rank 1 to 256</title>
-    <updated>2026-12-29T01:03:16.327Z</updated>
+    <updated>2026-12-29T01:11:59.116Z</updated>
   </entry>
   <entry>
     <author>
@@ -157,7 +155,7 @@
 <p>The short version: the 7B fits at 8.55 GB and trains in about 12 minutes. It gains 14 points on SQL and loses nothing measurable on the general benchmarks. On the 1.5B, QLoRA matches LoRA on SQL, but the quantized model scores about 4.5 points lower on the general benchmarks. Most of that gap disappears when the same adapter runs on the bf16 base.</p>]]>
     </summary>
     <title>QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU</title>
-    <updated>2026-12-29T01:03:16.327Z</updated>
+    <updated>2026-12-29T01:11:59.117Z</updated>
   </entry>
   <entry>
     <author>
@@ -179,7 +177,7 @@
 <p>The short version: the big effects hold. A few of the small ones I reported don’t. The most visible casualty is the headline of the <a href="/2026/03/08/sdft-self-distillation-fine-tuning/">SDFT post</a>: on the general benchmarks, SDFT’s lower forgetting on SQL is within noise once you rerun SFT with other seeds. The seed-0 SFT run I compared against was the most forgetful of five.</p>]]>
     </summary>
     <title>Error Bars for Small Evals: Which of My Post-Training Results Are Real?</title>
-    <updated>2026-12-29T01:03:16.327Z</updated>
+    <updated>2026-12-29T01:11:59.116Z</updated>
   </entry>
   <entry>
     <author>
@@ -200,7 +198,7 @@
 <p>It didn’t. On SQL, OPD learned the task as well as SFT, and forgot as much as SFT did, or slightly more. This post shows the experiment and explains why: on-policy sampling only decides <em>where</em> the model is trained. <em>Where it ends up</em> is set by the teacher.</p>]]>
     </summary>
     <title>On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?</title>
-    <updated>2026-12-29T01:03:16.327Z</updated>
+    <updated>2026-12-29T01:11:59.117Z</updated>
   </entry>
   <entry>
     <author>
@@ -226,7 +224,7 @@
 </ul>]]>
     </summary>
     <title>Text-to-Speech, Part 4: Neural Vocoders, from WaveNet to HiFi-GAN</title>
-    <updated>2026-12-29T01:03:16.329Z</updated>
+    <updated>2026-12-29T01:11:59.119Z</updated>
   </entry>
   <entry>
     <author>
@@ -251,7 +249,7 @@
 </ul>]]>
     </summary>
     <title>Text-to-Speech, Part 3: Tacotron 2 and the Attention Alignment Problem</title>
-    <updated>2026-12-29T01:03:16.329Z</updated>
+    <updated>2026-12-29T01:11:59.118Z</updated>
   </entry>
   <entry>
     <author>
@@ -272,7 +270,7 @@
 <p>I implemented SDFT from scratch in PyTorch and ran it against SFT on two tasks. On one it behaved as advertised. On the other it collapsed into refusing to answer. Tracking down why, and fixing it with a one-line change, taught me more than the success did.</p>]]>
     </summary>
     <title>Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks</title>
-    <updated>2026-12-29T01:03:16.328Z</updated>
+    <updated>2026-12-29T01:11:59.117Z</updated>
   </entry>
   <entry>
     <author>
@@ -292,7 +290,7 @@
 <p>Model merging tackles both problems with plain arithmetic on weights. No data and no gradients: you add, scale, and prune parameter differences. This post runs the main merging methods on a real setup and reports what they actually did.</p>]]>
     </summary>
     <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
-    <updated>2026-12-29T01:03:16.327Z</updated>
+    <updated>2026-12-29T01:11:59.116Z</updated>
   </entry>
   <entry>
     <author>
@@ -321,7 +319,7 @@
 <p>The rules got 87% of sentences right. Most of the rest fail because the right reading depends on context. The G2P model gets 92% of phonemes right but only 70% of whole words.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</title>
-    <updated>2026-12-29T01:03:16.329Z</updated>
+    <updated>2026-12-29T01:11:59.118Z</updated>
   </entry>
   <entry>
     <author>
@@ -345,7 +343,7 @@
 </ol>]]>
     </summary>
     <title>Speech Models, Part 6: RNN-Transducer</title>
-    <updated>2026-12-29T01:03:16.329Z</updated>
+    <updated>2026-12-29T01:11:59.118Z</updated>
   </entry>
   <entry>
     <author>
@@ -370,7 +368,7 @@
 <p>The second one turns out to be the real problem, and no number of iterations fixes it.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 1: From Spectrogram Back to Audio with Griffin-Lim</title>
-    <updated>2026-12-29T01:03:16.329Z</updated>
+    <updated>2026-12-29T01:11:59.118Z</updated>
   </entry>
   <entry>
     <author>
@@ -395,7 +393,7 @@
 <p>Neither beats the Part 3 CTC model, which got 13.8% with greedy decoding in about the same training time.</p>]]>
     </summary>
     <title>Speech Models, Part 5: Listen, Attend and Spell</title>
-    <updated>2026-12-29T01:03:16.329Z</updated>
+    <updated>2026-12-29T01:11:59.118Z</updated>
   </entry>
   <entry>
     <author>
@@ -419,7 +417,7 @@
 <p>The main finding: each metric is blind to something important. Scrambling the phase of a recording turns it into a metallic buzz. Whisper still transcribes it perfectly, and a speaker-verification model still says it’s the same person. Only the naturalness predictor notices.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 0: What Makes Speech Synthesis Hard, and How to Measure It</title>
-    <updated>2026-12-29T01:03:16.329Z</updated>
+    <updated>2026-12-29T01:11:59.118Z</updated>
   </entry>
   <entry>
     <author>
@@ -465,7 +463,7 @@
 <p>The result wasn’t what I expected. The language model alone does nothing. The lexicon does most of the work.</p>]]>
     </summary>
     <title>Speech Models, Part 4: Beam Search and a Language Model</title>
-    <updated>2026-12-29T01:03:16.328Z</updated>
+    <updated>2026-12-29T01:11:59.118Z</updated>
   </entry>
   <entry>
     <author>
