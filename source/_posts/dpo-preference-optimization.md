@@ -1,5 +1,5 @@
 ---
-title: "Teaching a Small LLM to Prefer JSON Over Prose"
+title: "Teaching a Small LLM to Prefer JSON Over Prose with DPO"
 date: 2025-11-13
 updated: 2025-11-28
 mathjax: true
@@ -14,74 +14,25 @@ categories:
   - Machine Learning
 ---
 
-In [my previous post](/2025/11/01/sft-lora-fine-tuning/), I used SFT with LoRA to teach a small model to respond in structured JSON. It worked, but SFT is imitation learning: you show the model exactly what to produce, and it copies the pattern. What if instead of demonstrating the right answer, you just tell the model which answer you *prefer*?
+After three epochs of DPO, TinyLlama's validation loss was down to 0.003. I asked it to describe Kafka, a topic that wasn't in my training data, and got back a JSON object that parsed cleanly. Then I noticed it had dropped the `category` field my application expects and invented a `description` field instead.
 
-That is the idea behind RLHF, and it is how most production LLMs are aligned after pretraining. The traditional approach uses PPO with a separate reward model, which is notoriously finicky. DPO (Direct Preference Optimization) sidesteps all of that, collapsing the reward model and RL loop into a single supervised loss function.
+![Base model produces prose, DPO model produces structured JSON for an unseen topic](/images/dpo/before-after.png)
+
+In [the previous post](/2025/11/01/sft-lora-fine-tuning/) I taught the same model to answer in JSON with supervised fine-tuning, which meant writing the exact answer for every prompt. This time I only told it which of two answers I liked better. That's preference optimization, and DPO is the simplest way to do it.
 
 <!-- more -->
 
 <!-- toc -->
 
-## The RLHF Pipeline (and Why It Is Hard)
+## One prompt, two answers
 
-The standard RLHF pipeline has three stages:
+Each training example is a prompt with a chosen answer $y_w$ and a rejected answer $y_l$:
 
-1. **SFT**: fine-tune on demonstrations
-2. **Reward Model**: train a model to score responses using human preference data
-3. **PPO**: optimize the policy against the reward model using reinforcement learning
+![A single preference pair: structured JSON is chosen over free-form prose (illustrative example)](/images/dpo/preference-pair.png)
 
-Stage 3 is the painful part. PPO requires generating responses (expensive), scoring them, computing advantages, and carefully managing a KL penalty to prevent reward hacking. DPO collapses stages 2 and 3 into a single supervised learning step.
+The classic way to learn from pairs like this is RLHF: fit a reward model to the preferences, then run PPO, which keeps sampling fresh answers from the policy, scoring them, and updating. DPO ([Rafailov et al., 2023](https://arxiv.org/abs/2305.18290)) trains directly on the saved pairs. No reward model, no sampling during training.
 
-![RLHF pipeline vs DPO: DPO skips the reward model and RL stages entirely](/images/dpo/rlhf-vs-dpo.png)
-
-## The Bradley-Terry Preference Model
-
-Both the reward model and DPO start from the same assumption. The **Bradley-Terry model** (1952) says: given two responses $y_w$ (preferred) and $y_l$ (dispreferred) to a prompt $x$, the probability that a human prefers $y_w$ is:
-
-{% raw %}
-$$p(y_w \succ y_l \mid x) = \sigma(r(x, y_w) - r(x, y_l))$$
-{% endraw %}
-
-where $r(x, y)$ is a latent reward function. This is the same model used in Elo ratings: the probability of winning depends on the difference in strength.
-
-In standard RLHF, you train a reward model on this, then optimize the policy against it with a KL constraint:
-
-{% raw %}
-$$\max_{\pi} \; \mathbb{E}_{x, y \sim \pi}\left[r(x, y)\right] - \beta \, D_{\text{KL}}\left[\pi(\cdot|x) \| \pi_{\text{ref}}(\cdot|x)\right]$$
-{% endraw %}
-
-## The DPO Derivation
-
-The key insight from [Rafailov et al. (2023)](https://arxiv.org/abs/2305.18290): the KL-constrained problem above has a closed-form optimal policy:
-
-{% raw %}
-$$\pi^*(y \mid x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y \mid x) \exp\left(\frac{1}{\beta} r(x, y)\right)$$
-{% endraw %}
-
-Rearranging for the reward and substituting back into Bradley-Terry (the $Z(x)$ terms cancel), we get the DPO loss:
-
-{% raw %}
-$$\boxed{\mathcal{L}_{\text{DPO}} = -\mathbb{E}\left[\log \sigma\left(\beta \left(\log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right)\right]}$$
-{% endraw %}
-
-In plain English: **make the model assign relatively higher probability to the preferred response (compared to the reference model), and relatively lower probability to the rejected one.**
-
-## DPO vs PPO
-
-| | PPO | DPO |
-|---|---|---|
-| **Models needed** | 3 (policy + reward + reference) | 2 (policy + reference) |
-| **Training** | Online RL (generate, score, update) | Offline supervised (static dataset) |
-| **Stability** | Tricky (reward hacking, KL tuning) | Stable (just cross-entropy) |
-| **Compute** | Heavy (generation at each step) | Light (forward passes only) |
-
-## Step-by-Step Implementation
-
-### 1. Generate Preference Data
-
-Each example needs a prompt, a preferred (chosen) response, and a dispreferred (rejected) response:
-
-![A single preference pair: structured JSON is chosen over free-form prose](/images/dpo/preference-pair.png)
+My pairs were synthetic. The chosen answer is the JSON object from the SFT post, and the rejected answer fills one of two prose templates with the same facts:
 
 ```python
 import json
@@ -107,11 +58,33 @@ def generate_preference_data(n=500, seed=42):
     return examples
 ```
 
-The preference signal is clear: structured JSON is preferred over free-form text.
+This is an easy discrimination task: any answer starting with `{` beats any answer starting with a capital letter. Notice also what the data never asks: every chosen answer is JSON with the right fields, and every rejected answer is prose. No pair ever compares a correct JSON object against a JSON object with a missing field. That turns out to matter.
 
-### 2. Compute Log Probabilities
+## What the DPO loss measures
 
-The core building block. Given a model and a sequence, compute the sum of log-probabilities for the response tokens only:
+DPO starts from the Bradley-Terry model, which turns a difference in scores into a preference probability:
+
+<div>
+$$
+p(y_w \succ y_l \mid x) = \sigma\big(r(x, y_w) - r(x, y_l)\big)
+$$
+</div>
+
+RLHF learns $r$ and then maximizes it while a KL penalty keeps the policy close to a reference model. The DPO paper shows that this KL-constrained problem has a closed-form optimum, and that you can rewrite the reward in terms of the policy itself. Substituting back into Bradley-Terry gives a loss you can minimize with ordinary gradient descent:
+
+<div>
+$$
+\mathcal{L}_{\text{DPO}} = -\mathbb{E}\left[\log \sigma\left(\beta \left(\log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right)\right]
+$$
+</div>
+
+Read it from the inside out. $\pi_{\text{ref}}$ is a frozen copy of the starting model. The first log-ratio says how much more likely the chosen answer has become since training started; the second says the same for the rejected answer. The loss rewards the gap between them, scaled by $\beta$, which controls how far the policy is allowed to drift from the reference.
+
+A worked example. At step 0 the policy equals the reference, both log-ratios are zero, and the loss is $-\log \sigma(0) = \ln 2 \approx 0.693$. Now suppose training raises the chosen answer's log-probability by 2 nats and lowers the rejected one by 3 nats, relative to the reference. With $\beta = 0.1$ the argument is $0.1 \times (2 - (-3)) = 0.5$, and the loss drops to $-\log \sigma(0.5) \approx 0.47$. To push it near zero, the gap has to grow to tens of nats. Nothing in the loss cares *where* the extra probability goes, only that chosen gains on rejected.
+
+## Training TinyLlama on 500 preference pairs
+
+The first thing we need is the log-probability of a whole answer given the prompt. A causal LM's logits at position $t$ predict token $t+1$, so we shift by one, gather the log-probability of each actual next token, and sum over the response:
 
 ```python
 import torch
@@ -123,16 +96,16 @@ def get_log_probs(model, input_ids, attention_mask, prompt_len):
     target_ids = input_ids[:, 1:]
     per_token = log_probs.gather(2, target_ids.unsqueeze(2)).squeeze(2)
 
-    # Mask out prompt tokens and padding
+    # Mask out prompt tokens and padding (assumes right padding)
     response_mask = attention_mask[:, 1:].clone()
     for i in range(response_mask.shape[0]):
         response_mask[i, :prompt_len[i] - 1] = 0
     return (per_token * response_mask).sum(dim=1)
 ```
 
-### 3. The DPO Loss
+The `prompt_len - 1` is the shift again. After shifting, position `prompt_len - 1` is the last prompt token predicting the first response token, which is the first prediction we want to keep. We sum rather than average because the loss is about the probability of the entire sequence, and $\log \pi(y \mid x)$ is the sum of per-token log-probabilities. If your batches are left-padded, the mask has to account for the padding offset too.
 
-Remarkably short:
+With that, the loss is a few lines:
 
 ```python
 def dpo_loss(policy, ref_model, batch, beta=0.1):
@@ -147,96 +120,88 @@ def dpo_loss(policy, ref_model, batch, beta=0.1):
     return -F.logsigmoid(logits).mean()
 ```
 
-That is the entire DPO algorithm. The loss pushes the policy to widen the gap between chosen and rejected log-probs, relative to what the reference model would do.
+The last two lines are the equation above. The reference forward passes run without gradients; the policy passes need them, since we backpropagate through the policy like any other fine-tuning.
 
-### 4. Training Loop
-
-We reuse the `LoRALinear` and `inject_lora` from [the SFT post](/2025/11/01/sft-lora-fine-tuning/):
+The policy is TinyLlama-1.1B-Chat with fresh LoRA adapters on `q_proj` and `v_proj`, using the `LoRALinear` layer from [the SFT post](/2025/11/01/sft-lora-fine-tuning/). The reference is a second, frozen copy of the same checkpoint. To be clear, this is a separate experiment from the SFT one: both start from the same chat model, and I did not load the SFT adapter first.
 
 ```python
 from transformers import AutoModelForCausalLM
-from sft_lora.sft.train import inject_lora  # our pure PyTorch LoRA
+from sft_lora.sft.train import inject_lora  # the pure PyTorch LoRA from the SFT post
 
 device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-
-# Reference model (frozen)
-ref_model = AutoModelForCausalLM.from_pretrained(
-    "TinyLlama/TinyLlama-1.1B-Chat-v1.0", dtype=torch.float32
-).to(device).eval()
-
-# Policy model with LoRA
-policy = AutoModelForCausalLM.from_pretrained(
-    "TinyLlama/TinyLlama-1.1B-Chat-v1.0", dtype=torch.float32
-)
-inject_lora(policy)  # freezes base, adds trainable A/B matrices to q_proj and v_proj
+name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+ref_model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).to(device).eval()
+policy = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32)
+inject_lora(policy)  # freezes base, adds trainable A/B to q_proj and v_proj
 policy.to(device)
 
-optimizer = torch.optim.AdamW(
-    [p for p in policy.parameters() if p.requires_grad], lr=5e-5
-)
+optimizer = torch.optim.AdamW([p for p in policy.parameters() if p.requires_grad], lr=5e-5)
 
 for epoch in range(3):
     policy.train()
-    total_loss = 0
     for batch in train_loader:
         batch = {k: v.to(device) for k, v in batch.items()}
         loss = dpo_loss(policy, ref_model, batch, beta=0.1)
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
-        total_loss += loss.item()
-
-    # Validation
-    policy.eval()
-    val_loss = 0
-    with torch.no_grad():
-        for batch in val_loader:
-            batch = {k: v.to(device) for k, v in batch.items()}
-            val_loss += dpo_loss(policy, ref_model, batch, beta=0.1).item()
-
-    print(f"Epoch {epoch+1}  Train={total_loss/len(train_loader):.4f}  "
-          f"Val={val_loss/len(val_loader):.4f}")
 ```
 
-Note the lower learning rate compared to SFT ($5 \times 10^{-5}$ vs $2 \times 10^{-4}$). DPO is more sensitive because you are optimizing a ratio of log-probabilities rather than a direct likelihood.
+I used $\beta = 0.1$ and a learning rate of $5 \times 10^{-5}$, lower than the $2 \times 10^{-4}$ I used for SFT. I didn't sweep it, so I can't tell you how sensitive the result is to that choice. Data was 500 pairs split 400/100, trained for 3 epochs on Apple MPS.
 
-## Results
-
-Training TinyLlama 1.1B with DPO on 500 preference pairs (400 train / 100 val) for 3 epochs on Apple MPS:
+## Why the loss starts at 0.693
 
 ![DPO training loss over 120 steps, starting at ln(2) and converging near zero by epoch 2](/images/dpo/training-loss.png)
 
-The loss starts at $\ln 2 \approx 0.693$, which is what you get when the policy and reference model are identical (the log-ratio terms cancel, leaving $-\log\sigma(0) = \ln 2$). This is a useful sanity check: if your initial loss is not near 0.693, something is wrong with your data pipeline.
+The curve covers 120 steps. It starts at $\ln 2 \approx 0.693$, as the worked example predicts for identical policy and reference. That's a useful sanity check: if your first loss is far from 0.693, check that the policy and reference really start from the same weights and that dropout is off. It's not a complete check, though. Broken masking still gives 0.693 at step 0, because both models are wrong in the same way.
 
-By step 30 (75% through epoch 1), the model has already learned to strongly prefer JSON over free-text. Validation loss tracks closely throughout, ending at 0.003 with no sign of overfitting.
+By step 30, three quarters of the way through the first epoch, the loss has already fallen from 0.693 to about 0.12. Validation loss kept falling across all three epochs and ended at 0.003.
 
-### Before and After
+What that number measures is narrow: on held-out pairs from the same generator, the policy now ranks the JSON answer far above the prose answer, relative to the reference. It says nothing directly about what the model generates when you sample from it. With an easy synthetic task and only three validation checkpoints, I wouldn't read anything about overfitting or generalization into it either.
 
-![Base model produces prose, DPO model produces structured JSON for an unseen topic](/images/dpo/before-after.png)
+## Did it actually learn the schema?
 
-The base model interprets "structured format" as a cue for an explanatory paragraph. After DPO, the same prompt on an unseen topic yields parseable JSON.
+Back to Kafka. The original chat model answers with a paragraph of prose. After DPO, it answers with JSON. Here's how that JSON compares with the training schema:
 
-### How DPO Outputs Differ from SFT
+| Field | Training schema | Kafka output |
+|---|---|---|
+| `name` | present | present |
+| `category` | present | missing |
+| `features` | present | present |
+| `description` | absent | present |
 
-An interesting difference emerges when you compare DPO and SFT outputs on the same prompt. The SFT model (from [the previous post](/2025/11/01/sft-lora-fine-tuning/)) produces outputs that closely match the training schema: exact field names, values drawn from the training distribution. The DPO model produces valid JSON but is more creative. It adds fields like `"description"` that were not in the training data, and generates feature descriptions in its own words rather than copying from the training set.
+The output parses, and a downstream `obj["category"]` would raise a `KeyError`. This is exactly what the training data allowed. The loss pushed probability away from prose and toward JSON, and every pair said "JSON beats prose." No pair said "this JSON beats that JSON." The model learned the coarse preference and was free to fill in the details however it liked.
 
-This makes sense. SFT directly maximizes the likelihood of the training outputs (imitation), while DPO only learns that JSON is *preferred over* free-text (preference). The DPO model has more freedom in how it satisfies that preference.
+I originally described this as the DPO model being "more creative" than the SFT one. That comparison doesn't hold up: the SFT post's figure shows Go and this one shows Kafka, so I never compared the two on the same prompt. What the two figures do show is two different failures. SFT kept the schema and got the facts wrong. DPO got the format and broke the schema. JSON validity, schema compliance and factual accuracy are three separate checks, and a low training loss guarantees none of them.
 
-## The Implicit Reward
+If you want to measure this properly, generate on held-out topics with identical prompts and greedy decoding for each model, and count separately:
 
-An elegant property of DPO: even though we never trained a reward model, the policy *implicitly defines one*:
+```python
+def classify(output, required=("name", "category", "features")):
+    try:
+        obj = json.loads(output)
+    except json.JSONDecodeError:
+        return "not_json"
+    return "ok" if all(k in obj for k in required) else "wrong_fields"
+```
 
-{% raw %}
-$$r(x, y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$$
-{% endraw %}
+I didn't run that evaluation for this post, so the Kafka example is a demonstration, not a benchmark.
 
-The reward of a response is how much more likely the trained policy thinks it is compared to the reference. In [the reward modeling post](/2025/12/05/reward-modeling-from-scratch/), I build an explicit reward model and compare its scores to this implicit reward.
+## When I would use DPO for this task
 
-## When to Use DPO vs SFT
+For my JSON pipeline, I'd still validate every response against the schema, and I'd think about constrained decoding if the format has to be exact. DPO did move the model from prose to JSON with nothing but pairwise judgments, which is useful when writing ideal answers is harder than picking the better of two. To make it care about the fields, the data has to contain pairs that differ in the fields: a correct object as chosen, a near-miss object as rejected.
 
-- **SFT** when you have clear input/output demonstrations and want to teach a new capability
-- **DPO** when you have preference pairs and want to steer the model toward a preferred style
-- **SFT then DPO** is the standard pipeline: SFT teaches the behavior, DPO refines it
+## Where did the reward model go?
+
+DPO never trains a reward model, but the trained policy implies one:
+
+<div>
+$$
+r(x, y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}
+$$
+</div>
+
+It's the $\beta$-scaled log-ratio from the loss: how much the policy has raised or lowered an answer relative to the reference. Since preferences only depend on reward differences, this is defined up to a constant per prompt. In [a later post](/2025/12/05/reward-modeling-from-scratch/) I build an explicit reward model and compare its scores with this implicit one.
 
 ## References
 

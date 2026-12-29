@@ -11,39 +11,75 @@ categories:
   - Machine Learning
 ---
 
-In [Part 5](/2025/12/13/fine-tuning-tool-use/), I taught a small model to output tool calls. But outputting a JSON blob isn't the same as *using* a tool. A real agent needs a loop: reason about what to do, call a tool, observe the result, and decide what to do next.
+In [Part 5](/2025/12/13/fine-tuning-tool-use/), I asked my fine-tuned TinyLlama to calculate a 15% tip on $85. It wrote a calculator call, then kept going and wrote a second call to a tool that didn't exist. What I wanted was for it to stop, wait for Python to do the math, and come back with $12.75.
 
-This post builds a ReAct agent from scratch. No LangChain, no frameworks. Just a while loop, some string parsing, and a dictionary of tool functions.
+That's the gap between emitting a tool call and using a tool. Something has to execute the call, hand the result back to the model, and decide when the whole thing is finished. That something is the agent loop, and it's a surprisingly small amount of Python. I wrote one without a framework so I could see exactly what gets sent to the model on every turn.
 
 <!-- more -->
 
+## Who actually calls the tool?
+
+The format I used is ReAct ([Yao et al., 2023](https://arxiv.org/abs/2210.03629)). The model writes a `Thought:` and an `Action:`. Python runs the action and appends an `Observation:` with the result. Then the model gets another turn, and either acts again or writes a `Final Answer:`.
+
 ![ReAct agent loop: think, act, observe, repeat](/images/agent/react-loop.png)
 
-## The ReAct Pattern
+One correction to the diagram: the arrow from Observe straight to Final Answer is misleading. In the code, the observation always goes back to the model, and it's the model's next turn that decides whether to answer or act again.
 
-ReAct (Reason + Act) is the simplest useful agent architecture. The model alternates between thinking and acting:
+The division of labor is the important part. Here's a full exchange, with who wrote each line:
 
 ```
-Thought: I need to calculate 15 * 7 + 23
-Action: calculate("15 * 7 + 23")
-Observation: 128
-Thought: I have the answer.
-Final Answer: 128
+Thought: I need to calculate 15 * 7 + 23          <- model
+Action: calculate("15 * 7 + 23")                  <- model
+Observation: 128                                  <- Python
+Thought: I have the answer.                       <- model
+Final Answer: 128                                 <- model
 ```
 
-The key insight: by making the model write out its reasoning before acting, it makes better tool choices. This is essentially chain-of-thought prompting combined with tool use.
+The model never computes 128. It asks for it, and Python supplies it. That means the model must stop generating right after the `Action:` line. If it keeps going and writes its own `Observation:`, it's making up the tool's result. My Part 5 model had a related problem: it didn't stop after the call and wrote a second one.
 
-## Implementation
+Note also that this is a different protocol from Part 5. That model was trained to emit JSON objects, and this prompt asks for `Action: tool(argument)` text. I tested base TinyLlama here, not the Part 5 checkpoint.
 
-The entire agent is three functions:
+## Building the loop in Python
 
-### 1. Build the prompt
+The tools are plain Python functions. Weather, search and time are fakes that return fixed strings, so the loop can be tested without any APIs:
+
+```python
+import ast
+import operator as op
+import re
+
+OPS = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul, ast.Div: op.truediv,
+       ast.USub: op.neg, ast.UAdd: op.pos}
+
+def safe_calculate(expr):
+    def ev(node):
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+            return OPS[type(node.op)](ev(node.left), ev(node.right))
+        if isinstance(node, ast.UnaryOp) and type(node.op) in OPS:
+            return OPS[type(node.op)](ev(node.operand))
+        raise ValueError(f"unsupported expression: {expr!r}")
+    return str(ev(ast.parse(expr, mode="eval").body))
+
+TOOLS = {
+    "calculate": safe_calculate,
+    "get_weather": lambda city: f"Weather in {city}: 22°C, partly cloudy",        # fake
+    "search_web": lambda query: f"Top result for '{query}': Wikipedia article on {query}",  # fake
+    "get_time": lambda _="": "Current time: 2026-03-06 12:00 PST",               # fixed fixture
+}
+```
+
+My first version used `eval(expr, {"__builtins__": {}}, {})` for the calculator. Don't. The expression comes from a model, and an empty `__builtins__` is not a sandbox; there are well-known ways out of it. Walking the AST and allowing only numbers and arithmetic operators is a few more lines and closes the hole. I left out `**` on purpose, since `9**9**9` is a valid expression that will hang your process.
+
+The prompt lists every tool the loop can run (my first version forgot `get_time`) and shows the format:
 
 ```python
 TOOL_DESCRIPTIONS = """Available tools:
-- calculate(expression): Evaluate a math expression
+- calculate(expression): Evaluate an arithmetic expression
 - get_weather(city): Get weather for a city
-- search_web(query): Search the web"""
+- search_web(query): Search the web
+- get_time(): Get the current time"""
 
 def build_prompt(question, history):
     prompt = f"""{TOOL_DESCRIPTIONS}
@@ -52,101 +88,105 @@ Use this format:
 Thought: <reasoning>
 Action: <tool_name>(<argument>)
 Observation: <result>
-...
+... (repeat Thought/Action/Observation as needed)
 Final Answer: <answer>
 
 Question: {question}
 """
-    for entry in history:
-        prompt += entry + "\n"
-    return prompt
+    return prompt + "".join(line + "\n" for line in history)
 ```
 
-### 2. Parse the action
+Generation has to stop before the model can write its own observation. Recent versions of Transformers support stop strings directly; I also truncate afterwards, because the stop string itself is included in the output:
 
 ```python
+def generate(model, tokenizer, prompt, max_new_tokens=128):
+    inputs = tokenizer(prompt, return_tensors="pt")
+    out = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                         stop_strings=["Observation:"], tokenizer=tokenizer)
+    text = tokenizer.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+    return text.split("Observation:")[0].strip()
+```
+
+The parser pulls the tool name and argument out of the `Action:` line. Matching up to the *last* closing parenthesis on the line means nested expressions like `calculate("2 * (3 + 4)")` survive; a pattern like `\(([^)]*)\)` would cut them off at the first `)`:
+
+```python
+ACTION_RE = re.compile(r"^Action:\s*(\w+)\((.*)\)\s*$", re.MULTILINE)
+FINAL_RE = re.compile(r"Final Answer:\s*(.*)", re.DOTALL)
+
 def parse_action(text):
-    match = re.search(r"Action:\s*(\w+)\(([^)]*)\)", text)
-    if not match:
+    m = ACTION_RE.search(text)
+    if not m:
         return None, None
-    return match.group(1), match.group(2).strip("\"'")
+    return m.group(1), m.group(2).strip().strip("\"'")
 ```
 
-### 3. The loop
+And the loop itself:
 
 ```python
-def run_agent(question, model, tokenizer, max_steps=5):
+def run_agent(question, model, tokenizer, max_turns=5):
     history = []
-    for step in range(max_steps):
-        prompt = build_prompt(question, history)
-        response = generate(model, tokenizer, prompt)
+    for turn in range(max_turns):
+        response = generate(model, tokenizer, build_prompt(question, history))
+        history.append(response)
 
-        # Check for final answer
-        if "Final Answer:" in response:
-            return parse_final_answer(response)
+        final = FINAL_RE.search(response)
+        if final:
+            return final.group(1).strip()
 
-        # Parse and execute tool call
-        tool_name, arg = parse_action(response)
-        if tool_name in TOOLS:
-            observation = TOOLS[tool_name](arg)
-            history.append(response.strip())
-            history.append(f"Observation: {observation}")
+        tool, arg = parse_action(response)
+        if tool is None:
+            observation = "Could not parse an action. Use: Action: tool_name(argument)"
+        elif tool not in TOOLS:
+            observation = f"Unknown tool '{tool}'. Available: {', '.join(TOOLS)}"
+        else:
+            try:
+                observation = TOOLS[tool](arg)
+            except Exception as e:
+                observation = f"Error: {e}"
+        history.append(f"Observation: {observation}")
 
     return "Agent did not reach a final answer."
 ```
 
-That's the entire agent. The model generates text, we parse out the action, execute it, append the observation to the history, and loop.
+Three decisions are hiding in there. A malformed action becomes an observation the model can read, instead of being silently dropped; otherwise, with greedy decoding, the model sees the same prompt and makes the same mistake every turn until the budget runs out. A tool exception becomes an observation too, instead of crashing the program. And `max_turns=5` counts model turns, not tool calls. It exists so a confused model can't loop forever, and it has a cost: if the model calls a tool on the fifth turn, it never gets to read the result. A limit stops runaway generation; it doesn't make the answer correct.
 
-## Tool Implementations
+## Following one question through two passes
 
-The tools are just Python functions:
+On the first pass, the model receives the tool list, the format and the question, and nothing else. A well-behaved model generates:
 
-```python
-TOOLS = {
-    "calculate": lambda expr: str(eval(expr, {"__builtins__": {}}, {})),
-    "get_weather": lambda city: f"Weather in {city}: 22°C, partly cloudy",
-    "search_web": lambda query: f"Top result for '{query}': Wikipedia article on {query}",
-    "get_time": lambda _="": "Current time: 2026-03-06 12:00 PST",
-}
+```
+Thought: I need to calculate 15 * 7 + 23
+Action: calculate("15 * 7 + 23")
 ```
 
-In production, these would call real APIs. The agent doesn't care. It just sees the observation string.
+and generation stops at the stop string. Python parses `calculate` and `15 * 7 + 23`, runs it, and gets `128`. The second prompt is the first prompt plus three new lines:
 
-## Results
+```
+Thought: I need to calculate 15 * 7 + 23
+Action: calculate("15 * 7 + 23")
+Observation: 128
+```
 
-Testing with TinyLlama 1.1B (base model, no fine-tuning for agent behavior):
+Now the model has the number in front of it, and the natural continuation is `Final Answer: 128`. That's the entire mechanism. The "memory" of the agent is just the growing prompt, and every turn re-reads all of it. That trace is what the loop is designed to produce. Whether a 1.1B model produces it is the next question.
 
-| Question | Tool Used | Correct? |
-|----------|-----------|----------|
-| What is 15 * 7 + 23? | calculate | Depends on model |
-| Weather in Vancouver? | get_weather | Depends on model |
-| Search for LoRA fine-tuning | search_web | Depends on model |
-| What time is it? | get_time | Depends on model |
+## Can TinyLlama follow the format?
 
-A 1.1B model struggles with the ReAct format without fine-tuning. It often generates the right tool name but mangles the format, or it tries to answer directly instead of using tools. Larger models (7B+) handle this much better out of the box.
+I tried base TinyLlama 1.1B, with no fine-tuning for this format, on four questions, one per tool: "What is 15 * 7 + 23?", the weather in Vancouver, a search for LoRA fine-tuning, and the current time.
 
-This is where the fine-tuning from Part 5 pays off: a model trained on tool-calling examples is much more reliable in the agent loop.
+It struggled. It often produced the right tool name but mangled the format around it, so the parser couldn't extract a call, or it skipped the tools entirely and tried to answer directly. Those are the two failure modes the code above is built to survive: unparseable actions get turned into feedback. A direct answer without `Final Answer:` gets the same feedback, so a model that keeps answering directly burns through all five turns.
 
-## What Makes Agents Hard
+I didn't record per-question outcomes, so I can't give you a success rate. If you run this yourself, these are the columns I'd log for each question: the expected tool, the call that was parsed (if any), whether it executed, whether the final answer used the observation, and how many turns it took. For the fake tools, the right test is whether the final answer faithfully repeats what the tool returned, not whether Vancouver is really 22°C.
 
-1. **Format compliance**: the model must produce exactly parseable output every time. One malformed action breaks the loop.
-2. **Knowing when to stop**: the model needs to recognize when it has enough information to give a final answer.
-3. **Multi-step reasoning**: "What's the weather in the capital of France?" requires first searching for the capital, then querying weather. The model needs to plan.
-4. **Error recovery**: if a tool returns an error, the model should try a different approach, not repeat the same call.
+Multi-step questions are a different level of difficulty. "What's the weather in the capital of France?" needs the model to find the capital first, then query the weather. With my fake search tool, which never actually returns "Paris", the model would have to supply that from its own knowledge anyway, so this setup can't test real multi-step retrieval.
 
-## From Scratch to Production
+## What a framework would have to handle
 
-This minimal agent works but lacks:
-- **Memory**: no conversation history across questions
-- **Retry logic**: no handling of malformed outputs
-- **Streaming**: the user waits for the full loop to complete
-- **Parallel tool calls**: one tool at a time
+Most of the code above isn't the loop. It's the handling around the loop: stopping generation at the right point, parsing actions robustly, turning errors into feedback, and bounding the number of turns. A malformed action is the most common failure for a small model, and it's also where this version is weakest. One feedback message is all the model gets.
 
-In the [next post](/2026/02/20/agents-from-scratch-vs-langchain-vs-langgraph/), I'll compare this from-scratch approach with LangChain and LangGraph to see what the frameworks actually give you.
+In the [next post](/2026/02/20/agents-from-scratch-vs-langchain-vs-langgraph/), I compare this plain-Python version with LangChain and LangGraph, to see which of these problems the frameworks solve for me and how much code I still have to write.
 
 ## References
 
 1. Yao, S., et al. "ReAct: Synergizing Reasoning and Acting in Language Models." ICLR 2023. [arXiv:2210.03629](https://arxiv.org/abs/2210.03629)
-2. Wei, J., et al. "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models." NeurIPS 2022. [arXiv:2201.11903](https://arxiv.org/abs/2201.11903)
-3. Schick, T., et al. "Toolformer: Language Models Can Teach Themselves to Use Tools." NeurIPS 2023. [arXiv:2302.04761](https://arxiv.org/abs/2302.04761)
-4. The full code for this post is available at [github.com/mrrostam/sft-lora](https://github.com/mrrostam/sft-lora)
+2. Python documentation on [`eval`](https://docs.python.org/3/library/functions.html#eval) and [`ast`](https://docs.python.org/3/library/ast.html)
+3. The full code for this post is available at [github.com/mrrostam/sft-lora](https://github.com/mrrostam/sft-lora)

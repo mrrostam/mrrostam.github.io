@@ -1,5 +1,5 @@
 ---
-title: "How LLM Quantization Actually Works"
+title: "How LLM Quantization Actually Works: Why 4-Bit Takes More Than 4 Bits"
 date: 2026-01-05
 updated: 2026-01-22
 mathjax: true
@@ -13,198 +13,109 @@ categories:
   - Machine Learning
 ---
 
-I got interested in quantization from two directions. At work, I spent time inside [picoLLM](https://picovoice.ai/platform/picollm/)'s inference engine, digging into how its compression algorithm squeezes models down for on-device deployment. Outside of work, every time a new local model drops, I find myself staring at a list of [GGUF](https://github.com/ggerganov/ggml/blob/master/docs/gguf.md) variants on [Ollama](https://ollama.com/) or [llama.cpp](https://github.com/ggerganov/llama.cpp) trying to pick between Q4_K_M, Q5_K_S, Q8_0, and wondering what I am actually trading off. This post is what I have learned about quantization through those experiences.
+A 7-billion-parameter model at four bits per weight should take 3.5 GB. So why is the Q4_K_M download over 4 GB?
+
+I've spent time inside [picoLLM](https://picovoice.ai/platform/picollm/)'s inference engine at work, digging into how it compresses models for on-device use. And every time a new local model drops, I still end up staring at a list of [GGUF](https://github.com/ggerganov/ggml/blob/master/docs/gguf.md) files on [Ollama](https://ollama.com/) or [llama.cpp](https://github.com/ggerganov/llama.cpp), trying to pick between Q4_K_M, Q5_K_S and Q8_0. This post is what I wish I'd known when I started: where the bits go, and what you're trading when you pick one.
 
 <!-- more -->
 
 <!-- toc -->
 
-## The Basics: What Quantization Does
+## What four bits buys you
 
-Neural network weights are stored as floating-point numbers, typically float16 (16 bits each). Quantization maps these to a smaller set of values using fewer bits:
+Model weights are usually stored as 16-bit floats. Quantization stores them with fewer bits by mapping each weight to one of a small set of levels. With 4 bits there are $2^4 = 16$ levels.
 
 ![Memory footprint of a 7B parameter model at different precisions](/images/quantization/size-comparison.png)
 
-The core operation is simple. To quantize a float value $x$ to $b$ bits:
+These are raw weight sizes. A running model also needs memory for activations and the KV cache, and quantized files store some extra metadata, which is where the rest of this post goes.
 
-{% raw %}
-$$x_q = \text{round}\left(\frac{x - z}{s}\right), \quad s = \frac{\max(x) - \min(x)}{2^b - 1}$$
-{% endraw %}
+The simplest scheme takes a group of weights, finds its minimum $m$ and maximum, and spreads the 16 levels evenly between them:
 
-where $s$ is the scale factor and $z$ is the zero point. To dequantize: $\hat{x} = s \cdot x_q + z$. The error $x - \hat{x}$ is the quantization noise.
+<div>
+$$
+s = \frac{\max(x) - m}{2^b - 1}, \qquad q = \text{round}\left(\frac{x - m}{s}\right), \qquad \hat{x} = s \cdot q + m
+$$
+</div>
 
-### Symmetric vs. Asymmetric
+$q$ is the stored integer, $s$ is the scale, and $\hat{x}$ is what you get back when you dequantize. The difference $x - \hat{x}$ is the rounding error. To dequantize, you need $s$ and $m$ as well as the integers, so they have to be stored somewhere. That's the first hint about where the extra bits come from.
 
-**Symmetric** quantization sets $z = 0$ and maps the range $[-\alpha, \alpha]$ uniformly. Simpler and faster (no zero-point arithmetic), but wastes range if the distribution is skewed.
+This version, with a minimum, is called asymmetric. The symmetric version drops $m$ and maps $[-\alpha, \alpha]$ onto the levels, which is a bit cheaper to compute and works well when the weights are centered on zero, as LLM weights roughly are. If the group is skewed, symmetric wastes some levels on values that never occur.
 
-**Asymmetric** quantization uses a non-zero $z$ to handle asymmetric distributions. More accurate but slightly more expensive at inference.
+## Try quantizing eight numbers
 
-Most LLM weight quantization uses symmetric, because transformer weights are roughly centered around zero.
+Take eight weights, seven of them small and one outlier:
 
-### Per-Tensor vs. Per-Channel vs. Per-Group
+```
+x = [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 15]
+```
 
-The granularity of the scale factor matters a lot:
+Quantize all eight together at 4 bits. The range is 0 to 15, so $s = 15/15 = 1$, and each value rounds to the nearest integer:
 
-- **Per-tensor**: one scale for the entire weight matrix. Fast but coarse.
-- **Per-channel**: one scale per output channel (row). Much better accuracy, standard for INT8.
-- **Per-group**: one scale per group of $g$ consecutive weights (e.g., $g = 128$). The sweet spot for INT4, used by GPTQ and AWQ.
+```
+q     = [0, 0, 0, 1, 1, 1, 1, 15]
+x_hat = [0, 0, 0, 1, 1, 1, 1, 15]
+```
 
-Finer granularity means more scale factors to store (overhead), but less quantization error per weight.
+The outlier is reconstructed perfectly. The seven ordinary values collapse onto just two levels, 0 and 1, with an average error of 0.2 on values that are themselves only around 0.6. The outlier spent the whole range.
 
-## The Outlier Problem
+Now split them into two groups of four, each with its own scale and minimum. The first group, `[0, 0.2, 0.4, 0.6]`, gets $s = 0.6/15 = 0.04$, and every value lands exactly on a level: zero error. The second group still contains the outlier, so 0.8, 1.0 and 1.2 all collapse to 0.8. The outlier still hurts, but only its own group.
 
-Here is why naive quantization fails on LLMs. Transformer activations contain **outlier channels**: a small number of hidden dimensions with values 10-100x larger than the rest. If you set the quantization range to cover these outliers, the vast majority of "normal" values get crushed into a few quantization bins, destroying information.
+That's the whole idea behind group-wise quantization. Smaller groups mean less damage from any one extreme value, at the cost of storing more scales. In the extreme of my example, an fp16 scale and minimum for every four 4-bit weights would add 8 bits per weight, tripling the size. Real formats use groups of 32 to 128. With one fp16 scale per 32 weights, the overhead is $16/32 = 0.5$ bits per weight. So "4-bit" becomes 4.5.
 
-This was first documented by [Dettmers et al. (2022)](https://arxiv.org/abs/2208.07339) in the LLM.int8() paper. Their solution: decompose the matrix multiplication into two parts. The outlier dimensions (about 0.1% of channels) stay in float16, while everything else gets quantized to INT8. This mixed-precision decomposition is what makes INT8 quantization work for LLMs without quality loss.
+The grouping options you'll see are per-tensor (one scale for the whole matrix, coarse), per-channel (one per output row, standard for INT8), and per-group (one per $g$ consecutive weights, the usual choice for 4-bit, e.g. $g = 128$ in GPTQ and AWQ).
 
-## Post-Training Quantization (PTQ) vs. Quantization-Aware Training (QAT)
+## How GPTQ and AWQ reduce the damage
 
-**PTQ** takes a trained model and converts weights to lower precision after the fact. No retraining needed. All the methods below (GPTQ, AWQ, GGUF) are PTQ.
+Rounding each weight to its nearest level independently is called round-to-nearest. It's what my example did, and it's not the best you can do, because what matters is the layer's output, not each individual weight.
 
-**QAT** simulates quantization during training, inserting fake-quantize operations in the forward pass so the model learns to be robust to rounding. Better quality at very low bit-widths, but requires the full training pipeline. [QLoRA](https://arxiv.org/abs/2305.14314) is a notable example: it trains LoRA adapters on top of a 4-bit quantized base model.
+[GPTQ (Frantar et al., 2022)](https://arxiv.org/abs/2210.17323) quantizes a layer's weights a column at a time. After rounding a column, it adjusts the columns it hasn't rounded yet to compensate for the error just introduced, using second-order information estimated from a small calibration set (typically 128 samples). Errors get absorbed instead of piling up.
 
-For deployment, PTQ is the standard path. You quantize once and serve.
+[AWQ (Lin et al., 2023)](https://arxiv.org/abs/2306.00978) starts from the observation that a small fraction of weights, about 1%, matter much more than the rest, and you can find them by looking at which input channels have large activations. Instead of keeping those weights in higher precision, it scales those channels up before quantizing (and scales the inputs down by the same amount, so the math is unchanged). The important weights then use more of the available levels. The scaling factor is chosen by a search that compares the block's output before and after quantization on calibration data.
 
-## GPTQ: Second-Order Optimization
+Both quantize weights only and are post-training methods: you take a finished model and convert it once. Activations are harder because they contain outlier channels, a few hidden dimensions with values 10-100x larger than the rest, which is my eight-number example at scale. [LLM.int8()](https://arxiv.org/abs/2208.07339) handles them by keeping the outlier dimensions (about 0.1% of channels) in fp16 and running the rest in INT8. [SmoothQuant](https://arxiv.org/abs/2211.10438) instead moves the difficulty from activations into weights with a per-channel rescaling, so both can be INT8. That matters for server throughput on INT8 hardware. For running a model on a laptop, weight-only quantization is what you'll meet.
 
-[GPTQ (Frantar et al., 2022)](https://arxiv.org/abs/2210.17323) treats quantization as an optimization problem. Instead of rounding each weight independently, it asks: given that I am going to round this weight, how should I adjust the remaining weights to minimize the overall output error?
+## Why Q4_K_M takes more than four bits
 
-The algorithm builds on Optimal Brain Quantizer (OBQ), which processes weights one at a time. For each weight $w_q$ being quantized, the optimal update to the remaining weights is:
-
-{% raw %}
-$$\delta_F = -\frac{w_q - \text{quant}(w_q)}{[H^{-1}]_{qq}} \cdot (H^{-1})_{:,q}$$
-{% endraw %}
-
-where $H = 2X^TX$ is the Hessian of the layer's squared error, computed from a small calibration dataset (typically 128 samples from C4 or WikiText).
-
-GPTQ's key innovations over OBQ:
-1. **Quantize in arbitrary order** (columns, not one weight at a time), enabling batched processing
-2. **Lazy batch updates**: accumulate corrections and apply them in blocks of 128 columns
-3. **Cholesky decomposition** for numerical stability when inverting the Hessian
-
-The result: GPTQ can quantize a 175B parameter model to 4 bits in about 4 GPU-hours, with negligible perplexity increase. It is the most widely used method for GPU-based INT4 inference.
-
-**When to use GPTQ**: GPU inference, 4-bit or 3-bit, when you want the best accuracy at a given bit-width and have a GPU for the one-time quantization step.
-
-## AWQ: Protecting Salient Weights
-
-[AWQ (Lin et al., 2023)](https://arxiv.org/abs/2306.00978) takes a different approach. Instead of optimizing the quantization of every weight, it focuses on protecting the ones that matter most.
-
-The key observation: only about 1% of weights are "salient" (important for model quality), and you can identify them by looking at the **activation magnitudes**. Weights connected to high-activation channels have an outsized impact on the output. Quantizing these carelessly causes disproportionate error.
-
-AWQ's solution is elegant. Instead of keeping salient weights in higher precision (which would require mixed-precision hardware), it applies a **per-channel scaling** before quantization:
-
-{% raw %}
-$$\hat{w} = w \cdot s, \quad \hat{x} = x / s$$
-{% endraw %}
-
-where $s$ is chosen to equalize the quantization difficulty across channels. Channels with large activations get scaled up (giving their weights more effective precision in the quantized representation), while channels with small activations get scaled down. The transformation is mathematically equivalent, so no accuracy is lost from the scaling itself.
-
-The optimal scale $s^*$ for each channel is found by grid search on a small calibration set, minimizing the quantization error of the scaled weights.
-
-**When to use AWQ**: GPU inference, 4-bit, when you want fast quantization (faster than GPTQ) with comparable quality. AWQ is also more robust to different calibration data.
-
-## GGUF: The CPU-First Format
-
-GGUF is not a single quantization algorithm but a file format and ecosystem built around [llama.cpp](https://github.com/ggerganov/llama.cpp). It supports a family of quantization types optimized for CPU inference.
-
-### Decoding the Names
-
-When you see a GGUF quant type like `Q4_K_M`, each part means something:
+GGUF is a file format, not a quantization algorithm. It's the format llama.cpp and Ollama load, and it can hold tensors in many quantization types, including plain fp16. The type names follow a pattern:
 
 ![How to read GGUF quantization type names](/images/quantization/gguf-naming.png)
 
-The first part is the **base bit-width**: Q2 through Q8, the number of bits used for the majority of weights.
+The number is the base bit-width. The legacy `_0` types (Q4_0, Q8_0) are a symmetric version of the group scheme above, with no minimum: blocks of 32 weights sharing one fp16 scale. That's 4.5 and 8.5 bits per weight.
 
-The middle part is the **method**:
-- No suffix (Q4_0, Q8_0): the original "type-0" scheme. Each block of 32 weights gets one shared FP16 scale factor $s$. Quantization is symmetric: $x_q = \text{round}(x / s)$, dequantization is $\hat{x} = s \cdot x_q$. Simple and fast, but forces the range to be symmetric around zero.
-- **K** (Q4_K, Q5_K): "K-quant". Each block stores both a scale $s$ and a minimum $m$, enabling asymmetric quantization: $x_q = \text{round}((x - m) / s)$, dequantization is $\hat{x} = s \cdot x_q + m$. This captures the actual range of each block more tightly. K-quants also use **importance-based mixed precision**: attention layers get more bits than feed-forward layers within the same file.
+The K-quants use a two-level structure. For Q4_K and Q5_K, weights are grouped into super-blocks of 256, split into sub-blocks of 32. Each sub-block gets its own scale and minimum, stored in 6 bits, and the super-block stores two fp16 numbers that scale those. For Q4_K that works out to 4.5 bits per weight: the same overhead as Q4_0, but with a minimum per sub-block, so asymmetric groups are captured more tightly. (Q6_K is laid out differently, with smaller symmetric sub-blocks.)
 
-The last part is the **quality tier** (K-quants only), controlling how aggressively the mixed-precision allocation compresses different layers:
-- **S**: more layers get the lower bit-width, smallest file
-- **M**: balanced allocation, the default choice
-- **L**: more layers get the higher bit-width, best quality
+The `_S`, `_M` and `_L` suffixes are presets for how the whole file is put together, not properties of a block. A Q4_K_M file isn't all Q4_K. llama.cpp's quantizer stores some tensors it considers sensitive at a higher type: part of the attention value projections and feed-forward down projections typically get Q6_K, as does the output layer. That mix brings the average up to about 4.8 bits per weight. `_S` promotes fewer tensors, `_L` more. The exact allocation depends on the architecture and llama.cpp version.
 
-### Common Types
+So the 3.5 GB on paper becomes something like 4.2 GB: half a bit per weight for scales, and another few tenths for the tensors that got upgraded. Here are the averages and what they imply for the raw weights of exactly 7B parameters:
 
-| Type | Avg bits/weight | 7B model size | Quality |
-|------|----------------|---------------|---------|
-| Q8_0 | 8.5 | ~7.7 GB | Near-lossless |
-| Q6_K | 6.6 | ~5.5 GB | Excellent |
-| Q5_K_M | 5.7 | ~4.8 GB | Very good |
-| Q4_K_M | 4.8 | ~4.1 GB | Good (most popular) |
-| Q4_0 | 4.5 | ~3.8 GB | Decent |
-| Q3_K_M | 3.9 | ~3.3 GB | Acceptable |
-| Q2_K | 3.4 | ~2.8 GB | Noticeable degradation |
+| Type | Avg bits/weight | Raw weights at 7B params |
+|------|----------------|---------------|
+| Q8_0 | 8.5 | 7.4 GB |
+| Q6_K | 6.6 | 5.8 GB |
+| Q5_K_M | 5.7 | 5.0 GB |
+| Q4_K_M | 4.8 | 4.2 GB |
+| Q4_0 | 4.5 | 3.9 GB |
+| Q3_K_M | 3.9 | 3.4 GB |
+| Q2_K | 3.4 | 3.0 GB |
 
-The "avg bits/weight" is higher than the base number because of the overhead from storing scale factors and minimums per block.
+Real files differ a bit, since models sold as "7B" rarely have exactly 7 billion parameters, and embeddings and the output layer get their own types. But the arithmetic explains the gap from the title.
 
-### Why K-Quants Win
+## Which file should you download?
 
-The key insight behind K-quants is that not all layers are equally important. In a transformer, the attention projection weights (Q, K, V, O) have a larger impact on output quality than the feed-forward layers. K-quants exploit this by assigning different quantization types to different layers within the same file. A Q4_K_M file might use Q6_K for attention layers and Q4_K for feed-forward layers, averaging out to about 4.8 bits per weight.
+For a new local model, Q4_K_M is a sensible place to start. It's the usual default for a reason: most of the memory saving of 4 bits, with the sensitive tensors protected. If you have memory to spare, try Q5_K_M or Q6_K on the same prompts and see whether the difference shows up on what you care about. Below 4 bits, Q3_K_M and Q2_K get small enough to fit bigger models into less memory, and that's where I'd expect quality to start dropping noticeably.
 
-GGUF's strength is the inference runtime. llama.cpp uses hand-optimized SIMD kernels for dequantization during matrix multiplication, making CPU inference surprisingly fast. It also supports partial GPU offloading: keep some layers on GPU, the rest on CPU.
+The only reliable way to judge quality loss is to test on your own task. Perplexity numbers and generic benchmarks tell you something, but a model that answers in JSON, say, may lose formatting reliability before it loses perplexity. Keep a small set of prompts with known-good answers and run them against each quant you're considering.
 
-**When to use GGUF**: CPU or mixed CPU/GPU inference, laptops, Ollama/llama.cpp deployment. Q4_K_M is the most popular balance of size and quality. If you have the RAM, Q5_K_M or Q6_K are noticeably better.
+Remember too that file size isn't memory use. The KV cache grows with context length and can be a large fraction of the total for long contexts. llama.cpp can also split a model between GPU and CPU, so a file slightly too big for your VRAM can still run, just slower.
 
-## SmoothQuant: Taming Activations
+## Quantizing your own model
 
-The methods above quantize **weights only**. [SmoothQuant (Xiao et al., 2022)](https://arxiv.org/abs/2211.10438) tackles the harder problem of quantizing both weights and activations to INT8 (W8A8).
-
-The challenge is the outlier problem described earlier. SmoothQuant's insight: migrate the quantization difficulty from activations (hard, because of outliers) to weights (easy, because they are fixed and well-behaved). It does this with a per-channel scaling:
-
-{% raw %}
-$$Y = (X \text{diag}(s)^{-1}) \cdot (\text{diag}(s) W) = \hat{X} \hat{W}$$
-{% endraw %}
-
-The scale $s_j = \max(|X_j|)^\alpha / \max(|W_j|)^{1-\alpha}$ balances the difficulty between activations and weights, controlled by a migration strength $\alpha$ (typically 0.5).
-
-After smoothing, both $\hat{X}$ and $\hat{W}$ are quantization-friendly, enabling efficient W8A8 inference on INT8 hardware (like NVIDIA's TensorRT-LLM).
-
-**When to use SmoothQuant**: server deployment with INT8 hardware support, when you want to quantize both weights and activations for maximum throughput.
-
-## The Frontier: Sub-4-Bit and 1-Bit
-
-### QuIP# and AQLM (2-bit)
-
-At 2 bits per weight, standard methods break down. [QuIP# (Tseng et al., 2024)](https://arxiv.org/abs/2402.04396) and [AQLM (Egiazarian et al., 2024)](https://arxiv.org/abs/2401.06118) push into this regime using more sophisticated techniques:
-
-- **QuIP#** uses Hadamard rotations to spread outlier information across all weights (making them "incoherent"), then applies lattice codebooks for efficient 2-bit encoding.
-- **AQLM** uses additive multi-codebook quantization: each group of weights is represented as a sum of entries from learned codebooks, optimized end-to-end.
-
-Both achieve usable quality at 2 bits, which was previously considered impossible for LLMs. A 70B model at 2 bits fits in about 17GB, runnable on a single consumer GPU.
-
-### BitNet b1.58 (1.58-bit)
-
-[BitNet b1.58 (Ma et al., 2024)](https://arxiv.org/abs/2402.17764) goes further: every weight is ternary, taking values from {-1, 0, +1}. This is not post-training quantization but a fundamentally different training recipe. The model is trained from scratch with ternary weights.
-
-The "1.58 bits" comes from information theory: $\log_2(3) \approx 1.58$ bits are needed to encode three values. The remarkable finding is that BitNet b1.58 matches full-precision model quality at the same parameter count, while enabling a completely new computation paradigm: matrix multiplication becomes integer addition (no floating-point operations needed).
-
-This is still a research direction. You cannot take an existing model and convert it to 1.58 bits. But it suggests that future models may be trained natively in low precision.
-
-## Choosing a Method
-
-![Quantization methods mapped by bit-width, from standard precision to frontier research](/images/quantization/landscape.png)
-
-| Method | Bits | Target | Quantizes | Speed |
-|--------|------|--------|-----------|-------|
-| GPTQ | 3-4 | GPU | Weights | Slow (hours) |
-| AWQ | 4 | GPU | Weights | Fast (minutes) |
-| GGUF (K-quant) | 2-8 | CPU/GPU | Weights | Fast |
-| SmoothQuant | 8 | GPU (INT8 HW) | Weights + activations | Fast |
-| LLM.int8() | 8 | GPU | Weights + activations | Fast |
-| QuIP# / AQLM | 2 | GPU | Weights | Slow |
-| BitNet | 1.58 | Custom HW | Trained natively | N/A |
-
-For most people deploying small LLMs locally: **GGUF Q4_K_M** through Ollama or llama.cpp. For GPU serving: **AWQ** or **GPTQ** at 4 bits. For maximum throughput on INT8 hardware: **SmoothQuant**.
+All of this is about picking someone else's file. It gets more interesting when the model is one you fine-tuned yourself. In [the next post](/2026/01/20/quantizing-your-own-model/), I take the TinyLlama checkpoint from [the merging post](/2025/11/26/merging-lora-serving-locally/), convert it to GGUF with llama.cpp, and measure the size of each quantization level, and the speed of FP16 against Q4_K_M, on my MacBook.
 
 ## References
 
 1. Frantar, E., et al. "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers." ICLR 2023. [arXiv:2210.17323](https://arxiv.org/abs/2210.17323)
 2. Lin, J., et al. "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration." MLSys 2024. [arXiv:2306.00978](https://arxiv.org/abs/2306.00978)
-3. Xiao, G., et al. "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models." ICML 2023. [arXiv:2211.10438](https://arxiv.org/abs/2211.10438)
-4. Dettmers, T., et al. "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale." NeurIPS 2022. [arXiv:2208.07339](https://arxiv.org/abs/2208.07339)
-5. Dettmers, T., et al. "QLoRA: Efficient Finetuning of Quantized Language Models." NeurIPS 2023. [arXiv:2305.14314](https://arxiv.org/abs/2305.14314)
-6. Tseng, A., et al. "QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks." ICML 2024. [arXiv:2402.04396](https://arxiv.org/abs/2402.04396)
-7. Egiazarian, V., et al. "Extreme Compression of Large Language Models via Additive Quantization." ICML 2024. [arXiv:2401.06118](https://arxiv.org/abs/2401.06118)
-8. Ma, S., et al. "The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits." 2024. [arXiv:2402.17764](https://arxiv.org/abs/2402.17764)
+3. Dettmers, T., et al. "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale." NeurIPS 2022. [arXiv:2208.07339](https://arxiv.org/abs/2208.07339)
+4. Xiao, G., et al. "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models." ICML 2023. [arXiv:2211.10438](https://arxiv.org/abs/2211.10438)
+5. llama.cpp [block definitions](https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h) and [quantization type selection](https://github.com/ggml-org/llama.cpp/blob/master/src/llama-quant.cpp), for the details of K-quants.
