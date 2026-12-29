@@ -1,5 +1,5 @@
 ---
-title: "On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?"
+title: "On-Policy Distillation vs. SDFT vs. SFT: Does Training on Your Own Samples Prevent Forgetting?"
 date: 2026-05-17 10:00:00
 mathjax: true
 toc: true
@@ -14,151 +14,117 @@ categories:
   - Machine Learning
 ---
 
-In the [SDFT post](/2026/03/08/sdft-self-distillation-fine-tuning/), self-distillation fine-tuning forgot less than supervised fine-tuning (SFT). The usual explanation is that SDFT trains on the model's *own* samples, so it is on-policy, while SFT trains on someone else's text. **On-policy distillation (OPD)** is also on-policy: the student samples, and a teacher grades every token. If on-policy sampling is what prevents forgetting, OPD should forget as little as SDFT.
+I trained a SQL specialist with supervised fine-tuning (SFT), then used it to teach a fresh adapter on the same model. This time the student wrote every training answer itself, and the specialist graded it token by token. The student reached 64.3% SQL accuracy against its teacher's 65.7%, and its general benchmark score came out a little lower than the teacher's, not higher.
 
-It didn't. On SQL, OPD learned the task as well as SFT, and forgot as much as SFT did, or slightly more. This post shows the experiment and explains why: on-policy sampling only decides *where* the model is trained. *Where it ends up* is set by the teacher.
+I had expected the opposite. In the [SDFT post](/2026/03/08/sdft-self-distillation-fine-tuning/), self-distillation looked like it forgot less than SFT, and the usual explanation is that it trains on the model's own samples. On-policy distillation (OPD) also trains on the student's own samples. If that were the whole story, OPD should forget less too. This post tests that prediction on SQL and tool calling.
 
 <!-- more -->
 
-## Three ways to learn from a demonstration
+## What changes when the student writes its own answers?
 
-All three methods start from the same base model, Qwen2.5-1.5B-Instruct, and train a LoRA adapter (rank 64, all linear layers) on the same 2,000 examples for one epoch. They differ in which text the model is trained on and what target it is pushed toward.
+All three methods start from Qwen2.5-1.5B-Instruct and train a LoRA adapter (rank 64, all linear layers) on the same 2,000 examples for one epoch. They differ in which text the model is trained on, what target it is pushed toward, and which direction of KL they use.
 
-| Method | Trained on | Target | Teacher |
-|---|---|---|---|
-| **SFT** | the demonstration $y^\*$ | next token of $y^\*$ (cross-entropy) | none |
-| **SDFT** | the student's own sample $\hat{y}$ | per-token distribution of the *same model* with $y^\*$ in its prompt | base + demonstration in context |
-| **OPD** | the student's own sample $\hat{y}$ | per-token distribution of a separate teacher model | the SFT model from row 1 |
+| Method | Trained on | Target | Teacher | Loss |
+|---|---|---|---|---|
+| **SFT** | the demonstration $y^\*$ | next token of $y^\*$ | none | cross-entropy |
+| **SDFT** | the student's own sample $\hat{y}$ | the same model with $y^\*$ in its prompt | EMA of the student; on tool calling also a fixed-teacher run | forward KL(teacher ‖ student) |
+| **OPD** | the student's own sample $\hat{y}$ | a separate teacher model | the SFT model from row 1 | reverse KL(student ‖ teacher) |
 
-OPD is the method behind GKD (Agarwal et al., 2024), MiniLLM (Gu et al., 2024) and Thinking Machines' "On-Policy Distillation" (2025). The student samples a response, the teacher scores every token of it, and the student minimizes the **reverse KL** to the teacher on those tokens:
+OPD is the method behind GKD (Agarwal et al., 2024), MiniLLM (Gu et al., 2024) and Thinking Machines' "On-Policy Distillation" (2025). The student samples a response, the teacher scores every token of it, and the student minimizes the reverse KL to the teacher on those tokens, as a per-token average (my code averages within each micro-batch of four responses, then across micro-batches):
 
 <div>
 $$
-\mathcal{L}_{\text{OPD}}(\theta) = \mathbb{E}_{x,\;\hat{y} \sim \pi_\theta(\cdot \mid x)} \sum_{t} \mathrm{KL}\!\left( \pi_\theta(\cdot \mid x, \hat{y}_{<t}) \;\big\|\; \pi_{\text{T}}(\cdot \mid x, \hat{y}_{<t}) \right)
+\mathcal{L}_{\text{OPD}}(\theta) = \frac{1}{\sum_i |\hat{y}_i|} \sum_{i} \sum_{t} \mathrm{KL}\left( \pi_\theta(\cdot \mid x_i, \hat{y}_{i,<t}) \,\Big\Vert\, \pi_{\text{T}}(\cdot \mid x_i, \hat{y}_{i,<t}) \right), \qquad \hat{y}_i \sim \pi_\theta(\cdot \mid x_i)
 $$
 </div>
 
-This is the same loss as SDFT. **The only difference is the teacher.** SDFT's teacher is the base model reading the answer key. OPD's teacher here is the SFT specialist. Using a same-size SFT teacher instead of a bigger model (the usual OPD setup) is deliberate: it makes this a controlled experiment. OPD and SFT then aim at the same model, and differ only in the data they train on, on-policy samples versus fixed demonstrations.
+Usually the OPD teacher is a bigger model. I used the same-size SFT specialist on purpose, so OPD and SFT aim at the same model. They still differ in more than the data: the loss, the supervision signal and the prefixes the student sees are all different. So this tests whether this OPD recipe forgets less than SFT. It can't isolate the effect of on-policy sampling alone.
 
-## Implementation: two adapters on one model
+## Distilling an SFT adapter into a fresh adapter
 
-Teacher and student share the frozen base weights, so I load both as LoRA adapters on one model and switch between them. Peak memory was 7.5 GB, the same as SDFT.
+Teacher and student share the frozen base weights, so I load both as LoRA adapters on one model and switch between them. Peak memory was 7.5 GB, the same as SDFT. Simplified:
 
 ```python
 model = PeftModel.from_pretrained(base, CKPT / "sft-sql", adapter_name="teacher")
 model.add_adapter("student", LoraConfig(task_type="CAUSAL_LM", **LORA))
 s_params = [p for n, p in model.named_parameters() if ".student." in n]
+opt = torch.optim.AdamW(s_params, lr=1e-4, weight_decay=0.0)
 
 for batch in batches:
+    prompts = [prompt_text(tok, ex) for ex in batch]
     model.set_adapter("student")
-    responses = sample(model, batch, temperature=1.0)        # 1. on-policy rollouts
+    responses = sample(model, prompts, temperature=1.0)               # 1. on-policy rollouts
 
     model.set_adapter("teacher")
     with torch.no_grad():
-        t_logits, _ = response_logits(model, prompts, responses)   # 2. teacher grades every token
+        t_logits, _ = response_logits(model, prompts, responses)      # 2. teacher grades every token
 
     model.set_adapter("student")
-    for n, p in model.named_parameters():                     # set_adapter can re-enable grads
+    for n, p in model.named_parameters():   # set_adapter can re-enable grads on the teacher in some PEFT versions
         if ".teacher." in n:
             p.requires_grad_(False)
     s_logits, mask = response_logits(model, prompts, responses)
-    kl = token_kl(s_logits, t_logits, "reverse")              # 3. reverse KL, full vocabulary
+    kl = token_kl(s_logits, t_logits, "reverse")                       # 3. reverse KL, full vocabulary
     loss = (kl * mask).sum() / mask.sum()
     loss.backward(); opt.step(); opt.zero_grad()
 ```
 
-One trap: depending on the PEFT version, `set_adapter` can mark the newly active adapter's weights as trainable. The loop that re-freezes the teacher makes sure the teacher's LoRA weights never receive gradients. My optimizer only holds the student's parameters anyway, but a frozen teacher is cheap insurance against training it by accident.
-
-Training went as expected. The per-token KL to the teacher fell by two orders of magnitude on both tasks:
+The first ten SQL steps were mostly about format:
 
 ![OPD training: reverse KL to the teacher drops from about 1.0 to under 0.01 on SQL and from 0.1 to about 0.004 on tool calling; SQL response length drops from 54 to about 26 tokens in the first 10 steps](/images/opd/training.png)
 
-The SQL curve starts ten times higher than the tool-calling curve. The base model wraps its SQL in a ```` ```sql ```` code fence, while the SFT teacher writes a bare query. Those first steps are the student dropping the fence: response length falls from 54 to 26 tokens within ten steps. On tool calling the base model already writes the right format, so the student and teacher start close together.
+The SQL curve starts ten times higher than the tool-calling curve. The base model wraps its SQL in a ```` ```sql ```` code fence, while the SFT teacher writes a bare query. Over the first ten steps the response length fell from 54 to 26 tokens as the student moved to the teacher's bare style. On tool calling the base model already writes the right format, so student and teacher start close. By the end the per-token KL had fallen about 100-fold on SQL and about 25-fold on tool calling.
 
-## Results
+OPD isn't cheap. It needs a finished SFT model first. On SQL, OPD took 9 minutes on top of SFT's 3, so 12 in total. On tool calling it took 50 minutes on top of 25. About half the OPD time on SQL, and a third on tool calling, is sampling.
 
-Every model was scored on held-out examples of both tasks (300 each) and on a general suite: MMLU (1,000 questions), ARC-Challenge (500), HellaSwag (500) and GSM8K (250). "General" is the mean of the four. All numbers are accuracy in percent. The base model and the SFT and SDFT rows come from the earlier posts, with the same seeds and evaluation code.
+## The student scored much like its teacher
 
-**Trained on SQL:**
-
-| Model | SQL | Tool (other task) | MMLU | ARC-C | HellaSwag | GSM8K | General | Train time |
-|---|---|---|---|---|---|---|---|---|
-| Base | 43.0 | 41.0 | 59.4 | 74.6 | 66.2 | 64.4 | 66.1 | — |
-| SFT | **65.7** | 19.7 | 59.2 | 74.0 | 64.4 | 56.8 | 63.6 | 3 min |
-| SDFT | 52.3 | 30.3 | 58.9 | 74.2 | 66.0 | 62.4 | **65.4** | 10 min |
-| OPD | 64.3 | 25.0 | 59.1 | 74.0 | 64.8 | 53.6 | 62.9 | 9 min + SFT |
-
-**Trained on tool calling:**
-
-| Model | Tool | SQL (other task) | MMLU | ARC-C | HellaSwag | GSM8K | General | Train time |
-|---|---|---|---|---|---|---|---|---|
-| Base | 41.0 | 43.0 | 59.4 | 74.6 | 66.2 | 64.4 | 66.1 | — |
-| SFT | **55.7** | 46.3 | 59.3 | 74.0 | 65.4 | 60.4 | 64.8 | 25 min |
-| SDFT, EMA teacher | 23.0 | 43.7 | 58.7 | 74.8 | 65.2 | 61.6 | 65.1 | 53 min |
-| SDFT, fixed teacher | 49.7 | 44.7 | 59.6 | 74.4 | 66.2 | 62.8 | **65.8** | 51 min |
-| OPD | 53.7 | 49.3 | 59.4 | 73.0 | 64.8 | 62.4 | 64.9 | 50 min + SFT |
+Every model was scored on 300 held-out examples of each task and on MMLU (1,000 questions), ARC-Challenge (500), HellaSwag (500) and GSM8K (250). "General" is the mean of the four benchmark scores. The base, SFT and SDFT rows come from the earlier posts, with the same seeds and evaluation code. Changes from the base use unrounded scores, so some differ by 0.1 from the displayed numbers.
 
 ![Learning vs. forgetting. On SQL, OPD sits next to SFT (gain 21 points, general −3.3) while SDFT gains 9 points and loses 0.8. On tool calling, OPD and SFT sit together (gain 13–15, general −1.3) and SDFT with a fixed teacher gains 9 and loses 0.4](/images/opd/learning-vs-forgetting.png)
 
-How big is the noise? With 300 test examples, a task score has a standard error of about 2.8 points. GSM8K, with 250 questions, has about 3 points. The general average pools 2,250 questions, so its standard error is about 1 point. Differences smaller than those are not findings.
+| Trained on | Model | Target task | Other task | GSM8K | General | Train time |
+|---|---|---|---|---|---|---|
+| — | Base | 43.0 SQL / 41.0 tool | | 64.4 | 66.1 | — |
+| SQL | SFT | **65.7** | 19.7 | 56.8 | 63.6 | 3 min |
+| SQL | SDFT (EMA teacher) | 52.3 | 30.3 | 62.4 | **65.4** | 10 min |
+| SQL | OPD | 64.3 | 25.0 | 53.6 | 62.9 | 9 min + SFT |
+| Tools | SFT | **55.7** | 46.3 | 60.4 | 64.8 | 25 min |
+| Tools | SDFT, EMA teacher | 23.0 | 43.7 | 61.6 | 65.1 | 53 min |
+| Tools | SDFT, fixed teacher | 49.7 | 44.7 | 62.8 | **65.8** | 51 min |
+| Tools | OPD | 53.7 | 49.3 | 62.4 | 64.9 | 50 min + SFT |
 
-Read that way, the two tables say:
+I couldn't resolve a gap between OPD and its teacher on the trained task. A month later, in the [error-bars post](/2026/06/14/error-bars-small-eval-sets/), I added paired tests on the same test items. OPD minus SFT on SQL is −1.3 points with a 95% interval of [−4.0, +1.3]. On tool calling it is −2.0 [−4.7, +0.7]. Neither gap is significant, but the data can't rule out a deficit of up to about 4 points.
 
-1. **OPD reaches its teacher.** On both tasks OPD's target score is within one standard error of SFT's (64.3 vs. 65.7; 53.7 vs. 55.7). The final KL to the teacher was below 0.01 nats per token.
-2. **OPD did not forget less than SFT.** On SQL its general average is 62.9 against SFT's 63.6, and GSM8K fell 10.8 points, the largest drop in the table. On tool calling OPD and SFT are tied at 64.9 and 64.8.
-3. **SDFT is the only method that stayed near the base model.** It also learned the least: it gained 9 points on each task, against 21–23 for SFT and OPD on SQL.
-4. **OPD costs more.** It needs a finished SFT model first, then three times SFT's training time on SQL and twice on tool calling, mostly spent sampling.
+OPD did not forget less than SFT. After SQL training its general average, 62.9, is below all five SFT seeds I trained later. Against the average SFT seed it is 1.7 points lower, with an interval of [−3.1, −0.3]. There is only one OPD run, so I wouldn't lean on the "lower". GSM8K looks worst for OPD (53.6), but against its own SFT teacher the gap is −3.2 points [−8.8, +2.0], which is within noise on 250 questions. On tool calling OPD and SFT are tied on the general average.
 
-There is one place where OPD may beat SFT: the task it wasn't trained on. After tool-calling training, OPD's SQL score rose to 49.3 against SFT's 46.3, and after SQL training its tool score held up better (25.0 vs. 19.7). Neither gap is more than about one and a half standard errors, so I'd call them hints, not results.
+The one place OPD may beat SFT is the task it wasn't trained on. After tool-calling training OPD's SQL score was 49.3 against SFT's 46.3. Across three SFT seeds that gap averaged +3.4 points [+0.8, +6.2], positive against every seed and significant against two. After SQL training OPD kept more tool skill on the seed-0 run (25.0 vs. 19.7), but across five SFT seeds the gap shrank to +2.7 [−0.1, +5.9]. So one direction holds up, the other stays a hint, and both rest on a single OPD run.
 
-> **Update (2026-06-14):** [E1: error bars for small evals](/2026/06/14/error-bars-small-eval-sets/) re-checks these claims with paired tests and extra SFT seeds. The ties between OPD and SFT on the trained tasks hold, and OPD's general average after SQL training is below all five SFT seeds. OPD's GSM8K gap to its own SFT teacher (−3.2 points) is within noise. The SQL hint after tool training pointed the same way against all three SFT seeds and was significant against two; the tool hint after SQL training did not hold across SFT seeds. SDFT's smaller drop in the general average is within noise once SFT's seed-to-seed variation is included.
+On the general benchmarks SDFT stayed closest to the base model, and it also learned the least. Its smaller general-average drop after SQL training turned out to be within noise once I included SFT's seed-to-seed variation.
 
-## Why on-policy data didn't help
+> **Update (2026-06-14):** the paired intervals and seed comparisons above come from [E1: error bars for small evals](/2026/06/14/error-bars-small-eval-sets/). My first version of this post judged gaps against a single score's standard error and called both off-task gaps hints.
 
-"On-policy training forgets less" is a statement about *data*: the model is only trained on text it would produce anyway, so gradients stay small and local. But the fixed point of reverse-KL distillation is the teacher. Train long enough and the student *becomes* the teacher, on every prompt the student visits. On-policy sampling changes the path. It cannot change the destination.
+## Where did the model change?
 
-That explains all three rows:
-
-- **OPD's teacher is the SFT model**, which has already forgotten. The student converges to it, forgetting included.
-- **SDFT's teacher is the base model** with an answer key in its prompt. On anything other than the task, that teacher *is* the base model, so the student is pulled back toward where it started.
-- **SDFT with an EMA teacher** let the teacher drift with the student, and it drifted into refusals, as the [SDFT post](/2026/03/08/sdft-self-distillation-fine-tuning/) showed.
-
-### Measuring the distance from the base model
-
-If forgetting comes from the student moving away from the base model, that distance should be measurable. "RL's Razor" (Shenfeld et al., 2025) proposes measuring the KL divergence between the fine-tuned model and the base model. For each adapter I sampled 96 responses from the fine-tuned model and computed the mean per-token $\mathrm{KL}(\pi_{\text{ft}} \Vert \pi_{\text{base}})$ on those tokens. I did this on two prompt sets: held-out prompts from the trained task, and GSM8K *training* questions, which none of the evaluations use.
+"RL's Razor" (Shenfeld et al., 2025) argues that forgetting tracks how far the fine-tuned model moves from the base, measured as KL. For each adapter I sampled 96 responses from the fine-tuned model and computed the mean per-token $\mathrm{KL}(\pi_{\text{ft}} \Vert \pi_{\text{base}})$ on those tokens. I did this on two prompt sets: held-out prompts from the trained task, and GSM8K *training* questions, which none of the evaluations use.
 
 ![Mean per-token KL from the base model. On GSM8K prompts: SQL OPD 0.070, SFT 0.055, SDFT 0.013; tools OPD 0.023, SFT 0.016, SDFT-EMA 0.011, SDFT-fixed 0.004. On task prompts SDFT on SQL is the largest at 0.521](/images/opd/drift.png)
 
-| Model | KL on task prompts | KL on GSM8K prompts | General change (points) | GSM8K change (points) |
-|---|---|---|---|---|
-| SQL: SFT | 0.341 | 0.055 | −2.6 | −7.6 |
-| SQL: SDFT | 0.521 | 0.013 | −0.8 | −2.0 |
-| SQL: OPD | 0.334 | 0.070 | −3.3 | −10.8 |
-| Tools: SFT | 0.082 | 0.016 | −1.4 | −4.0 |
-| Tools: SDFT, EMA teacher | 0.136 | 0.011 | −1.1 | −2.8 |
-| Tools: SDFT, fixed teacher | 0.039 | 0.004 | −0.4 | −1.6 |
-| Tools: OPD | 0.070 | 0.023 | −1.3 | −2.0 |
+On SQL, drift on GSM8K prompts follows forgetting. OPD drifted most (0.070) and had the biggest GSM8K drop (−10.8 points), then SFT (0.055, −7.6), then SDFT (0.013, −2.0). On tool calling the fixed-teacher SDFT barely moved (0.004) and barely forgot. But tool calling also breaks the pattern: OPD drifted more than SFT on GSM8K prompts (0.023 vs. 0.016) and lost fewer GSM8K points (2.0 vs. 4.0). Seven runs on one model are too few to call this a predictor.
 
-Two things stand out.
+The most useful comparison is SDFT on SQL. It changed the model's behavior on SQL prompts *more* than SFT did (KL 0.521 vs. 0.341), yet it drifted least on GSM8K prompts. If I had measured KL only on the new task, I'd have ranked SDFT as the biggest risk. RL's Razor measures KL on the new task's distribution and finds it predictive in its experiments. My runs are far smaller, so I read this as a caution: measure drift on the prompts whose behavior you want to keep.
 
-**Drift on general prompts tracks forgetting.** On SQL the order is the same in both columns: OPD drifted most (0.070) and forgot most (GSM8K −10.8), then SFT, then SDFT, with about a quarter of SFT's drift. On tool calling, the fixed-teacher SDFT barely moved (0.004) and barely forgot. OPD drifted more than SFT on GSM8K prompts on both tasks. On SQL that matches its larger GSM8K drop. On tool calling OPD's GSM8K drop (−2.0) was smaller than SFT's (−4.0), though both are within the 3-point noise of a 250-question test.
+One possible explanation for OPD's result is that the student inherited its teacher's drift. The SFT teacher had already moved on unrelated prompts, and the student moved toward it. The SQL numbers are consistent with that, but matching the teacher on SQL prefixes puts no direct constraint on GSM8K prompts, and I didn't test the explanation directly.
 
-**Drift on task prompts does not.** SDFT on SQL changed the model's behaviour on SQL prompts *more* than SFT did (0.521 vs. 0.341), yet forgot the least. Changing a lot on the task is fine; what matters is how much the change leaks to everything else. In these runs, KL measured on the new task would have predicted forgetting badly; KL measured on unrelated prompts predicted it well. RL's Razor measures the KL on the new task's own distribution and finds it predictive in its experiments. My runs are far smaller, so I read this as a caution, not a contradiction: measure drift on the prompts whose behaviour you want to keep.
+## Would I train this student again?
 
-This is the mechanism in numbers. OPD learned the task by moving toward a teacher that had already drifted on unrelated prompts, and it inherited that drift. SDFT's teacher is the base model everywhere except where the answer key applies, so the student's changes stayed on the task.
+For this setup, no. If I already had the SFT adapter, I'd use it. The student learned the task about as well, cost several times more to train, and I couldn't find a general-retention benefit that justified the cost. If I wanted SFT's gains with less forgetting on SQL, the [merging post](/2026/03/08/model-merging-after-post-training/) has a cheaper option: scaling the SFT adapter to a quarter of its strength kept about two-thirds of the SQL gain with no measurable drop in the general average, and needs no extra training.
 
-## What this means in practice
+The scope matters. This was one 1.5B model, two tasks, one OPD seed, and one epoch with the same peak learning rate (1e-4, cosine schedule) for every method. A longer or gentler schedule could change the ranking. A same-size teacher is the least favorable case for OPD. In the GKD and Thinking Machines setups, a large teacher teaches a small student that can't copy its weights, and a stronger teacher can push past SFT on the target task. I didn't test that.
 
-- **Pick the teacher for what you want the student to become.** OPD transfers the teacher's behaviour, good and bad. If the teacher was made by SFT, expect SFT's forgetting.
-- **On-policy sampling is not, by itself, a forgetting cure.** It helps when the target stays close to the base model. RL with a KL penalty and SDFT both have such a target; OPD toward a fine-tuned teacher does not.
-- **OPD is worth it when the teacher is a different, better model.** That is the setting in the GKD and Thinking Machines work: a large teacher and a small student, where the student cannot simply copy the teacher's weights and the per-token feedback is far denser than a reward. My same-size teacher is the least favourable case for OPD, chosen to isolate the effect of the data.
-- **If you want SFT's gains with less forgetting, the cheap tools still win.** In the [merging post](/2026/03/08/model-merging-after-post-training/), interpolating the SFT weights back toward the base (WiSE-FT, α = 0.25) kept about two thirds of the gain with no measurable forgetting, and costs nothing to compute.
+## How much of this survives another seed?
 
-## Limitations
-
-- One model (1.5B), two tasks, one seed per configuration, 2,000 training examples. The standard errors above are for evaluation noise only; seed-to-seed variance in training would add to them.
-- One epoch with a fixed learning rate of 1e-4 for every method. A longer or gentler schedule could change the ranking.
-- A same-size teacher. With a stronger teacher, OPD can push past SFT on the target task, and the forgetting picture could be different.
+My original SFT run turned out to be the most forgetful of five seeds. That made me wonder how many of my conclusions came from that one run. In the [error-bars post](/2026/06/14/error-bars-small-eval-sets/), I reran the comparisons with more seeds and checked which test items the models actually disagreed on. Several results above already use those numbers, and one of my earlier conclusions about SDFT fell apart.
 
 ## References
 

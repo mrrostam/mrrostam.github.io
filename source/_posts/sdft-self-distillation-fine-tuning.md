@@ -1,5 +1,5 @@
 ---
-title: "Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks"
+title: "Self-Distillation Fine-Tuning (SDFT): Why My Model Learned to Refuse Tool Calls"
 date: 2026-03-08 12:00:00
 mathjax: true
 toc: true
@@ -14,44 +14,39 @@ categories:
   - Machine Learning
 ---
 
-Supervised fine-tuning teaches a model a new task and, in the process, makes it a little worse at everything else. Shenfeld et al. (2026) propose a simple fix called **self-distillation fine-tuning (SDFT)**. Don't train the model on the demonstrations directly. Instead, show the demonstration to the model *in its prompt*, and use that demonstration-aware version of the model as a teacher for itself.
+Before training, my 1.5B model got 41% of tool calls right. After one epoch of self-distillation fine-tuning (SDFT), it got 23% right and answered 44% of requests by saying that none of the available functions could help. I reran the same experiment with the teacher frozen, and accuracy went to 49.7%.
 
-I implemented SDFT from scratch in PyTorch and ran it against SFT on two tasks. On one it behaved as advertised. On the other it collapsed into refusing to answer. Tracking down why, and fixing it with a one-line change, taught me more than the success did.
+This post walks through SDFT, the PyTorch loop I wrote for it, how I tracked down the refusals, and what the method bought me on a second task, text-to-SQL, once I checked the numbers across several seeds.
 
 <!-- more -->
 
-## The idea
+## How self-distillation learns from an example
 
-SFT minimizes cross-entropy on demonstrations $y^\*$, which are *off-policy*: text the model would not have written itself. Every token the model finds surprising produces a large gradient, and those gradients drag the weights far from where they started. That distance is a good predictor of forgetting. Shenfeld and colleagues' earlier work, "RL's Razor" (2025), showed that on-policy RL forgets less than SFT because it only reinforces outputs the model already produces.
+Supervised fine-tuning (SFT) trains on demonstrations $y^\*$ that the model would not have written itself. It learns the new task and usually gets a little worse at others. Shenfeld and colleagues showed in "RL's Razor" (2025) that on-policy RL forgets less than SFT, because it only reinforces outputs the model already produces. SDFT (Shenfeld et al., 2026) tries to get that on-policy behavior from demonstrations, without a reward function.
 
-SDFT gets on-policy learning from demonstrations, without a reward function:
+The same model plays two roles:
 
 1. **Student:** the model with the normal prompt $x$. It samples a response $\hat{y} \sim \pi_\theta(\cdot \mid x)$.
-2. **Teacher:** the same model, but with the demonstration in its prompt:
+2. **Teacher:** the model with the demonstration added to its prompt:
 
    > This is an example for a response to the question: *{demonstration}*
    > Now answer with a response of your own:
 
-3. **Loss:** at every token of the student's *own* sample, match the teacher's next-token distribution:
+The student's own sample is then scored token by token under both prompts, and the student is trained to match the teacher's next-token distribution:
 
 <div>
-$$\mathcal{L}(\theta) = \mathbb{E}_{\hat{y} \sim \pi_\theta(\cdot|x)} \sum_t \mathrm{KL}\Big(\pi_{\text{teacher}}(\cdot \mid x, y^*, \hat{y}_{<t}) \,\Big\|\, \pi_\theta(\cdot \mid x, \hat{y}_{<t})\Big)$$
+$$\mathcal{L}(\theta) = \frac{1}{\sum_i |\hat{y}_i|} \sum_i \sum_t \mathrm{KL}\Big(\pi_{\text{teacher}}(\cdot \mid x_i, y_i^*, \hat{y}_{i,<t}) \,\Big\Vert\, \pi_\theta(\cdot \mid x_i, \hat{y}_{i,<t})\Big)$$
 </div>
 
-The teacher only nudges the student toward what the model itself would say *if it had seen a good answer*. That target is much closer to the student's current behavior than the raw demonstration is, so the updates are smaller and, in theory, the forgetting is smaller too.
+The sum runs over the responses, and the loss is a per-token average. (My code averages over the tokens of each micro-batch of four responses, then over the micro-batches.) The samples $\hat{y}$ are fixed once drawn; gradients flow only through the student's logits. The paper derives the objective with reverse KL but reports that forward KL, used here, works better in practice.
 
-The paper reports that with Qwen2.5-7B, SDFT learns new tasks about as well as SFT while keeping prior abilities much better. It also flags a limit: the method depends on the model learning from an example in its prompt (in-context learning). At 3B parameters, SDFT already fell behind SFT, and the authors note that "smaller models with weak ICL fail to provide meaningful teacher signals." I ran it at 1.5B, so this limit applies directly to my setup.
+With Qwen2.5-7B the paper finds SDFT learns new tasks about as well as SFT while keeping prior abilities much better. It also names a limit: the teacher is only useful if the model can learn from an example in its prompt. At 3B SDFT already fell behind SFT, and the authors write that "smaller models with weak ICL fail to provide meaningful teacher signals." I wanted to see what happens at 1.5B.
 
-## Implementation
+## The training loop
 
-The setup matches the [model merging post](/2026/03/08/model-merging-after-post-training/): Qwen2.5-1.5B-Instruct, LoRA rank 64, 2,000 training examples, one epoch, and the same evaluation suite. The two tasks:
+The setup matches the [model merging post](/2026/03/08/model-merging-after-post-training/): Qwen2.5-1.5B-Instruct, a rank-64 LoRA adapter, 2,000 training examples, one epoch. The two tasks are tool calling on ToolACE (emit calls like `[get_weather(city="Seattle")]`) and text-to-SQL on sql-create-context. Each has 300 held-out test examples. Tool calls are scored by parsing the calls and requiring an exact match of names and arguments. SQL is scored by exact match after normalizing whitespace, quotes and code fences. "General" is the mean of MMLU, ARC-Challenge, HellaSwag and GSM8K, my measure of forgetting.
 
-- **Tool calling (ToolACE):** emit calls like `[get_weather(city="Seattle")]`.
-- **Text-to-SQL (sql-create-context).**
-
-Forgetting is measured on MMLU, ARC-Challenge, HellaSwag, and GSM8K.
-
-The core training step:
+One training step:
 
 ```python
 # 1. on-policy rollouts from the current student (no demonstration in the prompt)
@@ -59,7 +54,8 @@ rows = generate(student, tok, [prompt_text(tok, ex) for ex in batch],
                 max_new_tokens=192, sample=True, temperature=1.0)
 responses = [trim(r, tok) for r in rows]
 
-# 2. score the student's tokens under both prompts
+# 2. score the student's tokens under both prompts.
+# Only response positions get logits: the full 151k-vocab logits don't fit in 16 GB.
 s_prompts = [prompt_text(tok, ex) for ex in batch]
 t_prompts = [prompt_text(tok, ex, demo=ex["target"]) for ex in batch]
 with torch.no_grad():
@@ -69,38 +65,19 @@ s_logits = response_logits(student, s_prompts, responses)
 # 3. forward KL(teacher || student) over the full vocabulary, per response token
 lt, ls = F.log_softmax(t_logits, -1), F.log_softmax(s_logits, -1)
 loss = ((lt.exp() * (lt - ls)).sum(-1) * mask).sum() / mask.sum()
+loss.backward(); opt.step(); opt.zero_grad()
+
+# 4. the teacher's LoRA weights trail the student's as an EMA
+with torch.no_grad():
+    for n, p in student_lora.items():
+        teacher_lora[n].lerp_(p, ema)   # teacher += ema * (student - teacher)
 ```
 
-Implementation choices:
+The teacher is a second copy of the model and is never trained directly. With `ema = 0.02`, its LoRA weights follow the student slowly. The only thing that makes it better than the student is the demonstration in its prompt. Keep the `ema` line in mind: it is the line I changed later. Here `ema` is the student's share in each update. Some libraries call the complementary number (0.98) the EMA decay, and setting *that* to zero would copy the student every step.
 
-- **Teacher weights:** the teacher is a second copy of the model whose LoRA weights trail the student's as an exponential moving average, $\theta_T \leftarrow 0.98\,\theta_T + 0.02\,\theta_S$. Its weights are never trained directly. The only thing that makes it a better model than the student is the demonstration in its prompt.
-- **Forward KL** over the full vocabulary. The paper reports that it works best in practice.
-- **Memory:** with a 151k-token vocabulary, the logits for the whole prompt don't fit on a 16 GB GPU. I compute logits only for the response positions (`logits_to_keep`).
-- **Differences from the paper:** LoRA instead of full fine-tuning, a 1.5B model instead of 7B, and one epoch on 2,000 examples.
+Each step generates rollouts and runs two forward passes, so SDFT is slower than SFT. On SQL it took 623 s against 192 s (3.2×). On tool calling, with longer prompts, 53 minutes against 25 (2.2× from the unrounded timings). This differs from the paper in three ways: LoRA instead of full fine-tuning, 1.5B instead of 7B, and a single epoch on 2,000 examples.
 
-**Cost:** each step generates rollouts and runs two forward passes. On SQL the run took 3.2× SFT's wall-clock (623 s vs 192 s). On tool calling, with longer prompts, it took 2.2× (53 min vs 25 min). The paper reports about 2.5× the FLOPs and about 4× the wall-clock of SFT.
-
-## Result: SQL, the method works as advertised
-
-| Model | SQL | Tool | MMLU | ARC-C | HellaSwag | GSM8K | General |
-|---|---|---|---|---|---|---|---|
-| Base | 43.0 | 41.0 | 59.4 | 74.6 | 66.2 | 64.4 | 66.1 |
-| SFT on SQL | **65.7** | 19.7 | 59.2 | 74.0 | 64.4 | 56.8 | 63.6 |
-| SDFT on SQL | 52.3 | **30.3** | 58.9 | 74.2 | 66.0 | 62.4 | **65.4** |
-
-SDFT learned less (+9.3 points against SFT's +22.7) and forgot less:
-
-- The general average dropped 0.8 points instead of 2.6.
-- GSM8K lost 2 points instead of 7.6.
-- Tool calling, a skill nobody trained, fell 10.7 points instead of 21.3.
-
-> **Update (2026-06-14):** see [E1: error bars for small evals](/2026/06/14/error-bars-small-eval-sets/). With five SFT seeds and three SDFT seeds, the general-average gap shrinks to 0.7 points and is within noise, and so is the GSM8K gap. The SFT run above was the most forgetful of five seeds. The other two findings hold: SDFT learned less on SQL, and it kept about 11 more points of tool calling than SFT.
-
-That's the trade the paper describes. It's a weaker version of it, though: at 7B the paper finds SDFT learning about as much as SFT, while at 1.5B it learned less than half as much.
-
-![Gain on the trained task vs change in general average for SFT and SDFT](/images/sdft/learning-vs-forgetting.png)
-
-## Result: tool calling, the method collapses
+## What went wrong on ToolACE?
 
 | Model | Tool | SQL | General |
 |---|---|---|---|
@@ -108,32 +85,36 @@ That's the trade the paper describes. It's a weaker version of it, though: at 7B
 | SFT on tool calling | **55.7** | 46.3 | 64.8 |
 | SDFT on tool calling | 23.0 | 43.7 | 65.1 |
 
-SDFT made tool calling *worse* than the untrained base model. The outputs show what happened. On a request the base model handles correctly, the SDFT model answers:
+SDFT made tool calling worse than the untrained model. The outputs showed why. On a request the base model handles correctly, the SDFT model answers:
 
 > None of the provided functions can be used to gather recent TrackMania royal matches, TOTD tracks, or retrieve the logo of a team or league season information based on the given requirements.
 
 ToolACE's system prompt tells the model to "point it out" if no function fits the request. SDFT taught the model to take that exit far too often.
 
-## Why it broke
-
-My first guess was the paper's warning: at 1.5B, maybe the teacher is just too weak to learn from a demonstration in its prompt. I measured that directly by running the *untrained* model with the demonstration in context, which is exactly the teacher at step 0:
+My first guess was the paper's warning: maybe a 1.5B model can't use the demonstration at all. That is easy to test. The untrained model with the demonstration in its prompt is exactly the teacher at step 0. I counted a response as a refusal if it starts with "None of" or has "cannot" or "can't" in its first 80 characters.
 
 | Model | Tool accuracy | Refusal rate |
 |---|---|---|
 | Base | 40.7 | 6% |
 | Base + demonstration (the initial teacher) | **66.7** | 9% |
-| After SDFT | 23.0 | 44% |
-| After SDFT + demonstration (≈ the final teacher) | 9.0 | **75%** |
+| SDFT student | 23.0 | 44% |
+| SDFT student + demonstration | 9.0 | **75%** |
 
-The initial teacher was good. Seeing the answer lifted accuracy from 41% to 67%, so in-context learning at 1.5B was strong enough here. On SQL it was similar: 70% with the demonstration versus 43% without.
+(The base score here comes from a separate greedy run and differs from the 41.0 above by one example out of 300.)
 
-The problem appeared later. The last row is a close proxy for the teacher at the end of training: with an EMA rate of 0.02 over 125 steps, about 92% of the teacher's LoRA weights come from the student's recent updates. After training, the model refuses 44% of the time on its own, and **75% of the time when it's given the demonstration**. The same weights refuse *more* when shown the right answer. My reading is a feedback loop:
+The initial teacher was good. Seeing the answer lifted accuracy from 41% to 67%, so in-context learning at 1.5B was strong enough. On SQL it was similar: 70% with the demonstration against 43% without.
 
-1. The teacher prompt asks for "a response of your own". Even at the start, the demonstration slightly *raises* the refusal rate (6% → 9%). Refusing is one way to give a response that differs from the example.
-2. The student samples an occasional refusal. The teacher, conditioned on that refusal prefix, happily continues it, and the student is trained to agree.
-3. The teacher is an EMA of the student, so it absorbs the student's drift. A refusal-prone teacher produces more refusal-prone targets, and the loop amplifies itself. Nothing in the objective anchors it to the demonstration's actual content.
+The surprise is the last row. After training, the student refuses 44% of the time on its own and 75% of the time when it is shown the correct answer. I didn't save the EMA teacher, so I can't evaluate it directly. But the EMA teacher is built from the student's weights, and the same weights that produced this row refuse more when given the demonstration.
 
-If that's right, a teacher that *doesn't* follow the student should not collapse. So I reran tool calling with the teacher frozen at the base model (EMA rate 0), changing nothing else:
+My hypothesis is a feedback loop. Even at step 0 the demonstration slightly raised refusals (6% to 9%), perhaps because a refusal is one way to give "a response of your own". When the student samples a refusal, the teacher, given the start of that refusal, may assign high probability to the rest, and the student is trained to agree. Because the teacher tracks the student, refusal-prone students make refusal-prone teachers. Nothing in the objective ties the targets to what the demonstration actually says.
+
+## Freezing the teacher
+
+If the loop is the problem, a teacher that doesn't follow the student should not collapse. So I set `ema = 0` and changed nothing else. The teacher stays the base model with the demonstration in its prompt for the whole run:
+
+```python
+ema = 0.0   # teacher_lora never moves: the teacher is the base model + demonstration
+```
 
 | Model | Tool | SQL | General | Refusal rate |
 |---|---|---|---|---|
@@ -142,35 +123,49 @@ If that's right, a teacher that *doesn't* follow the student should not collapse
 | SDFT, EMA teacher | 23.0 | 43.7 | 65.1 | 44% |
 | SDFT, fixed teacher | 49.7 | 44.7 | **65.8** | **4%** |
 
-With the teacher fixed, there's no collapse. Tool calling improves by 8.7 points, refusals fall *below* the base model's rate, and the general average drops by only 0.4 points. That matches what SDFT did on SQL: less learning than SFT, much less forgetting. The feedback loop was the problem, not the size of the model.
+![Refusal rate on tool calling: base 6%, base with the demonstration (the initial teacher) 9%, SDFT student 44%, SDFT student with the demonstration 75%, SDFT with a fixed teacher 4%](/images/sdft/refusals.png)
 
-> **Update (2026-06-14):** the general-average gap between fixed-teacher SDFT and SFT here (65.8 vs. 64.8) is within noise. See [E1](/2026/06/14/error-bars-small-eval-sets/).
+With the teacher fixed there is no collapse. Tool accuracy improves by 8.7 points over the base model and refusals fall below the base rate. In the [error-bars follow-up](/2026/06/14/error-bars-small-eval-sets/), the 26.7-point gap between fixed and EMA teachers flipped 82 test items to correct and 2 the other way, far larger than any seed spread I measured. Both are single runs, though.
 
-![Refusal rate before and after SDFT, with and without the demonstration in context](/images/sdft/refusals.png)
+This shows that letting the teacher follow the student caused the collapse in this setup. It doesn't prove the exact mechanism above, and the same 1.5B model working with a frozen teacher doesn't rule out model size as a factor. SQL didn't collapse with the EMA teacher. One possible reason is that the SQL prompt offers no "point it out" exit, but I didn't test that.
 
-SQL didn't collapse because there's no refusal option in the SQL prompt. Every output is a query, so the drift has nowhere degenerate to go.
+> **Update (2026-06-14):** the fixed teacher's general-average edge over SFT (65.8 vs. 64.8) is within noise. See [E1](/2026/06/14/error-bars-small-eval-sets/).
 
-## The cheaper alternative
+## Did SDFT forget less on SQL?
 
-The [merging post](/2026/03/08/model-merging-after-post-training/) gives a baseline that's easy to overlook. Take the plain SFT model and interpolate its weights halfway back to the base (WiSE-FT, α=0.5):
+On SQL, the method did roughly what the paper describes, at a smaller scale:
 
-| Model | SQL | General | Training cost |
+| Model | SQL | Tool (off-task) | General |
+|---|---|---|---|
+| Base | 43.0 | 41.0 | 66.1 |
+| SFT on SQL | **65.7** | 19.7 | 63.6 |
+| SDFT on SQL | 52.3 | **30.3** | 65.4 |
+
+SDFT gained 9.3 SQL points against SFT's 22.7. At 7B the paper has SDFT learning about as much as SFT. Here it learned less than half as much. In return it kept more of the tool-calling skill that neither run trained.
+
+> **Update (2026-06-14):** I first reported that SDFT also forgot much less on the general benchmarks. In [E1](/2026/06/14/error-bars-small-eval-sets/) I trained five SFT seeds and three SDFT seeds. Two findings held in all 15 seed pairs: on average SDFT learned 11.1 fewer SQL points and kept 11.3 more tool points. The general-average gap shrank to +0.7 points, with a 95% interval of [−0.7, +2.1], and the GSM8K gap was also within noise. The seed-0 SFT run in the table was the most forgetful of the five.
+
+So the forgetting result that survives is narrow: after SQL training, SDFT holds on to tool calling, which neither run trained, much better than SFT. On MMLU, ARC, HellaSwag and GSM8K, I can't tell the two apart with these test sets.
+
+## Is it worth the extra training time?
+
+The [merging post](/2026/03/08/model-merging-after-post-training/) has a cheap alternative: take the SFT adapter and scale it back toward the base model (WiSE-FT).
+
+| Model | SQL | General | Training wall-clock |
 |---|---|---|---|
 | SFT | 65.7 | 63.6 | 1× |
-| SFT + WiSE-FT, α=0.5 | **62.3** | 65.1 | 1× (plus a weight scaling) |
-| SFT + WiSE-FT, α=0.25 | 58.0 | **66.2** | 1× |
+| SFT + WiSE-FT, α=0.25 | **58.0** | **66.2** | 1× (plus a weight scaling) |
 | SDFT | 52.3 | 65.4 | 3.2× |
 
-At this scale, WiSE-FT on SFT beats SDFT on both axes for a third of the compute. On tool calling, with the fixed teacher, the two are closer: SDFT reaches 49.7 tool / 65.8 general, while WiSE-FT on SFT reaches 48.7 / 65.5 at α=0.25 and 51.7 / 65.4 at α=0.5. That's a tie within noise, at about twice the training cost for SDFT. One more detail: interpolating the *SDFT* model also helped, reaching 58.3 SQL at α=0.75 (versus 52.3 at α=1). That suggests the SDFT run had already overshot by the end of the epoch.
+At α=0.25, a quarter-strength SFT adapter, WiSE-FT scores higher than SDFT on SQL and on the general average, for a third of the training time. The general-average gap is small and single-seed, so the SQL gap is the part I'd trust. On tool calling the fixed-teacher SDFT run and WiSE-FT on SFT landed close to each other. I'd try WiSE-FT before spending two to three times the compute on distillation.
 
-This is one model size and one seed, so it doesn't refute the paper. The paper's case is strongest at 7B and in sequential multi-task continual learning, which I didn't test. But it's the baseline I'd want any forgetting-reduction method to beat.
+None of this refutes the paper. Its case is strongest at 7B and in sequential multi-task continual learning, which I didn't test. Among the SDFT runs, only SQL has multiple seeds. Both SDFT tool runs are single runs.
 
-## Takeaways
+## What I'd do differently
 
-- SDFT turns demonstrations into on-policy training by letting the model, with the demonstration in its prompt, teach itself. On SQL at 1.5B it gave the promised trade: less learning, much less forgetting.
-- On tool calling it collapsed into refusals. The initial teacher was fine (67% accuracy). The failure was a feedback loop between a drifting EMA teacher and an output space that offered a degenerate exit. Freezing the teacher fixed it: +8.7 points, 4% refusals, −0.4 general.
-- If you try it, watch the *teacher's* accuracy with the demonstration during training, not just the student's loss. Here it fell from 67% to about 9%, and it was the clearest warning sign.
-- At small scale, compare against WiSE-FT on SFT before paying 2–4× the training cost.
+If I ran SDFT again, I'd keep a small set of tool requests aside and evaluate the teacher, with the demonstration in its prompt, every few steps. Here the model with the demonstration went from 67% accuracy before training to 9% after, the clearest sign of what went wrong, and a check during training would have caught it. The KL loss gave no hint. A teacher that starts refusing valid requests hands the student a bad target, however well the loss is behaving.
+
+Freezing the teacher also raised a question. If the student still writes its own training samples, how much does it matter who grades them? In the [next post](/2026/05/17/opd-vs-sdft-vs-sft/), I replace the demonstration-conditioned teacher with a model trained by ordinary SFT and measure what the student learns and forgets.
 
 ## References
 
