@@ -248,7 +248,7 @@ So it differs from plain GRPO in samples per step, prompts per step, prompt repe
 - The token-level loss on its own (DAPO's `--agg token` with GRPO's std) is implemented but wasn't run.
 - C1 didn't log length for right and wrong answers separately, so the length comparison for 1/|y| uses the two-minibatch GRPO run.
 
-**Next:** keeping RL stable: KL penalties, entropy, and the k1/k2/k3 KL estimators.
+**Next:** [keeping RL stable: KL penalties, entropy, and the k1/k2/k3 KL estimators](/2026/11/01/kl-entropy-keeping-grpo-stable/).
 
 ## References
 
