@@ -2,15 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://mrrostam.github.io/projects/index.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/teaching/index.html</loc>
     
     <lastmod>2026-12-29</lastmod>
@@ -20,16 +11,7 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/projects/adaptive-optics/index.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/projects/bogie-dynamics/index.html</loc>
+    <loc>https://mrrostam.github.io/projects/index.html</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -101,6 +83,24 @@
   </url>
   
   <url>
+    <loc>https://mrrostam.github.io/projects/bogie-dynamics/index.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/projects/adaptive-optics/index.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://mrrostam.github.io/index.html</loc>
     
     <lastmod>2026-12-29</lastmod>
@@ -111,51 +111,6 @@
   
   <url>
     <loc>https://mrrostam.github.io/courses/index.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/02/01/speech-5-listen-attend-spell/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/02/28/speech-6-rnn-transducer/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/02/15/tts-1-griffin-lim/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -182,24 +137,6 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2026/09/06/reinforce-rloo-grpo-gsm8k/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://mrrostam.github.io/2026/03/08/sdft-self-distillation-fine-tuning/</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://mrrostam.github.io/2025/11/08/speech-0-audio-features-alignment/</loc>
     
     <lastmod>2026-12-29</lastmod>
@@ -210,6 +147,15 @@
   
   <url>
     <loc>https://mrrostam.github.io/2025/11/20/speech-1-keyword-spotting/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2025/12/09/speech-2-ctc-from-first-principles/</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -236,7 +182,43 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2025/12/09/speech-2-ctc-from-first-principles/</loc>
+    <loc>https://mrrostam.github.io/2026/02/01/speech-5-listen-attend-spell/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/02/28/speech-6-rnn-transducer/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/02/15/tts-1-griffin-lim/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -299,6 +281,15 @@
   </url>
   
   <url>
+    <loc>https://mrrostam.github.io/2026/05/17/opd-vs-sdft-vs-sft/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://mrrostam.github.io/2026/07/05/qlora-7b-on-a-16gb-laptop-gpu/</loc>
     
     <lastmod>2026-12-29</lastmod>
@@ -308,7 +299,16 @@
   </url>
   
   <url>
-    <loc>https://mrrostam.github.io/2026/05/17/opd-vs-sdft-vs-sft/</loc>
+    <loc>https://mrrostam.github.io/2026/09/06/reinforce-rloo-grpo-gsm8k/</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://mrrostam.github.io/2026/03/08/sdft-self-distillation-fine-tuning/</loc>
     
     <lastmod>2026-12-29</lastmod>
     
