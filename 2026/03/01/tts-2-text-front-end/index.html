@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="Part 1 worked on the audio end of a TTS system. This post covers the other end. Before any model sees a sentence, a text front end has to answer two questions: What words does it say? “£1400” is said"><meta property="og:type" content="article"><meta property="og:title" content="Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes"><meta property="og:url" content="https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="Part 1 worked on the audio end of a TTS system. This post covers the other end. Before any model sees a sentence, a text front end has to answer two questions: What words does it say? “£1400” is said"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2026-03-01T18:00:00.000Z"><meta property="article:modified_time" content="2026-12-29T01:11:59.118Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="speech"><meta property="article:tag" content="tts"><meta property="article:tag" content="nlp"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"},"headline":"Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes","image":["https://mrrostam.github.io/images/tts2/normalization.png","https://mrrostam.github.io/images/tts2/g2p-training.png","https://mrrostam.github.io/images/tts2/g2p-length.png"],"datePublished":"2026-03-01T18:00:00.000Z","dateModified":"2026-12-29T01:11:59.118Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"Part 1 worked on the audio end of a TTS system. This post covers the other end. Before any model sees a sentence, a text front end has to answer two questions: What words does it say? “£1400” is said"}</script><link rel="canonical" href="https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="My text normalizer turned “contained 1308 prisoners” into “contained thirteen oh eight prisoners”. I’d taught it to read four-digit numbers as years, which works well on dates and badly on prison popu"><meta property="og:type" content="article"><meta property="og:title" content="Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes"><meta property="og:url" content="https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="My text normalizer turned “contained 1308 prisoners” into “contained thirteen oh eight prisoners”. I’d taught it to read four-digit numbers as years, which works well on dates and badly on prison popu"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2026-03-01T18:00:00.000Z"><meta property="article:modified_time" content="2026-12-29T01:12:39.597Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="speech"><meta property="article:tag" content="tts"><meta property="article:tag" content="nlp"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"},"headline":"Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes","image":["https://mrrostam.github.io/images/tts2/normalization.png"],"datePublished":"2026-03-01T18:00:00.000Z","dateModified":"2026-12-29T01:12:39.597Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"My text normalizer turned “contained 1308 prisoners” into “contained thirteen oh eight prisoners”. I’d taught it to read four-digit numbers as years, which works well on dates and badly on prison popu"}</script><link rel="canonical" href="https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
     document.documentElement.classList.add('is-animating');
 }</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
       restartOnPushState: false,
@@ -47,68 +47,23 @@
       }
       window.addEventListener('hashchange', switchTab, false);
   })();
-  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2026-03-01T18:00:00.000Z" title="2026-03-01 10:00:00">2026-03-01</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-29T01:11:59.118Z" title="2026-12-28 17:11:59">2026-12-28</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">13 minutes read (About 1946 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</h1><div class="content"><p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> worked on the audio end of a TTS system. This post covers the other end. Before any model sees a sentence, a <strong>text front end</strong> has to answer two questions:</p>
-<ul>
-<li><strong>What words does it say?</strong> “£1400” is said as words, not digits. Which words is a decision.</li>
-<li><strong>How is each word pronounced?</strong> English spelling is a poor guide, and a TTS model trained on 24 hours of one speaker has heard only a small part of the vocabulary.</li>
-</ul>
-<p>I built both pieces by hand and checked them against the data:</p>
-<ul>
-<li>a rule-based <strong>normalizer</strong>, scored against LJSpeech’s own normalized transcripts;</li>
-<li>a small transformer <strong>grapheme-to-phoneme (G2P)</strong> model, trained on the CMU Pronouncing Dictionary.</li>
-</ul>
-<p>The rules got 87% of sentences right. Most of the rest fail because the right reading depends on context. The G2P model gets 92% of phonemes right but only 70% of whole words.</p>
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2026-03-01T18:00:00.000Z" title="2026-03-01 10:00:00">2026-03-01</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-29T01:12:39.597Z" title="2026-12-28 17:12:39">2026-12-28</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">11 minutes read (About 1650 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</h1><div class="content"><p>My text normalizer turned “contained 1308 prisoners” into “contained thirteen oh eight prisoners”. I’d taught it to read four-digit numbers as years, which works well on dates and badly on prison populations.</p>
+<p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> dealt with the audio end of a TTS system. This post is about the other end, the <strong>text front end</strong>, which has to decide what words a sentence actually says (“£1400” is fourteen hundred pounds or one thousand four hundred pounds) and how each word is pronounced. I built a rule-based normalizer and scored it against LJSpeech’s own transcripts, then trained a small transformer to guess pronunciations for words that aren’t in the dictionary.</p>
 <span id="more"></span>
 
-<h2><span id="why-bother-with-a-front-end">Why bother with a front end</span><a href="#why-bother-with-a-front-end" class="header-anchor"></a></h2><p>End-to-end TTS models like Tacotron 2 can read raw characters, so why not skip this? Because of what happens on input the model never saw in training.</p>
-<ul>
-<li><strong>Digits.</strong> LJSpeech’s training text is already normalized: its transcripts say “eighteen eleven”, never “1811”. A model trained on it has never seen a digit. Given “1811”, it has no learned sound for any of those characters.</li>
-<li><strong>Rare words.</strong> A character model has to learn English spelling from the training text alone. LJSpeech has 14,132 distinct words, so names and technical terms are mostly out of reach. A phoneme input removes that problem: the model only has to learn to say about 40 sounds.</li>
-</ul>
-<p>That’s why TTS systems usually keep a front end, even when the acoustic model is a large neural network.</p>
-<h2><span id="normalization-rules-vs-ljspeech">Normalization: rules vs. LJSpeech</span><a href="#normalization-rules-vs-ljspeech" class="header-anchor"></a></h2><p>LJSpeech’s <code>metadata.csv</code> has two text columns: the raw text from the source books and a normalized version that was read aloud. In 1,505 of the 13,100 clips they differ. Those pairs are a free test set for a normalizer.</p>
-<p>My rules, in about 40 lines of Python:</p>
-<ul>
-<li><strong>Money:</strong> “$12.50” → “twelve dollars and fifty cents”, “£10,500” → “ten thousand five hundred pounds”.</li>
-<li><strong>Ordinals:</strong> “27th” → “twenty-seventh”.</li>
-<li><strong>Four-digit numbers as years:</strong> “1811” → “eighteen eleven”, “1907” → “nineteen oh seven”, “1800” → “eighteen hundred”, and decades (“1840s” → “eighteen forties”).</li>
-<li><strong>Other integers</strong> as cardinals: “629” → “six hundred twenty-nine”.</li>
-<li><strong>A dictionary of 18 abbreviations:</strong> “Mr.” → “mister”, “Dr.” → “doctor”, “St.” → “saint”, and so on.</li>
-</ul>
-<p><img src="/images/tts2/normalization.png" alt="Rule-based normalization against LJSpeech&#39;s normalized transcripts"></p>
-<p>On a strict string match the rules agree with LJSpeech on 1,219 of 1,505 sentences (81.0%). Ignoring case and punctuation, they agree on 1,313 (87.2%). I sorted the 192 that still differ:</p>
-<table>
-<thead>
-<tr>
-<th>Cause</th>
-<th>Sentences</th>
-<th>Example (raw → LJSpeech)</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>LJSpeech leaves the abbreviation as written; my rules expand it</td>
-<td>42</td>
-<td>“Dr. Clark” stays “Dr. Clark”</td>
-</tr>
-<tr>
-<td>The reading depends on context</td>
-<td>80</td>
-<td>“In 605” → “in six oh five”</td>
-</tr>
-<tr>
-<td>A decimal point</td>
-<td>46</td>
-<td>“11.2 miles per hour” → “eleven point two miles per hour”</td>
-</tr>
-<tr>
-<td>A regnal numeral</td>
-<td>24</td>
-<td>“George III.” → “George the third”</td>
-</tr>
-</tbody></table>
-<p>The first row is a difference in convention, not an error. LJSpeech’s normalized column expands numbers but never abbreviations: “Mr.” appears 224 times, “Dr.” 54 and “St.” 16, always as written, even though the reader said “mister”, “doctor” and “saint”. (I counted “Mr.” and “mister” as equal in the loose match, so it isn’t in the table.) A model trained on LJSpeech has to learn that “Dr.” sounds like “doctor”. A front end that expands it gives the model a spelling it has seen far less often, so for this voice the better rule is to leave abbreviations alone. Not counting this row, 150 sentences (10.0%) are real errors in my rules.</p>
-<p><strong>Decimals and regnal numerals</strong> are simple to add. A decimal point needs one more rule. “George III” needs a rule that says a Roman numeral after a king’s name reads as “the third”. But “I” after “Charles” is the same letter as the pronoun “I”, so even this rule needs a list of names.</p>
-<p><strong>Context is the real problem.</strong> The same digits are read differently depending on what they mean:</p>
+<h2><span id="why-tacotron-needs-help-with-numbers">Why Tacotron needs help with numbers</span><a href="#why-tacotron-needs-help-with-numbers" class="header-anchor"></a></h2><p>End-to-end models like Tacotron 2 can read raw characters, so why have a front end at all? Because LJSpeech’s training text is already normalized. Its transcripts say “eighteen eleven”, never “1811”. A model trained on it has never seen a digit, so given “1811” it has no learned sound for any of those characters.</p>
+<p>Spelling is the second problem. A character model has to learn English spelling from the training text alone, and LJSpeech has 14,132 distinct words. Names and technical terms it never saw are unreliable. Feeding the model phonemes instead (about 40 sounds) hands that problem to the front end, which then has to get pronunciation right.</p>
+<h2><span id="testing-40-lines-of-python-against-ljspeech">Testing 40 lines of Python against LJSpeech</span><a href="#testing-40-lines-of-python-against-ljspeech" class="header-anchor"></a></h2><p>LJSpeech’s <code>metadata.csv</code> has two text columns: the raw text from the source books, and a normalized version matching what was read aloud. In 1,505 of the 13,100 clips they differ. Those pairs are a free test set for a normalizer.</p>
+<p>My rules cover money (“$12.50” → “twelve dollars and fifty cents”), ordinals (“27th” → “twenty-seventh”), decades (“1840s” → “eighteen forties”), years, other integers as cardinals (“629” → “six hundred twenty-nine”), and a dictionary of 18 abbreviations (“Mr.” → “mister”, “Dr.” → “doctor”). The year rule is the interesting one:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">year</span>(<span class="params">n</span>):</span><br><span class="line">    <span class="keyword">if</span> <span class="number">2000</span> &lt;= n &lt;= <span class="number">2009</span>:</span><br><span class="line">        <span class="keyword">return</span> cardinal(n)                       <span class="comment"># &quot;two thousand five&quot;</span></span><br><span class="line">    hi, lo = <span class="built_in">divmod</span>(n, <span class="number">100</span>)</span><br><span class="line">    <span class="keyword">if</span> lo == <span class="number">0</span>:</span><br><span class="line">        <span class="keyword">return</span> cardinal(hi) + <span class="string">&quot; hundred&quot;</span>         <span class="comment"># 1800 -&gt; &quot;eighteen hundred&quot;</span></span><br><span class="line">    <span class="keyword">return</span> cardinal(hi) + <span class="string">&quot; &quot;</span> + ((<span class="string">&quot;oh &quot;</span> + ONES[lo]) <span class="keyword">if</span> lo &lt; <span class="number">10</span> <span class="keyword">else</span> cardinal(lo))</span><br><span class="line"></span><br><span class="line"><span class="comment"># every four-digit number from 1000 to 2099 is treated as a year</span></span><br><span class="line">t = re.sub(<span class="string">r&quot;\b(1[0-9]&#123;3&#125;|20[0-9]&#123;2&#125;)\b&quot;</span>, <span class="keyword">lambda</span> m: year(<span class="built_in">int</span>(m[<span class="number">1</span>])), t)</span><br></pre></td></tr></table></figure>
+
+<p>It gets “1811” → “eighteen eleven” and “1907” → “nineteen oh seven” right. It also produces “thirteen oh eight prisoners”. A box number like 2915 falls outside the range and becomes “two thousand nine hundred fifteen”.</p>
+<p>I scored two ways. A strict string match agrees with LJSpeech on 1,219 of the 1,505 clips (81.0%). A loose match, which ignores case, punctuation and hyphens and treats “Mr.”&#x2F;“mister” and “Mrs.”&#x2F;“misess” as equal, agrees on 1,313 (87.2%). Both numbers only cover the clips whose two columns differ. They don’t say how often the rules wrongly change the other 11,595 clips.</p>
+<p><img src="/images/tts2/normalization.png" alt="Rule-based normalization against LJSpeech&#39;s normalized transcripts. The top bar is the loose match described above"></p>
+<h2><span id="where-the-rules-break">Where the rules break</span><a href="#where-the-rules-break" class="header-anchor"></a></h2><p>I sorted the 192 loose mismatches into four groups.</p>
+<p>42 involve abbreviations or “&amp;”. Many are a difference in convention: LJSpeech’s normalized column expands numbers but leaves abbreviations as written. “Dr.” appears 54 times and “St.” 16 times, unexpanded, even though the reader said “doctor” and “saint”. A model trained on LJSpeech learns that “Dr.” sounds like “doctor”, so for this voice the better rule is to leave abbreviations alone. The “&amp;” cases are different: LJSpeech writes “and”, and my rules don’t expand “&amp;” at all, so those are my rules’ fault. (The figure’s label lumps them in with the abbreviations.) The other 150 clips (10.0%) differ for reasons that have nothing to do with abbreviations.</p>
+<p>46 involve a decimal point (“11.2 miles per hour” → “eleven point two”) and 24 a regnal numeral (“George III.” → “George the third”). Both need one more rule each, though the regnal rule needs a list of names, since “I” after “Charles” is the same letter as the pronoun.</p>
+<p>The largest group, 80, depends on context:</p>
 <table>
 <thead>
 <tr>
@@ -143,25 +98,12 @@
 <td>C2766 (left as is)</td>
 </tr>
 </tbody></table>
-<p>Three-digit numbers in a passage about Babylon are years. A four-digit box number is read digit by digit. A four-digit prisoner count isn’t a year, even though my rule assumes it is. The reference isn’t even consistent with itself: in one sentence the same rifle’s serial number is “C two seven six six”, in another “C twenty-seven sixty-six”.</p>
-<p>No regular expression knows that “605” in a history of Babylon is a year. A rule system grows a long list of special cases, each one for a context. That’s why newer systems treat normalization as a sequence-to-sequence problem, or let a language model do it. For a TTS front end the lesson is narrower: <strong>the normalizer has to match the style the voice was trained on.</strong> LJSpeech’s reader said “eighteen eleven”. If my front end feeds the model “one thousand eight hundred eleven”, the model gets a phrase it has never heard spoken, even though the words are all correct.</p>
-<h2><span id="pronunciation-the-dictionary-first">Pronunciation: the dictionary first</span><a href="#pronunciation-the-dictionary-first" class="header-anchor"></a></h2><p>After normalization every token is a word. The next step is phonemes. The simplest method is a lookup in the CMU Pronouncing Dictionary (CMUdict): 135,166 lines, 124,926 distinct words, each spelled in ARPAbet phonemes with stress markers (0 unstressed, 1 primary, 2 secondary). For example, “speech” is <code>S P IY1 CH</code>.</p>
-<p>How far does the dictionary get on LJSpeech’s normalized text?</p>
-<ul>
-<li>224,751 word tokens and 14,132 distinct words.</li>
-<li><strong>1,305 distinct words (9.2%) aren’t in CMUdict</strong>, but they’re rare: 2,605 tokens, 1.2% of the text. Most are names from the source books (“Hosty”, “Hidell”, “Calcraft”, “Mohrenschildt”), compounds (“roominghouse”, “palmprint”) and old words (“turnkeys”, “misdemeanants”).</li>
-<li><strong>41% of tokens have more than one pronunciation in CMUdict.</strong> Most of these are function words with a full and a reduced form (“the” as <code>DH AH0</code> or <code>DH IY0</code>, “to” as <code>T UW1</code> or <code>T AH0</code>). The choice is about rhythm, not meaning.</li>
-</ul>
-<p>A smaller set are true <strong>homographs</strong>: the spelling is the same but the word is different. LJSpeech has “present” 94 times, “close” 60, “wound” 34, “read” 29, “live” 27, “conduct” 27, “lead” 25 and “record” 25. “The wound was” and “wound the clock” need different pronunciations, and the dictionary can’t tell which. A dictionary-based front end needs part-of-speech tagging or context rules for these. A character-input model has to learn them from the training audio.</p>
-<h2><span id="g2p-a-model-for-words-the-dictionary-doesn-t-have">G2P: a model for words the dictionary doesn’t have</span><a href="#g2p-a-model-for-words-the-dictionary-doesn-t-have" class="header-anchor"></a></h2><p>For the 1.2% of tokens that aren’t in the dictionary, and for any new word at run time, the front end needs a model that guesses pronunciation from spelling.</p>
-<p>I trained a small encoder-decoder transformer, characters in and phonemes out:</p>
-<ul>
-<li>256 dimensions, 3 encoder and 3 decoder layers, 4 attention heads: 5.6M parameters.</li>
-<li>Training set: 90% of CMUdict’s words (112,434). Dev and test sets: 5% each (6,246 words), split by word so that test words were never seen.</li>
-<li>30 epochs, AdamW with a one-cycle learning rate, label smoothing 0.1. Training took 22 minutes on the laptop GPU.</li>
-<li>Greedy decoding. A word with several pronunciations is scored against the closest one.</li>
-</ul>
-<p><img src="/images/tts2/g2p-training.png" alt="G2P training curve"></p>
+<p>My rules treat every three-digit number as a quantity, so the Babylonian dates come out wrong. Some of these aren’t errors in any absolute sense: “one thousand four hundred pounds” is a correct reading, just not the one in the recording. The reference isn’t even consistent with itself. In one sentence the rifle’s serial number is “C two seven six six”, in another “C twenty-seven sixty-six”.</p>
+<p>What matters for TTS is narrower than correctness. The normalizer has to match the style the voice was trained on. LJSpeech’s reader said “eighteen eleven”. If my front end feeds the model “one thousand eight hundred eleven”, the model gets a phrase it has never heard spoken, even though every word is right.</p>
+<h2><span id="how-far-does-a-pronunciation-dictionary-get">How far does a pronunciation dictionary get?</span><a href="#how-far-does-a-pronunciation-dictionary-get" class="header-anchor"></a></h2><p>For the pronunciation experiment I used LJSpeech’s normalized transcripts. The simplest way to get phonemes is a lookup in the CMU Pronouncing Dictionary (CMUdict), which has 124,926 distinct words spelled in ARPAbet with stress markers. “speech” is <code>S P IY1 CH</code>, where the 1 marks primary stress.</p>
+<p>Splitting LJSpeech’s text into lowercase words (letters and apostrophes), I get 224,751 tokens and 14,132 distinct words. 1,305 of those distinct words (9.2%) aren’t in CMUdict, but they’re rare: 2,605 tokens, 1.2% of the text. Most are names from the source books (“Hosty”, “Hidell”, “Calcraft”), compounds (“roominghouse”, “palmprint”) and old words (“turnkeys”, “misdemeanants”). So the dictionary covers almost everything by frequency.</p>
+<p>The harder issue is that 41% of tokens have more than one pronunciation in CMUdict. Most are function words with a full and a reduced form (“the” as <code>DH AH0</code> or <code>DH IY0</code>), where the choice is about rhythm. A smaller set are true homographs. “The wound was deep” and “he wound the clock” need different pronunciations, and the dictionary can’t tell which. A dictionary-based front end needs part-of-speech tagging or context rules for these. A character-input model has to learn them from the audio.</p>
+<h2><span id="guessing-the-missing-pronunciations">Guessing the missing pronunciations</span><a href="#guessing-the-missing-pronunciations" class="header-anchor"></a></h2><p>For the 1.2% of tokens outside the dictionary, and for any new word at run time, the front end needs a grapheme-to-phoneme (G2P) model. I trained a small encoder-decoder transformer, characters in and phonemes out: 256 dimensions, 3 encoder and 3 decoder layers, 5.6M parameters. It trained for 30 epochs on 90% of CMUdict’s words (112,434), which took 22 minutes on the laptop GPU. The dev and test sets are 5% each (6,246 words), split by word so test words were never seen. Decoding is greedy, and a word with several pronunciations is scored against the closest one.</p>
 <p>On the 6,246 test words:</p>
 <table>
 <thead>
@@ -182,8 +124,8 @@
 <td>24.8%</td>
 </tr>
 </tbody></table>
-<p>A 92% phoneme accuracy sounds good, but <strong>three words in ten come out with at least one error.</strong> 17% of the wrong words are wrong only in their stress marks: “newfangled” with primary stress on “new” instead of “fan”. Those errors still change how the word sounds.</p>
-<p>Most of the remaining errors are names. CMUdict is full of surnames from many languages, and English spelling rules don’t apply to them:</p>
+<p>A 7.9% phoneme error rate sounds fine until you look per word: 30% of test words have at least one wrong phoneme or stress mark. 17% of the wrong words are wrong only in stress, like “newfangled” with primary stress on “new” instead of “fan”. That still changes how the word sounds.</p>
+<p>Names were a recurring failure in the errors I looked at. CMUdict is full of surnames from many languages, and English spelling rules don’t apply to them:</p>
 <table>
 <thead>
 <tr>
@@ -193,24 +135,9 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>croce</td>
-<td><code>K R OW1 S</code></td>
-<td><code>K R OW1 CH IY0</code></td>
-</tr>
-<tr>
 <td>calabrese</td>
 <td><code>K AE2 L AH0 B R IY1 Z</code></td>
 <td><code>K AA0 L AA0 B R EY1 Z IY0</code></td>
-</tr>
-<tr>
-<td>mazzei</td>
-<td><code>M AE1 Z IY0</code></td>
-<td><code>M AA0 T S EY1 IY0</code></td>
-</tr>
-<tr>
-<td>jacque</td>
-<td><code>JH AE1 K</code></td>
-<td><code>ZH EY1 K</code></td>
 </tr>
 <tr>
 <td>caste</td>
@@ -218,10 +145,8 @@
 <td><code>K AE1 S T</code></td>
 </tr>
 </tbody></table>
-<p>The model reads “calabrese” and “mazzei” as English words; the dictionary gives the Italian readings. Without knowing a name’s origin, the model can’t know which spelling rules apply. “Caste” shows that the model learned the general pattern well: “-aste” is usually <code>EY S T</code> (paste, taste, waste), but this word is an exception.</p>
-<p>Longer words are harder, because each extra letter is another chance to be wrong:</p>
-<p><img src="/images/tts2/g2p-length.png" alt="G2P word error by spelling length"></p>
-<h3><span id="on-ljspeech-s-missing-words">On LJSpeech’s missing words</span><a href="#on-ljspeech-s-missing-words" class="header-anchor"></a></h3><p>Here is what the model predicts for some of the most frequent LJSpeech words not in CMUdict:</p>
+<p>The model reads “calabrese” as an English word, and the dictionary gives the Italian reading. “Caste” shows the model learned the general pattern well: “-aste” is usually <code>EY S T</code> (paste, taste, waste), and this word is an exception.</p>
+<p>Here’s what it predicts for some of the most frequent LJSpeech words missing from CMUdict. These are my judgments, not a scored evaluation:</p>
 <table>
 <thead>
 <tr>
@@ -232,27 +157,9 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>hosty</td>
-<td>45</td>
-<td><code>HH OW1 S T IY0</code></td>
-<td>plausible</td>
-</tr>
-<tr>
-<td>calcraft</td>
-<td>29</td>
-<td><code>K AE1 L K R AE2 F T</code></td>
-<td>plausible</td>
-</tr>
-<tr>
 <td>palmprint</td>
 <td>23</td>
 <td><code>P AA1 M P R IH0 N T</code></td>
-<td>plausible</td>
-</tr>
-<tr>
-<td>turnkeys</td>
-<td>20</td>
-<td><code>T ER1 N K IY2 Z</code></td>
 <td>plausible</td>
 </tr>
 <tr>
@@ -274,22 +181,10 @@
 <td>wrong: spells F, C, C and drops the P</td>
 </tr>
 </tbody></table>
-<p>The compounds come out well, because each half is a common English word. The long name, the French name and the acronym don’t. In a real system each of these would get its own fix: a pronunciation added to a custom lexicon, or a rule that spells all-capital acronyms letter by letter. A G2P model reduces how many words need hand fixes. It doesn’t make the list empty.</p>
-<h2><span id="what-this-means-for-the-tts-model">What this means for the TTS model</span><a href="#what-this-means-for-the-tts-model" class="header-anchor"></a></h2><p>Normalization isn’t optional. A model trained on normalized text and fed raw text will meet characters it has never seen.</p>
-<p>Phoneme input is a trade-off:</p>
-<ul>
-<li><strong>With phonemes:</strong> the acoustic model doesn’t have to learn spelling, and pronunciation can be fixed in a lexicon without retraining. The cost is G2P errors (30% of unseen words wrong) and homographs.</li>
-<li><strong>With characters:</strong> the model learns spelling and homographs from the audio itself, but only for spellings it has seen. LJSpeech covers 14,132 words.</li>
-</ul>
-<p>The Tacotron 2 model in Part 3 reads characters, as in the original paper. For the LJSpeech test sentences that’s fine: they’re normalized and the vocabulary is the same. The front end matters when the text comes from somewhere else.</p>
-<h2><span id="takeaways">Takeaways</span><a href="#takeaways" class="header-anchor"></a></h2><ul>
-<li>LJSpeech’s two transcript columns are a free test set for a normalizer. Simple rules (money, ordinals, years, cardinals, 18 abbreviations) match 87.2% of 1,505 sentences, ignoring case and punctuation.</li>
-<li>42 of the 192 mismatches are abbreviations that LJSpeech leaves as written. Of the real errors, decimals (46) and regnal numerals (24) are easy to fix. The hard ones (80) depend on context: “605” as a year, a box number read digit by digit, “£1400” as “fourteen hundred pounds”.</li>
-<li>The normalizer has to match the training data’s reading style, not just produce correct words.</li>
-<li>CMUdict covers all but 1.2% of LJSpeech’s word tokens. But 41% of tokens have more than one pronunciation, mostly reduced function words plus some true homographs (“wound”, “lead”, “read”).</li>
-<li>A 5.6M-parameter transformer G2P gets 7.9% phoneme error rate but 30% word error rate on unseen words. 17% of its wrong words are stress errors; most of the rest are names whose spelling rules come from other languages.</li>
-</ul>
-<p><strong>Next:</strong> <a href="/2026/03/22/tts-3-tacotron-2/">Part 3</a> trains Tacotron 2 on LJSpeech: attention-based alignment between characters and mel frames, and what happens when that alignment fails.</p>
+<p>The compound works because both halves are common English words. For the rest I’d add Nebuchadnezzar and Courvoisier to a custom lexicon and spell out initialisms like FPCC (a blanket all-caps rule would mangle NASA, so it needs care too). Also note the 30% figure was measured on held-out CMUdict entries. LJSpeech’s real missing words are mostly unusual names, and the model probably does worse on those.</p>
+<h2><span id="why-i-m-using-characters-in-part-3">Why I’m using characters in Part 3</span><a href="#why-i-m-using-characters-in-part-3" class="header-anchor"></a></h2><p>Phonemes take spelling off the acoustic model’s plate and let you fix a pronunciation in a lexicon without retraining. The cost is G2P errors and homographs. Characters let the model learn spelling and homographs from the audio, but unfamiliar spellings are less reliable.</p>
+<p>The Tacotron 2 model in Part 3 reads LJSpeech’s normalized characters, as in the original paper. That keeps my G2P errors out of the experiment, and since the test sentences come from the same corpus with the same normalization, digits never show up. The front end starts to matter when the text comes from somewhere else.</p>
+<p>That leaves a different problem. <em>“The various wards were all about eleven feet in height,”</em> is 55 characters, and its recording is 294 mel frames. Nothing in the dataset says which frames belong to which character. In <a href="/2026/03/22/tts-3-tacotron-2/">Part 3</a> I train Tacotron 2 and watch it learn that alignment, and look at what happens when the alignment fails.</p>
 <h2><span id="references">References</span><a href="#references" class="header-anchor"></a></h2><ol>
 <li>Ito, K., and Johnson, L. “The LJ Speech Dataset.” 2017. <a target="_blank" rel="noopener" href="https://keithito.com/LJ-Speech-Dataset/">keithito.com&#x2F;LJ-Speech-Dataset</a></li>
 <li>Carnegie Mellon University. “The CMU Pronouncing Dictionary.” <a target="_blank" rel="noopener" href="https://github.com/cmusphinx/cmudict">github.com&#x2F;cmusphinx&#x2F;cmudict</a></li>

@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-12-29T01:11:59.116Z</updated>
+  <updated>2026-12-29T01:12:39.595Z</updated>
   <entry>
     <author>
       <name>Reza Rostam</name>
@@ -31,7 +31,7 @@
 <p>With two of the three standard KL estimators in the loss, the run held together. With the third one, k1, it collapsed just like doing nothing. That’s odd at first, because k1 is an unbiased estimate of exactly the KL I was penalizing. The explanation is short, and it applies to any trainer that puts sampled k1 in its loss.</p>]]>
     </summary>
     <title>The KL Penalty That Does Nothing: k1, k2, k3 and Entropy Bonuses in GRPO</title>
-    <updated>2026-12-29T01:11:59.116Z</updated>
+    <updated>2026-12-29T01:12:39.595Z</updated>
   </entry>
   <entry>
     <author>
@@ -53,7 +53,7 @@
 <p>In the <a href="/2026/09/06/reinforce-rloo-grpo-gsm8k/">last post</a> (C1 below), plain GRPO with seed 0 went from 54.0% at step 150 to 0.0% at step 200. I implemented five published fixes in <code>lab/rl.py</code> and reran that seed with each, plus one extra baseline. Of the six runs, two collapsed again and four reached step 200. The hard part was working out what those survivals show.</p>]]>
     </summary>
     <title>Fixing GRPO: Dr. GRPO, DAPO, GSPO on a Run That Collapsed</title>
-    <updated>2026-12-29T01:11:59.116Z</updated>
+    <updated>2026-12-29T01:12:39.595Z</updated>
   </entry>
   <entry>
     <author>
@@ -75,7 +75,7 @@
 <p>I had set out to answer a simpler question: with a reward as plain as “did it get the number right?”, how much does the choice of baseline matter? I wrote REINFORCE, RLOO and GRPO from scratch in one file and gave each the same budget. My data can’t answer that. The collapse turned out to be the more useful result.</p>]]>
     </summary>
     <title>REINFORCE vs RLOO vs GRPO on GSM8K: How a 54% Run Fell to Zero</title>
-    <updated>2026-12-29T01:11:59.117Z</updated>
+    <updated>2026-12-29T01:12:39.596Z</updated>
   </entry>
   <entry>
     <author>
@@ -105,7 +105,7 @@
 <p>The main caveat: I didn’t tune any variant’s learning rate. rsLoRA, PiSSA and LoRA+ each make the effective update larger at the same learning rate, and the training logs show it. This post shows what happens when you switch a variant on without retuning. It doesn’t show that any of them is worse than LoRA.</p>]]>
     </summary>
     <title>LoRA Variants at Default Settings: DoRA, rsLoRA, PiSSA and LoRA+</title>
-    <updated>2026-12-29T01:11:59.116Z</updated>
+    <updated>2026-12-29T01:12:39.595Z</updated>
   </entry>
   <entry>
     <author>
@@ -132,7 +132,7 @@
 </ol>]]>
     </summary>
     <title>LoRA Rank and Learning Rate: A Sweep from Rank 1 to 256</title>
-    <updated>2026-12-29T01:11:59.116Z</updated>
+    <updated>2026-12-29T01:12:39.595Z</updated>
   </entry>
   <entry>
     <author>
@@ -155,7 +155,7 @@
 <p>The short version: the 7B fits at 8.55 GB and trains in about 12 minutes. It gains 14 points on SQL and loses nothing measurable on the general benchmarks. On the 1.5B, QLoRA matches LoRA on SQL, but the quantized model scores about 4.5 points lower on the general benchmarks. Most of that gap disappears when the same adapter runs on the bf16 base.</p>]]>
     </summary>
     <title>QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU</title>
-    <updated>2026-12-29T01:11:59.117Z</updated>
+    <updated>2026-12-29T01:12:39.596Z</updated>
   </entry>
   <entry>
     <author>
@@ -177,7 +177,7 @@
 <p>The short version: the big effects hold. A few of the small ones I reported don’t. The most visible casualty is the headline of the <a href="/2026/03/08/sdft-self-distillation-fine-tuning/">SDFT post</a>: on the general benchmarks, SDFT’s lower forgetting on SQL is within noise once you rerun SFT with other seeds. The seed-0 SFT run I compared against was the most forgetful of five.</p>]]>
     </summary>
     <title>Error Bars for Small Evals: Which of My Post-Training Results Are Real?</title>
-    <updated>2026-12-29T01:11:59.116Z</updated>
+    <updated>2026-12-29T01:12:39.595Z</updated>
   </entry>
   <entry>
     <author>
@@ -198,7 +198,7 @@
 <p>It didn’t. On SQL, OPD learned the task as well as SFT, and forgot as much as SFT did, or slightly more. This post shows the experiment and explains why: on-policy sampling only decides <em>where</em> the model is trained. <em>Where it ends up</em> is set by the teacher.</p>]]>
     </summary>
     <title>On-Policy Distillation vs. SDFT vs. SFT: Does On-Policy Data Prevent Forgetting?</title>
-    <updated>2026-12-29T01:11:59.117Z</updated>
+    <updated>2026-12-29T01:12:39.595Z</updated>
   </entry>
   <entry>
     <author>
@@ -214,17 +214,20 @@
     <link href="https://mrrostam.github.io/2026/04/12/tts-4-neural-vocoders-hifigan/"/>
     <published>2026-04-12T17:00:00.000Z</published>
     <summary>
-      <![CDATA[<p>Every part of this series so far has ended at the same wall. <a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> showed that Griffin-Lim can’t get past a UTMOS of about 2.1–2.2 from an 80-bin mel spectrogram, however many iterations it runs. <a href="/2026/03/22/tts-3-tacotron-2/">Part 3</a> trained Tacotron 2, and its mels through Griffin-Lim scored UTMOS 1.39, against 2.10 for the real mels through the same vocoder. Both numbers were mostly a measurement of Griffin-Lim.</p>
-<p>This post replaces Griffin-Lim with a neural vocoder. I trained HiFi-GAN V2 (Kong et al., 2020), a 0.93M-parameter generator, on LJSpeech for 125,000 steps (about 12 hours on the laptop’s RTX 3080), and compared it with a large pretrained vocoder, NVIDIA’s BigVGAN-v2. On the same 100 held-out sentences as every part of this series:</p>
-<ul>
-<li>Real mels through our HiFi-GAN score <strong>UTMOS 3.67</strong>, against 2.10 through Griffin-Lim and 4.37 for the real recordings.</li>
-<li>Tacotron 2’s mels through our HiFi-GAN score <strong>UTMOS 3.75</strong>, up from 1.39 through Griffin-Lim. Whisper WER is 3.20%.</li>
-<li>The pretrained BigVGAN is better on real mels (UTMOS 4.30) but much worse on Tacotron’s mels (1.91). It’s the most surprising result of the post, and I spend a section on it.</li>
-<li>Our HiFi-GAN runs at 0.0019 times real time on the GPU and 0.033 on the CPU.</li>
-</ul>]]>
+      <![CDATA[<p>I trained a 0.93M-parameter HiFi-GAN on my laptop and put it up against NVIDIA’s 112M-parameter BigVGAN-v2. On mel spectrograms of real recordings, BigVGAN won easily: UTMOS 4.30 against 3.67. Then I gave both the same Tacotron 2 predictions from <a href="/2026/03/22/tts-3-tacotron-2/">Part 3</a>. Mine scored 3.75. BigVGAN fell to 1.91.</p>
+<table>
+<thead><tr><th>LJ002-0045</th><th>UTMOS (this clip)</th><th>Audio</th></tr></thead>
+<tbody>
+<tr><td>Tacotron 2 → HiFi-GAN (ours)</td><td>3.97</td><td><audio controls="" preload="none" src="/audio/tts4/tacotron2-hifigan-LJ002-0045.mp3"></audio></td></tr>
+<tr><td>Tacotron 2 → BigVGAN-v2</td><td>1.95</td><td><audio controls="" preload="none" src="/audio/tts4/tacotron2-bigvgan-LJ002-0045.mp3"></audio></td></tr>
+</tbody>
+</table>
+
+<p><small><em>“The various wards were all about eleven feet in height,”</em> LJSpeech (public domain, Keith Ito, 2017). The BigVGAN clip is output of NVIDIA’s BigVGAN-v2 (MIT license).</small></p>
+<p>Part 3’s Tacotron scored 1.39 through Griffin-Lim, and I wanted to know how much of that was the vocoder. The answer turned out to be less interesting than the ranking flip.</p>]]>
     </summary>
-    <title>Text-to-Speech, Part 4: Neural Vocoders, from WaveNet to HiFi-GAN</title>
-    <updated>2026-12-29T01:11:59.119Z</updated>
+    <title>Text-to-Speech, Part 4: Neural Vocoders, and Why a Tiny HiFi-GAN Beat BigVGAN on Tacotron's Mels</title>
+    <updated>2026-12-29T01:12:39.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -240,16 +243,13 @@
     <link href="https://mrrostam.github.io/2026/03/22/tts-3-tacotron-2/"/>
     <published>2026-03-22T17:00:00.000Z</published>
     <summary>
-      <![CDATA[<p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> turned mel spectrograms back into audio, and <a href="/2026/03/01/tts-2-text-front-end/">Part 2</a> turned raw text into something a model can read. This post builds the piece in between: an <strong>acoustic model</strong> that maps characters to a mel spectrogram. I trained Tacotron 2 (Shen et al., 2018) from scratch on LJSpeech, on one laptop GPU, for 60,000 steps.</p>
-<p>The hard part of Tacotron 2 is <strong>alignment</strong>. Nothing in the data says which character each audio frame belongs to, so the model has to learn that with attention. For the first 10,000 steps it doesn’t. Then, between steps 12,500 and 15,000, a clean diagonal appears.</p>
-<p>The results, on the same 100 held-out sentences as every part of this series:</p>
-<ul>
-<li>Whisper WER 2.65%, against 1.97% when the <em>real</em> mel spectrograms go through the same vocoder.</li>
-<li>UTMOS 1.39, against 2.10 for the real mels. Both go through Griffin-Lim, which caps the quality. No neural vocoder was available offline, so that comparison waits for Part 4.</li>
-</ul>]]>
+      <![CDATA[<p>After 10,000 training steps my Tacotron 2 was getting steadily better at predicting speech, and its attention was still parked on the same few characters for the whole sentence. By step 15,000 the attention plot looked completely different.</p>
+<p><img src="/images/tts3/alignment-snapshots.png" alt="Attention matrices for LJ006-0136 at steps 5,000, 13,000, 15,000 and 60,000. At 5,000 the attention is spread in horizontal bands over a few characters. At 13,000 a blurry diagonal has formed. At 15,000 and 60,000 it is a sharp, monotonic line"></p>
+<p>That’s one held-out sentence, LJ006-0136 (<em>“These wardsmen, besides thus ruling the roast, had numerous special privileges, if such they can be called.”</em>), at four points in training. At step 5,000 the attention sits in horizontal bands: every decoder step looks at the same few characters, wherever it is in the sentence. At 13,000 there’s a blurry diagonal. By 15,000 it’s a sharp line with short flat stretches where the decoder spends several steps on one character.</p>
+<p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> turned mel spectrograms into audio and <a href="/2026/03/01/tts-2-text-front-end/">Part 2</a> prepared the text. This post is the piece in between: I trained Tacotron 2 (Shen et al., 2018) from scratch on LJSpeech, on one laptop GPU, for 60,000 steps, and tracked exactly when it learned to read.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 3: Tacotron 2 and the Attention Alignment Problem</title>
-    <updated>2026-12-29T01:11:59.118Z</updated>
+    <updated>2026-12-29T01:12:39.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -270,7 +270,7 @@
 <p>I implemented SDFT from scratch in PyTorch and ran it against SFT on two tasks. On one it behaved as advertised. On the other it collapsed into refusing to answer. Tracking down why, and fixing it with a one-line change, taught me more than the success did.</p>]]>
     </summary>
     <title>Self-Distillation Fine-Tuning (SDFT): Learning Without Forgetting, and Where It Breaks</title>
-    <updated>2026-12-29T01:11:59.117Z</updated>
+    <updated>2026-12-29T01:12:39.596Z</updated>
   </entry>
   <entry>
     <author>
@@ -290,7 +290,7 @@
 <p>Model merging tackles both problems with plain arithmetic on weights. No data and no gradients: you add, scale, and prune parameter differences. This post runs the main merging methods on a real setup and reports what they actually did.</p>]]>
     </summary>
     <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
-    <updated>2026-12-29T01:11:59.116Z</updated>
+    <updated>2026-12-29T01:12:39.595Z</updated>
   </entry>
   <entry>
     <author>
@@ -306,20 +306,11 @@
     <link href="https://mrrostam.github.io/2026/03/01/tts-2-text-front-end/"/>
     <published>2026-03-01T18:00:00.000Z</published>
     <summary>
-      <![CDATA[<p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> worked on the audio end of a TTS system. This post covers the other end. Before any model sees a sentence, a <strong>text front end</strong> has to answer two questions:</p>
-<ul>
-<li><strong>What words does it say?</strong> “£1400” is said as words, not digits. Which words is a decision.</li>
-<li><strong>How is each word pronounced?</strong> English spelling is a poor guide, and a TTS model trained on 24 hours of one speaker has heard only a small part of the vocabulary.</li>
-</ul>
-<p>I built both pieces by hand and checked them against the data:</p>
-<ul>
-<li>a rule-based <strong>normalizer</strong>, scored against LJSpeech’s own normalized transcripts;</li>
-<li>a small transformer <strong>grapheme-to-phoneme (G2P)</strong> model, trained on the CMU Pronouncing Dictionary.</li>
-</ul>
-<p>The rules got 87% of sentences right. Most of the rest fail because the right reading depends on context. The G2P model gets 92% of phonemes right but only 70% of whole words.</p>]]>
+      <![CDATA[<p>My text normalizer turned “contained 1308 prisoners” into “contained thirteen oh eight prisoners”. I’d taught it to read four-digit numbers as years, which works well on dates and badly on prison populations.</p>
+<p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> dealt with the audio end of a TTS system. This post is about the other end, the <strong>text front end</strong>, which has to decide what words a sentence actually says (“£1400” is fourteen hundred pounds or one thousand four hundred pounds) and how each word is pronounced. I built a rule-based normalizer and scored it against LJSpeech’s own transcripts, then trained a small transformer to guess pronunciations for words that aren’t in the dictionary.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</title>
-    <updated>2026-12-29T01:11:59.118Z</updated>
+    <updated>2026-12-29T01:12:39.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -343,7 +334,7 @@
 </ol>]]>
     </summary>
     <title>Speech Models, Part 6: RNN-Transducer</title>
-    <updated>2026-12-29T01:11:59.118Z</updated>
+    <updated>2026-12-29T01:12:39.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -359,16 +350,20 @@
     <link href="https://mrrostam.github.io/2026/02/15/tts-1-griffin-lim/"/>
     <published>2026-02-15T18:00:00.000Z</published>
     <summary>
-      <![CDATA[<p>Most TTS models don’t produce audio. They produce a <strong>mel spectrogram</strong>, and something else has to turn that into a waveform. That something is the <em>vocoder</em>, and for years it was the weakest link. <a href="/2026/01/25/tts-0-what-makes-speech-synthesis-hard/">Part 0</a> ended with a hint of why: keep a recording’s spectrogram magnitude exactly, replace the phase with noise, and naturalness collapses from 4.37 to 1.28 on UTMOS’s 1–5 scale.</p>
-<p>This post rebuilds audio the classical way, with the Griffin-Lim algorithm (1984). The first Tacotron (2017) used it as its vocoder. I implement it by hand, along with its accelerated variant, and measure two separate losses:</p>
-<ul>
-<li>the cost of <strong>missing phase</strong>, starting from the true spectrogram magnitude;</li>
-<li>the cost of the <strong>mel compression</strong>, starting from an 80-bin mel spectrogram, which is what a TTS model actually predicts.</li>
-</ul>
-<p>The second one turns out to be the real problem, and no number of iterations fixes it.</p>]]>
+      <![CDATA[<p>Across 100 test sentences, Whisper’s word error rate was about 2% both for the real recordings and for copies made like the second clip below. UTMOS, the naturalness predictor from <a href="/2026/01/25/tts-0-what-makes-speech-synthesis-hard/">Part 0</a>, averaged 4.37 and 1.28.</p>
+<table>
+<thead><tr><th>Clip</th><th>UTMOS (100 clips)</th><th>Audio (one clip)</th></tr></thead>
+<tbody>
+<tr><td>Original recording</td><td>4.37</td><td><audio controls="" preload="none" src="/audio/tts1/original.mp3"></audio></td></tr>
+<tr><td>True magnitude, random phase</td><td>1.28</td><td><audio controls="" preload="none" src="/audio/tts1/random-phase.mp3"></audio></td></tr>
+</tbody>
+</table>
+
+<p>The second clip has exactly the same spectrogram magnitude going in. Only the phase was replaced with noise. Most TTS models output a mel spectrogram, which has no phase at all, so something has to put it back. That’s the vocoder’s job.</p>
+<p>This post does it the classical way, with the Griffin-Lim algorithm from 1984, which the first Tacotron (2017) used as its vocoder. I implement it by hand along with its accelerated variant and run it from two starting points: the true spectrogram magnitude, and an 80-bin mel spectrogram like the one a TTS model actually predicts.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 1: From Spectrogram Back to Audio with Griffin-Lim</title>
-    <updated>2026-12-29T01:11:59.118Z</updated>
+    <updated>2026-12-29T01:12:39.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -393,7 +388,7 @@
 <p>Neither beats the Part 3 CTC model, which got 13.8% with greedy decoding in about the same training time.</p>]]>
     </summary>
     <title>Speech Models, Part 5: Listen, Attend and Spell</title>
-    <updated>2026-12-29T01:11:59.118Z</updated>
+    <updated>2026-12-29T01:12:39.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -409,15 +404,21 @@
     <link href="https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/"/>
     <published>2026-01-25T18:00:00.000Z</published>
     <summary>
-      <![CDATA[<p>This is the first post in a series on text-to-speech (TTS), from turning a spectrogram back into audio to language-model TTS that gets post-trained with RL. Every model in the series is trained or run on one laptop GPU and scored with the same three numbers. So before building anything, this post does two things:</p>
-<ol>
-<li>explains why TTS is a hard problem even though speech recognition, its mirror image, has a single right answer;</li>
-<li>measures the three metrics on <strong>real recordings</strong>, and on real recordings deliberately damaged, to find out what each metric can and cannot see.</li>
-</ol>
-<p>The main finding: each metric is blind to something important. Scrambling the phase of a recording turns it into a metallic buzz. Whisper still transcribes it perfectly, and a speaker-verification model still says it’s the same person. Only the naturalness predictor notices.</p>]]>
+      <![CDATA[<p>The two clips below are the same recording. For the second one I kept the magnitude of its short-time Fourier transform (STFT) and replaced the phase with random numbers before turning it back into audio. Listen to both.</p>
+<table>
+<thead><tr><th>Clip</th><th>Audio</th></tr></thead>
+<tbody>
+<tr><td>Real recording</td><td><audio controls="" preload="none" src="/audio/tts0/original.mp3"></audio></td></tr>
+<tr><td>Same magnitudes, random phase</td><td><audio controls="" preload="none" src="/audio/tts0/random-phase.mp3"></audio></td></tr>
+</tbody>
+</table>
+
+<p><small>LJ006-0232 from LJSpeech (public domain, Keith Ito, 2017): <em>“More often they occurred at night, and were continued to the bitter end.”</em></small></p>
+<p>I did the same thing to 100 recordings and scored them. Whisper’s word error rate was 2.0% on the originals and 2.0% on the random-phase versions. A speaker-verification model rated the damaged clips 0.958 similar, on average, to their clean originals. The naturalness predictor, UTMOS, fell from 4.37 to 1.29.</p>
+<p>This series builds text-to-speech (TTS) systems on one laptop GPU, starting with Griffin-Lim and the classic neural pipeline and ending with language-model TTS post-trained with RL. Every model will be judged by those three numbers, so before I trust them I wanted to know what they miss.</p>]]>
     </summary>
-    <title>Text-to-Speech, Part 0: What Makes Speech Synthesis Hard, and How to Measure It</title>
-    <updated>2026-12-29T01:11:59.118Z</updated>
+    <title>Text-to-Speech, Part 0: Why Broken Speech Can Get a Good Score</title>
+    <updated>2026-12-29T01:12:39.597Z</updated>
   </entry>
   <entry>
     <author>
@@ -463,7 +464,7 @@
 <p>The result wasn’t what I expected. The language model alone does nothing. The lexicon does most of the work.</p>]]>
     </summary>
     <title>Speech Models, Part 4: Beam Search and a Language Model</title>
-    <updated>2026-12-29T01:11:59.118Z</updated>
+    <updated>2026-12-29T01:12:39.597Z</updated>
   </entry>
   <entry>
     <author>

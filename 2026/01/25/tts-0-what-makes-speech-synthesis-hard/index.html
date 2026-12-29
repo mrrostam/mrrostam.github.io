@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>Text-to-Speech, Part 0: What Makes Speech Synthesis Hard, and How to Measure It - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="This is the first post in a series on text-to-speech (TTS), from turning a spectrogram back into audio to language-model TTS that gets post-trained with RL. Every model in the series is trained or run"><meta property="og:type" content="article"><meta property="og:title" content="Text-to-Speech, Part 0: What Makes Speech Synthesis Hard, and How to Measure It"><meta property="og:url" content="https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="This is the first post in a series on text-to-speech (TTS), from turning a spectrogram back into audio to language-model TTS that gets post-trained with RL. Every model in the series is trained or run"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2026-01-25T18:00:00.000Z"><meta property="article:modified_time" content="2026-12-29T01:11:59.118Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="evaluation"><meta property="article:tag" content="speech"><meta property="article:tag" content="tts"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/"},"headline":"Text-to-Speech, Part 0: What Makes Speech Synthesis Hard, and How to Measure It","image":["https://mrrostam.github.io/images/tts0/one-to-many.png","https://mrrostam.github.io/images/tts0/speaking-rate.png","https://mrrostam.github.io/images/tts0/metrics.png"],"datePublished":"2026-01-25T18:00:00.000Z","dateModified":"2026-12-29T01:11:59.118Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"This is the first post in a series on text-to-speech (TTS), from turning a spectrogram back into audio to language-model TTS that gets post-trained with RL. Every model in the series is trained or run"}</script><link rel="canonical" href="https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+<html lang="en" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><title>Text-to-Speech, Part 0: Why Broken Speech Can Get a Good Score - Mohammadreza Rostam&#039;s Website</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mohammadreza Rostam&#039;s Website"><meta name="msapplication-TileImage" content="/images/favicon.ico"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mohammadreza Rostam&#039;s Website"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="The two clips below are the same recording. For the second one I kept the magnitude of its short-time Fourier transform (STFT) and replaced the phase with random numbers before turning it back into au"><meta property="og:type" content="article"><meta property="og:title" content="Text-to-Speech, Part 0: Why Broken Speech Can Get a Good Score"><meta property="og:url" content="https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/"><meta property="og:site_name" content="Mohammadreza Rostam&#039;s Website"><meta property="og:description" content="The two clips below are the same recording. For the second one I kept the magnitude of its short-time Fourier transform (STFT) and replaced the phase with random numbers before turning it back into au"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://mrrostam.github.io/images/profile.png"><meta property="article:published_time" content="2026-01-25T18:00:00.000Z"><meta property="article:modified_time" content="2026-12-29T01:12:39.597Z"><meta property="article:author" content="Reza Rostam"><meta property="article:tag" content="machine-learning"><meta property="article:tag" content="pytorch"><meta property="article:tag" content="evaluation"><meta property="article:tag" content="speech"><meta property="article:tag" content="tts"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrrostam.github.io/images/profile.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/"},"headline":"Text-to-Speech, Part 0: Why Broken Speech Can Get a Good Score","image":["https://mrrostam.github.io/images/tts0/one-to-many.png","https://mrrostam.github.io/images/tts0/metrics.png"],"datePublished":"2026-01-25T18:00:00.000Z","dateModified":"2026-12-29T01:12:39.597Z","author":{"@type":"Person","name":"Reza Rostam"},"publisher":{"@type":"Organization","name":"Mohammadreza Rostam's Website","logo":{"@type":"ImageObject","url":"https://mrrostam.github.io/images/ricon.png"}},"description":"The two clips below are the same recording. For the second one I kept the magnitude of its short-time Fourier transform (STFT) and replaced the phase with random numbers before turning it back into au"}</script><link rel="canonical" href="https://mrrostam.github.io/2026/01/25/tts-0-what-makes-speech-synthesis-hard/"><link rel="alternate" href="/atom.xml" title="Mohammadreza Rostam&#039;s Website" type="application/atom+xml"><link rel="icon" href="/images/favicon.ico"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
     document.documentElement.classList.add('is-animating');
 }</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
       restartOnPushState: false,
@@ -159,99 +159,24 @@ mjx-container[display="true"] {
 mjx-container[display="true"] + br {
   display: none;
 }
-</style></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2026-01-25T18:00:00.000Z" title="2026-01-25 10:00:00">2026-01-25</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-29T01:11:59.118Z" title="2026-12-28 17:11:59">2026-12-28</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">10 minutes read (About 1574 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">Text-to-Speech, Part 0: What Makes Speech Synthesis Hard, and How to Measure It</h1><div class="content"><p>This is the first post in a series on text-to-speech (TTS), from turning a spectrogram back into audio to language-model TTS that gets post-trained with RL. Every model in the series is trained or run on one laptop GPU and scored with the same three numbers. So before building anything, this post does two things:</p>
-<ol>
-<li>explains why TTS is a hard problem even though speech recognition, its mirror image, has a single right answer;</li>
-<li>measures the three metrics on <strong>real recordings</strong>, and on real recordings deliberately damaged, to find out what each metric can and cannot see.</li>
-</ol>
-<p>The main finding: each metric is blind to something important. Scrambling the phase of a recording turns it into a metallic buzz. Whisper still transcribes it perfectly, and a speaker-verification model still says it’s the same person. Only the naturalness predictor notices.</p>
+</style></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main" data-sticky="mobile"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/ricon.png" alt="Mohammadreza Rostam&#039;s Website" height="28"></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">About</a><a class="navbar-item" href="/archives">Blog</a><a class="navbar-item" href="/projects">Projects</a><a class="navbar-item" href="/courses">Courses</a><a class="navbar-item" href="/teaching">Teaching</a><a class="navbar-item" href="/others/Rostam_resume.pdf">Resume</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/mrrostam" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="RSS" href="/atom.xml" aria-label="RSS"><i class="fas fa-rss" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item">Posted&nbsp;<time dateTime="2026-01-25T18:00:00.000Z" title="2026-01-25 10:00:00">2026-01-25</time></span><span class="level-item">Updated&nbsp;<time dateTime="2026-12-29T01:12:39.597Z" title="2026-12-28 17:12:39">2026-12-28</time></span><span class="level-item"><a class="link-muted" href="/categories/Machine-Learning/">Machine Learning</a></span><span class="level-item">10 minutes read (About 1468 words)</span></div></div><h1 class="title is-3 is-size-4-mobile">Text-to-Speech, Part 0: Why Broken Speech Can Get a Good Score</h1><div class="content"><p>The two clips below are the same recording. For the second one I kept the magnitude of its short-time Fourier transform (STFT) and replaced the phase with random numbers before turning it back into audio. Listen to both.</p>
+<table>
+<thead><tr><th>Clip</th><th>Audio</th></tr></thead>
+<tbody>
+<tr><td>Real recording</td><td><audio controls preload="none" src="/audio/tts0/original.mp3"></audio></td></tr>
+<tr><td>Same magnitudes, random phase</td><td><audio controls preload="none" src="/audio/tts0/random-phase.mp3"></audio></td></tr>
+</tbody>
+</table>
+
+<p><small>LJ006-0232 from LJSpeech (public domain, Keith Ito, 2017): <em>“More often they occurred at night, and were continued to the bitter end.”</em></small></p>
+<p>I did the same thing to 100 recordings and scored them. Whisper’s word error rate was 2.0% on the originals and 2.0% on the random-phase versions. A speaker-verification model rated the damaged clips 0.958 similar, on average, to their clean originals. The naturalness predictor, UTMOS, fell from 4.37 to 1.29.</p>
+<p>This series builds text-to-speech (TTS) systems on one laptop GPU, starting with Griffin-Lim and the classic neural pipeline and ending with language-model TTS post-trained with RL. Every model will be judged by those three numbers, so before I trust them I wanted to know what they miss.</p>
 <span id="more"></span>
 
-<h2><span id="the-series">The series</span><a href="#the-series" class="header-anchor"></a></h2><table>
-<thead>
-<tr>
-<th>Part</th>
-<th>Topic</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>0</strong></td>
-<td>What makes synthesis hard, and the metrics (this post)</td>
-</tr>
-<tr>
-<td>1–2</td>
-<td>Spectrogram back to audio (Griffin-Lim); the text front end</td>
-</tr>
-<tr>
-<td>3–8</td>
-<td>The neural era: Tacotron 2, neural vocoders, FastSpeech 2, Glow-TTS, VITS, many voices</td>
-</tr>
-<tr>
-<td>9–12</td>
-<td>Diffusion and flow matching: Grad-TTS, Matcha-TTS, F5-TTS, StyleTTS 2</td>
-</tr>
-<tr>
-<td>13–18</td>
-<td>Language-model TTS: speech tokens, VALL-E, CosyVoice, LLM-backbone TTS, streaming, control</td>
-</tr>
-<tr>
-<td>19–22</td>
-<td>Post-training TTS with DPO and GRPO, benchmarking, detecting synthetic speech</td>
-</tr>
-</tbody></table>
-<h2><span id="the-pipeline">The pipeline</span><a href="#the-pipeline" class="header-anchor"></a></h2><p>Almost every TTS system, old or new, has the same three stages:</p>
-<table>
-<thead>
-<tr>
-<th>Stage</th>
-<th>Input → output</th>
-<th>Why it’s hard</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>Front end</strong></td>
-<td>raw text → normalized text or phonemes</td>
-<td>“Dr.” is “doctor” or “drive”; “1984” is a year or a number; English spelling is a poor guide to pronunciation</td>
-</tr>
-<tr>
-<td><strong>Acoustic model</strong></td>
-<td>phonemes → mel spectrogram</td>
-<td>how long each sound lasts, where the pitch rises and falls, where to pause</td>
-</tr>
-<tr>
-<td><strong>Vocoder</strong></td>
-<td>mel spectrogram → waveform</td>
-<td>the mel spectrogram throws away phase and fine frequency detail, which have to be reinvented</td>
-</tr>
-</tbody></table>
-<p>End-to-end models blur these boundaries, but the three problems remain, and the series takes them in order.</p>
-<h2><span id="why-it-s-one-to-many">Why it’s one-to-many</span><a href="#why-it-s-one-to-many" class="header-anchor"></a></h2><p>Speech recognition maps audio to text. There’s one right transcript, and word error rate measures distance from it. TTS goes the other way, and there is no single right answer.</p>
-<p>LJSpeech, the dataset used for most of this series, makes this concrete. It’s 13,100 clips (23.9 hours) of one woman, Linda Johnson, reading non-fiction books. Several of those books are volumes of the Warren Commission report, and each chapter starts with the same title. So the corpus contains the sentence <em>“Report of the President’s Commission on the Assassination of President Kennedy.”</em> read <strong>8 separate times</strong> by the same speaker, in the same recording setup.</p>
+<h2><span id="one-sentence-eight-different-readings">One sentence, eight different readings</span><a href="#one-sentence-eight-different-readings" class="header-anchor"></a></h2><p>Speech recognition is usually scored against a fixed reference transcript. TTS runs the other way, and there are many acceptable answers for the same input.</p>
+<p>LJSpeech, the dataset I use for most of the series, shows this directly. It’s 23.9 hours of one woman, Linda Johnson, reading non-fiction. Several of the books are volumes of the Warren Commission report, and each chapter opens with the same title, so the corpus contains <em>“Report of the President’s Commission on the Assassination of President Kennedy.”</em> read 8 separate times by the same speaker.</p>
 <p><img src="/images/tts0/one-to-many.png" alt="Pitch contours of the eight readings. The shortest reading (3.69 s, median pitch 186 Hz) and the longest (4.44 s, median 204 Hz) are highlighted; they rise and fall in different places"></p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Shortest reading</th>
-<th>Longest reading</th>
-<th>Range over all 8</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Duration (silence trimmed)</td>
-<td>3.69 s</td>
-<td>4.44 s</td>
-<td>20%</td>
-</tr>
-<tr>
-<td>Median pitch</td>
-<td>186 Hz</td>
-<td>204 Hz</td>
-<td>186–215 Hz</td>
-</tr>
-</tbody></table>
-<p>Same speaker, same text, same microphone. The duration varies by 20%, the median pitch by 29 Hz, and the pitch peaks fall in different places. A longer title sentence that appears 12 times varies from 9.66 to 10.03 seconds, with median pitch from 182 to 218 Hz.</p>
-<p>You can play the two highlighted readings, LJ043-0001 and LJ034-0001. The files keep the silence at the ends, so they run 3.77 s and 4.50 s.</p>
+<p>With silence trimmed, the shortest reading takes 3.69 s and the longest 4.44 s, a 20% spread. Median pitch across the eight ranges from 186 to 215 Hz, and the pitch peaks land in different places.</p>
 <table>
 <thead><tr><th>Reading</th><th>Duration (trimmed)</th><th>Median pitch</th><th>Audio</th></tr></thead>
 <tbody>
@@ -260,10 +185,10 @@ mjx-container[display="true"] + br {
 </tbody>
 </table>
 
-<p>Across the whole corpus the speaking rate varies too:</p>
-<p><img src="/images/tts0/speaking-rate.png" alt="Histogram of speaking rate across LJSpeech: 5th percentile 12.7, median 15.2, 95th percentile 17.8 characters per second"></p>
-<p>All of these readings are correct. A model trained to minimize the squared error against one of them learns to predict their <em>average</em>. For pitch, the average of many contours that peak in different places is a flat line. This is why early neural TTS sounded monotone. Much of the history in this series is about escaping that average: autoregressive sampling, normalizing flows, VAEs, diffusion and flow matching, and finally sampling from a language model are all ways to pick <em>one</em> plausible reading instead of the mean of all of them.</p>
-<h2><span id="how-tts-is-evaluated">How TTS is evaluated</span><a href="#how-tts-is-evaluated" class="header-anchor"></a></h2><p>The gold standard is a listening test: people rate samples from 1 to 5, and the average is the <strong>mean opinion score (MOS)</strong>. It’s slow, expensive and noisy, so research papers increasingly report three automatic proxies, and so will this series:</p>
+<p><small>The files keep the silence at both ends, so they play for 3.77 s and 4.50 s.</small></p>
+<p>All eight readings are correct. A model trained with squared error against readings like these learns something close to their conditional mean. These contours aren’t time-aligned, so the average flattens their peaks and smooths out the variation that makes any single reading sound alive. That over-smoothing is one reason early neural TTS tended toward a flat delivery. Most of the later models in this series are, in different ways, methods for sampling one plausible reading instead of predicting the average.</p>
+<h2><span id="what-a-synthesizer-has-to-get-right">What a synthesizer has to get right</span><a href="#what-a-synthesizer-has-to-get-right" class="header-anchor"></a></h2><p>Most TTS systems split the job into three stages. A <strong>front end</strong> turns raw text into normalized words or phonemes (“Dr.” is “doctor” or “drive”). An <strong>acoustic model</strong> turns those into a mel spectrogram, which decides durations, pitch and pauses. A <strong>vocoder</strong> turns the mel spectrogram into a waveform. A mel spectrogram keeps only coarse frequency magnitudes and throws away phase, so the vocoder has to invent it. The random-phase clip above is what you get when that invention fails completely. Some models learn several stages together, but the three problems remain.</p>
+<p>The gold standard for judging the result is a listening test: people rate clips from 1 to 5 and the average is the mean opinion score (MOS). That’s slow and expensive, so papers increasingly report automatic proxies. So will I:</p>
 <table>
 <thead>
 <tr>
@@ -288,8 +213,9 @@ mjx-container[display="true"] + br {
 <td>a cloned voice that sounds like someone else</td>
 </tr>
 </tbody></table>
-<p>They are all models, so they have blind spots. To find them, I scored 100 held-out LJSpeech recordings: first as they are, then with controlled damage. These 100 sentences are fixed for the whole series, and no model will train on them.</p>
-<h3><span id="the-ceiling-real-recordings">The ceiling: real recordings</span><a href="#the-ceiling-real-recordings" class="header-anchor"></a></h3><table>
+<p>Whisper’s transcripts and the references both go through Whisper’s English text normalizer before WER is computed, so casing and most punctuation don’t count. UTMOS is a predictor of listener ratings. I haven’t run a human listening test for any of this.</p>
+<h2><span id="what-real-speech-scores">What real speech scores</span><a href="#what-real-speech-scores" class="header-anchor"></a></h2><p>I fixed 100 held-out LJSpeech sentences as the evaluation set for the whole series. No model I train will see them. Here are the real recordings:</p>
+<table>
 <thead>
 <tr>
 <th>Measurement</th>
@@ -305,10 +231,6 @@ mjx-container[display="true"] + br {
 <td>4.37 (95% CI 4.35–4.39)</td>
 </tr>
 <tr>
-<td>UTMOS, LibriSpeech test-clean (for comparison)</td>
-<td>4.13</td>
-</tr>
-<tr>
 <td>Speaker similarity, two different clips of Linda Johnson</td>
 <td>0.959</td>
 </tr>
@@ -317,106 +239,34 @@ mjx-container[display="true"] + br {
 <td>0.710</td>
 </tr>
 </tbody></table>
-<p>The 2.0% WER on real speech is the floor no TTS model can beat with this metric, and it’s mostly not mishearing. Looking at the mismatches: Whisper drops a parenthetical (“possibly undue”), spells names its own way (“Gene C. Akin” → “Jean C Aiken”, “Hidell” → “Hedell”), and turns “(three)” into “3.”. A TTS model can only push WER down to about 2% on these sentences.</p>
-<p>The speaker-similarity scale is compressed. Two clips of the same person score 0.96, but a <em>different</em> person still scores 0.71. A cloned voice at 0.85 is therefore closer to “a different person” than the number suggests.</p>
-<h3><span id="breaking-the-audio-on-purpose">Breaking the audio on purpose</span><a href="#breaking-the-audio-on-purpose" class="header-anchor"></a></h3><p>Each condition below is applied to the same 100 recordings:</p>
+<p>The 2.0% WER isn’t the speaker mumbling. Reading the mismatches, Whisper drops a parenthetical (“possibly undue”), spells names its own way (“Gene C. Akin” becomes “Jean C Aiken”, “Hidell” becomes “Hedell”), and writes “(three)” as “3.”. So 2.0% is a reference point for what natural speech gets on these sentences. It isn’t a hard floor: a synthesizer that speaks more clearly than Linda Johnson, or in a way Whisper likes better, could score lower.</p>
+<p>For the same-speaker number, each evaluation clip is paired with a randomly chosen other LJSpeech clip. For the different-speaker number, each is paired with a random LibriSpeech test-clean clip. Note how compressed the scale is: different people, recorded in different conditions, still score 0.71.</p>
+<h2><span id="how-much-damage-can-the-scores-miss">How much damage can the scores miss?</span><a href="#how-much-damage-can-the-scores-miss" class="header-anchor"></a></h2><p>I then damaged the same 100 recordings in three ways:</p>
 <ul>
 <li><strong>white noise</strong> at signal-to-noise ratios from 30 to 0 dB;</li>
-<li><strong>low-pass filtering</strong> at 4 kHz and 2 kHz, which sounds muffled, like a phone line;</li>
-<li><strong>random phase</strong>: keep the magnitude of the short-time Fourier transform (STFT) exactly, and replace its phase with random values before converting back to audio. This is the failure of a vocoder that gets the spectrogram right but the phase wrong. It sounds like a metallic, buzzing version of the same voice.</li>
+<li><strong>low-pass filtering</strong> at 4 kHz and 2 kHz, which removes the upper frequencies;</li>
+<li><strong>random phase</strong>: take the STFT (1024-point window, hop 256), keep its magnitude, draw a uniform random phase for every bin, and invert.</li>
 </ul>
+<p>Each STFT bin is a complex number: magnitude says how much energy there is at that frequency in that frame, and phase says where in its cycle that sinusoid is. Overlapping frames only add up to a clean signal if their phases agree with each other. With random phases they interfere, so the waveform you get back doesn’t even have exactly the magnitudes you started from. What survives is the coarse energy pattern over time and frequency, which is where the words and much of the voice identity live. That’s the exact situation a vocoder is in when it gets the spectrogram right and the phase wrong.</p>
 <p><img src="/images/tts0/metrics.png" alt="Three metrics under each condition. WER barely moves except at 0 dB noise (6.2%). UTMOS falls from 4.37 to 1.43 at 10 dB noise and to 1.29 with random phase. Speaker similarity stays above 0.83 everywhere, and random phase scores 0.958"></p>
-<p><small>*For the real recording, speaker similarity is measured against a different clip of the same speaker. For the damaged versions, it’s measured against the clean original of the same clip.</small></p>
-<table>
-<thead>
-<tr>
-<th>Condition</th>
-<th>WER</th>
-<th>UTMOS</th>
-<th>Similarity to the clean clip</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Real recording</td>
-<td>2.0%</td>
-<td>4.37</td>
-<td>(0.959 to another clip)</td>
-</tr>
-<tr>
-<td>Noise, 30 dB</td>
-<td>2.1%</td>
-<td>4.13</td>
-<td>0.988</td>
-</tr>
-<tr>
-<td>Noise, 20 dB</td>
-<td>2.2%</td>
-<td>3.50</td>
-<td>0.972</td>
-</tr>
-<tr>
-<td>Noise, 10 dB</td>
-<td>2.5%</td>
-<td>1.43</td>
-<td>0.941</td>
-</tr>
-<tr>
-<td>Noise, 5 dB</td>
-<td>3.1%</td>
-<td>1.28</td>
-<td>0.903</td>
-</tr>
-<tr>
-<td>Noise, 0 dB</td>
-<td>6.2%</td>
-<td>1.37</td>
-<td>0.832</td>
-</tr>
-<tr>
-<td>Low-pass, 4 kHz</td>
-<td>2.0%</td>
-<td>4.32</td>
-<td>0.989</td>
-</tr>
-<tr>
-<td>Low-pass, 2 kHz</td>
-<td>2.0%</td>
-<td>3.99</td>
-<td>0.962</td>
-</tr>
-<tr>
-<td><strong>Random phase</strong></td>
-<td><strong>2.0%</strong></td>
-<td><strong>1.29</strong></td>
-<td><strong>0.958</strong></td>
-</tr>
-</tbody></table>
-<p>Here is one of the 100 clips, LJ006-0232 (4.5 s): <em>“More often they occurred at night, and were continued to the bitter end.”</em> The UTMOS numbers are averages over all 100 clips; the players show this one clip. Each file is the exact audio that was scored, resampled to 16 kHz like the rest of the evaluation, with no level normalization, and saved as 64 kbps MP3. LJSpeech is in the public domain (Keith Ito, 2017).</p>
+<p><small>Speaker similarity uses two different references. For the real recording it’s measured against a different clip of the same speaker (0.959). For the damaged versions it’s measured against the clean original of the same clip, which is an easier comparison. Don’t read the two bars as equal.</small></p>
+<p>Here are two more conditions on the same clip. The UTMOS values are averages over all 100 clips. The players are 64 kbps MP3 previews of the scored 16 kHz audio, with no level normalization.</p>
 <table>
 <thead><tr><th>Condition</th><th>UTMOS (100 clips)</th><th>Audio (one clip)</th></tr></thead>
 <tbody>
 <tr><td>Real recording</td><td>4.37</td><td><audio controls preload="none" src="/audio/tts0/original.mp3"></audio></td></tr>
-<tr><td>Noise, 20 dB</td><td>3.50</td><td><audio controls preload="none" src="/audio/tts0/noise-20db.mp3"></audio></td></tr>
 <tr><td>Noise, 10 dB</td><td>1.43</td><td><audio controls preload="none" src="/audio/tts0/noise-10db.mp3"></audio></td></tr>
-<tr><td>Noise, 0 dB</td><td>1.37</td><td><audio controls preload="none" src="/audio/tts0/noise-0db.mp3"></audio></td></tr>
 <tr><td>Low-pass, 2 kHz</td><td>3.99</td><td><audio controls preload="none" src="/audio/tts0/lowpass-2khz.mp3"></audio></td></tr>
 <tr><td>Random phase</td><td>1.29</td><td><audio controls preload="none" src="/audio/tts0/random-phase.mp3"></audio></td></tr>
 </tbody>
 </table>
 
-<p>What each metric sees:</p>
-<ul>
-<li><strong>Whisper WER only measures intelligibility, and Whisper is very robust.</strong> It still gets 94% of the words right when the noise is as loud as the speech. Random phase, which sounds clearly broken, doesn’t change it at all. A low WER means “the words are there”, nothing more.</li>
-<li><strong>UTMOS is the only one that hears artifacts.</strong> It drops to 1.3 for both heavy noise and random phase. But it saturates: below about 10 dB of noise everything scores around 1.3, and 5 dB scores slightly <em>lower</em> than 0 dB. It also barely notices bandwidth: cutting everything above 2 kHz, which sounds like a telephone, still scores 3.99.</li>
-<li><strong>Speaker similarity ignores phase entirely.</strong> The random-phase version scores 0.958 against its clean original, as high as a genuine second recording of the speaker. The speaker model evidently keys on the spectral envelope and ignores phase, so a vocoder can produce a terrible-sounding version of the right voice and score perfectly.</li>
-</ul>
-<p>So the three numbers are complementary, and none of them is enough alone. A model that scores well on all three is probably good. A model that is good on one has passed only that test. When the series reports a result, it reports all three, and for any surprising number I’ll listen to the samples.</p>
-<h2><span id="takeaways">Takeaways</span><a href="#takeaways" class="header-anchor"></a></h2><ul>
-<li>TTS is one-to-many. One speaker reading one sentence eight times varies by 20% in duration and 29 Hz in median pitch. Models that predict the average sound flat, and escaping the average drives the history of the field.</li>
-<li>Real recordings set the ceiling: WER 2.0% (Whisper’s own errors and spelling choices), UTMOS 4.37, speaker similarity 0.96. Speaker similarity between <em>different</em> people is still 0.71.</li>
-<li>Whisper WER only checks that the words are there. Speaker similarity can’t hear phase artifacts. UTMOS hears artifacts but saturates and barely notices bandwidth loss. Report all three.</li>
-</ul>
-<p><strong>Next:</strong> <a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> meets the vocoder problem head on: recovering a waveform from a mel spectrogram with Griffin-Lim, the 1984 algorithm that iteratively guesses the phase. The random-phase result above is its starting point.</p>
+<h2><span id="why-i-still-listen-to-the-samples">Why I still listen to the samples</span><a href="#why-i-still-listen-to-the-samples" class="header-anchor"></a></h2><p>Whisper is very robust. WER stays between 2.0% and 3.1% for everything except noise as loud as the speech, where it reaches 6.2%. Random phase leaves it at 2.0%. A low WER tells me the words are recoverable and very little about how the voice sounds.</p>
+<p>UTMOS is the only metric that reacts to random phase, but it has two weak spots. It saturates: from 10 dB of noise down, every condition lands between 1.28 and 1.43, and 5 dB scores slightly lower than 0 dB. And it barely reacts to bandwidth: cutting everything above 2 kHz still scores 3.99. A predicted MOS is a network’s guess at what listeners would say, trained on the kinds of defects that were in its training data. It can rank a defect it rarely saw far more leniently than a person would.</p>
+<p>Speaker similarity stayed at 0.958 under random phase. I can’t conclude from one experiment that WavLM ignores phase in general, but for this model and this corruption, a badly damaged version of the right voice keeps a near-perfect score.</p>
+<p>So each number checks one thing. In the rest of the series I report all three on the same 100 sentences, and when a number surprises me I listen to the samples before believing it.</p>
+<h2><span id="next-can-we-recover-the-phase">Next: can we recover the phase?</span><a href="#next-can-we-recover-the-phase" class="header-anchor"></a></h2><p>The random-phase clip is a useful starting point for building a synthesizer. We already have the right magnitudes. How much of the voice comes back if we only have to recover the phase?</p>
+<p>In <a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> I implement Griffin-Lim, the 1984 algorithm that guesses the phase iteratively, and run it twice: once on the original magnitudes and once on an 80-bin mel spectrogram. The gap between those two runs is why modern TTS needs a learned vocoder.</p>
 <h2><span id="references">References</span><a href="#references" class="header-anchor"></a></h2><ol>
 <li>Ito, K., and Johnson, L. “The LJ Speech Dataset.” 2017. <a target="_blank" rel="noopener" href="https://keithito.com/LJ-Speech-Dataset/">keithito.com/LJ-Speech-Dataset</a></li>
 <li>Shen, J., et al. “Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions” (Tacotron 2). ICASSP 2018. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1712.05884">arXiv:1712.05884</a></li>
