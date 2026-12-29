@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Reza Rostam</rights>
   <subtitle>Applied Scientist at Amazon working on LLM post-training, alignment, and evaluation. PhD in Control Engineering from UBC.</subtitle>
   <title>Mohammadreza Rostam's Website</title>
-  <updated>2026-12-29T01:16:21.146Z</updated>
+  <updated>2026-12-29T01:16:32.471Z</updated>
   <entry>
     <author>
       <name>Reza Rostam</name>
@@ -31,7 +31,7 @@
 <p>With two of the three standard KL estimators in the loss, the run held together. With the third one, k1, it collapsed just like doing nothing. That’s odd at first, because k1 is an unbiased estimate of exactly the KL I was penalizing. The explanation is short, and it applies to any trainer that puts sampled k1 in its loss.</p>]]>
     </summary>
     <title>The KL Penalty That Does Nothing: k1, k2, k3 and Entropy Bonuses in GRPO</title>
-    <updated>2026-12-29T01:16:21.146Z</updated>
+    <updated>2026-12-29T01:16:32.471Z</updated>
   </entry>
   <entry>
     <author>
@@ -53,7 +53,7 @@
 <p>In the <a href="/2026/09/06/reinforce-rloo-grpo-gsm8k/">last post</a> (C1 below), plain GRPO with seed 0 went from 54.0% at step 150 to 0.0% at step 200. I implemented five published fixes in <code>lab/rl.py</code> and reran that seed with each, plus one extra baseline. Of the six runs, two collapsed again and four reached step 200. The hard part was working out what those survivals show.</p>]]>
     </summary>
     <title>Fixing GRPO: Dr. GRPO, DAPO, GSPO on a Run That Collapsed</title>
-    <updated>2026-12-29T01:16:21.146Z</updated>
+    <updated>2026-12-29T01:16:32.471Z</updated>
   </entry>
   <entry>
     <author>
@@ -75,7 +75,7 @@
 <p>I had set out to answer a simpler question: with a reward as plain as “did it get the number right?”, how much does the choice of baseline matter? I wrote REINFORCE, RLOO and GRPO from scratch in one file and gave each the same budget. My data can’t answer that. The collapse turned out to be the more useful result.</p>]]>
     </summary>
     <title>REINFORCE vs RLOO vs GRPO on GSM8K: How a 54% Run Fell to Zero</title>
-    <updated>2026-12-29T01:16:21.147Z</updated>
+    <updated>2026-12-29T01:16:32.472Z</updated>
   </entry>
   <entry>
     <author>
@@ -97,7 +97,7 @@
 <p>LoRA+ was one of four LoRA variants I switched on with the same settings as my plain-LoRA baseline: rank 64, alpha 64, LR 1e-4, on Qwen2.5-1.5B-Instruct. All four landed in plain LoRA’s SQL range. Three of them lost 7 to 17 points on general benchmarks. I didn’t retune anything, so this post is about how well plain-LoRA settings transfer to each variant, not about which method is better.</p>]]>
     </summary>
     <title>LoRA Variants Without Retuning: DoRA, rsLoRA, PiSSA and LoRA+</title>
-    <updated>2026-12-29T01:16:21.147Z</updated>
+    <updated>2026-12-29T01:16:32.471Z</updated>
   </entry>
   <entry>
     <author>
@@ -119,7 +119,7 @@
 <p>Every LoRA run in this series has used rank 64, alpha 64, all linear layers and learning rate 1e-4. I picked those once and never checked them. This post sweeps rank from 1 to 256 and the learning rate at three ranks, and tries attention-only against MLP-only adapters, on SQL with Qwen2.5-1.5B-Instruct.</p>]]>
     </summary>
     <title>LoRA Rank and Learning Rate: A Sweep from Rank 1 to 256</title>
-    <updated>2026-12-29T01:16:21.147Z</updated>
+    <updated>2026-12-29T01:16:32.471Z</updated>
   </entry>
   <entry>
     <author>
@@ -141,7 +141,7 @@
 <p>Every experiment in this series so far used Qwen2.5-1.5B, because that is what fits comfortably with plain LoRA. This post moves to the 7B with <a href="https://arxiv.org/abs/2305.14314">QLoRA</a>: a frozen base stored in 4-bit NF4, with a LoRA adapter trained on top. It covers where the memory goes, the ladder of configurations I tried on the 7B, the full run, and a check on the 1.5B of what a 4-bit base costs in accuracy.</p>]]>
     </summary>
     <title>QLoRA: Fine-Tuning a 7B Model on a 16 GB Laptop GPU</title>
-    <updated>2026-12-29T01:16:21.147Z</updated>
+    <updated>2026-12-29T01:16:32.472Z</updated>
   </entry>
   <entry>
     <author>
@@ -163,7 +163,7 @@
 <p>This post covers how wide a score on a few hundred questions really is, why paired comparisons are much sharper, and why even a correct paired test can’t tell you whether one training method beats another.</p>]]>
     </summary>
     <title>Error Bars for Small Evals: My Best Evidence for Less Forgetting Was a Bad Baseline</title>
-    <updated>2026-12-29T01:16:21.146Z</updated>
+    <updated>2026-12-29T01:16:32.471Z</updated>
   </entry>
   <entry>
     <author>
@@ -184,7 +184,7 @@
 <p>I had expected the opposite. In the <a href="/2026/03/08/sdft-self-distillation-fine-tuning/">SDFT post</a>, self-distillation looked like it forgot less than SFT, and the usual explanation is that it trains on the model’s own samples. On-policy distillation (OPD) also trains on the student’s own samples. If that were the whole story, OPD should forget less too. This post tests that prediction on SQL and tool calling.</p>]]>
     </summary>
     <title>On-Policy Distillation vs. SDFT vs. SFT: Does Training on Your Own Samples Prevent Forgetting?</title>
-    <updated>2026-12-29T01:16:21.147Z</updated>
+    <updated>2026-12-29T01:16:32.472Z</updated>
   </entry>
   <entry>
     <author>
@@ -213,7 +213,7 @@
 <p>Part 3’s Tacotron scored 1.39 through Griffin-Lim, and I wanted to know how much of that was the vocoder. The answer turned out to be less interesting than the ranking flip.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 4: Neural Vocoders, and Why a Tiny HiFi-GAN Beat BigVGAN on Tacotron's Mels</title>
-    <updated>2026-12-29T01:16:21.148Z</updated>
+    <updated>2026-12-29T01:16:32.473Z</updated>
   </entry>
   <entry>
     <author>
@@ -235,7 +235,7 @@
 <p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> turned mel spectrograms into audio and <a href="/2026/03/01/tts-2-text-front-end/">Part 2</a> prepared the text. This post is the piece in between: I trained Tacotron 2 (Shen et al., 2018) from scratch on LJSpeech, on one laptop GPU, for 60,000 steps, and tracked exactly when it learned to read.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 3: Tacotron 2 and the Attention Alignment Problem</title>
-    <updated>2026-12-29T01:16:21.148Z</updated>
+    <updated>2026-12-29T01:16:32.473Z</updated>
   </entry>
   <entry>
     <author>
@@ -256,7 +256,7 @@
 <p>This post walks through SDFT, the PyTorch loop I wrote for it, how I tracked down the refusals, and what the method bought me on a second task, text-to-SQL, once I checked the numbers across several seeds.</p>]]>
     </summary>
     <title>Self-Distillation Fine-Tuning (SDFT): Why My Model Learned to Refuse Tool Calls</title>
-    <updated>2026-12-29T01:16:21.147Z</updated>
+    <updated>2026-12-29T01:16:32.472Z</updated>
   </entry>
   <entry>
     <author>
@@ -276,7 +276,7 @@
 <p>That is model merging: arithmetic on weight differences, with no data and no gradients. This post builds the main merge rules in a few lines of PyTorch, runs them on two real adapters, and then uses the same idea on a single adapter to buy back general ability after fine-tuning.</p>]]>
     </summary>
     <title>Model Merging After Post-Training: Task Arithmetic, TIES, DARE, and WiSE-FT</title>
-    <updated>2026-12-29T01:16:21.147Z</updated>
+    <updated>2026-12-29T01:16:32.471Z</updated>
   </entry>
   <entry>
     <author>
@@ -296,7 +296,7 @@
 <p><a href="/2026/02/15/tts-1-griffin-lim/">Part 1</a> dealt with the audio end of a TTS system. This post is about the other end, the <strong>text front end</strong>, which has to decide what words a sentence actually says (“£1400” is fourteen hundred pounds or one thousand four hundred pounds) and how each word is pronounced. I built a rule-based normalizer and scored it against LJSpeech’s own transcripts, then trained a small transformer to guess pronunciations for words that aren’t in the dictionary.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 2: The Text Front End, from Numbers to Phonemes</title>
-    <updated>2026-12-29T01:16:21.148Z</updated>
+    <updated>2026-12-29T01:16:32.473Z</updated>
   </entry>
   <entry>
     <author>
@@ -312,15 +312,11 @@
     <link href="https://mrrostam.github.io/2026/02/28/speech-6-rnn-transducer/"/>
     <published>2026-02-28T18:00:00.000Z</published>
     <summary>
-      <![CDATA[<p><a href="/2026/02/01/speech-5-listen-attend-spell/">Part 5</a> replaced CTC with attention. The decoder could finally see what it had already written, but nothing forced its attention to move forward through the audio, and without a CTC loss to help it never did.</p>
-<p>The RNN-Transducer (Graves, 2012) keeps both good parts. Like LAS, it has a decoder that conditions on the characters already written. Like CTC, it sums over monotonic alignments, so it can’t lose its place in the audio. I trained one on the same 100 hours as Parts 3 and 5, with the same encoder and no auxiliary loss:</p>
-<ol>
-<li><strong>Greedy decoding gives 12.68% WER on test-clean and 34.61% on test-other.</strong> That is better than the Part 3 CTC model with greedy decoding (13.77% / 37.59%) and better than LAS + CTC with beam search (16.87% / 40.86%). It trained in 2.19 hours, against 2.9 hours for Part 3.</li>
-<li><strong>My beam search made things much worse: 32.60% on test-clean.</strong> It allows only one character per 40 ms frame, and this model needs more than that on 9% of its frames. That’s a flaw in my decoder, not in RNN-T, and I explain below how the numbers show it.</li>
-</ol>]]>
+      <![CDATA[<p>My RNN-Transducer got 12.68% word error rate on LibriSpeech test-clean with greedy decoding, the best result in this series without an external language model. My beam search scored 32.60%. Greedy decoding with one setting changed scored even worse: 34.99%.</p>
+<p>The setting was how many characters the decoder may write on one audio frame. This post explains why that matters for a transducer, and what the model I trained actually does with its frames.</p>]]>
     </summary>
     <title>Speech Models, Part 6: RNN-Transducer</title>
-    <updated>2026-12-29T01:16:21.148Z</updated>
+    <updated>2026-12-29T01:16:32.473Z</updated>
   </entry>
   <entry>
     <author>
@@ -349,7 +345,7 @@
 <p>This post does it the classical way, with the Griffin-Lim algorithm from 1984, which the first Tacotron (2017) used as its vocoder. I implement it by hand along with its accelerated variant and run it from two starting points: the true spectrogram magnitude, and an 80-bin mel spectrogram like the one a TTS model actually predicts.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 1: From Spectrogram Back to Audio with Griffin-Lim</title>
-    <updated>2026-12-29T01:16:21.148Z</updated>
+    <updated>2026-12-29T01:16:32.473Z</updated>
   </entry>
   <entry>
     <author>
@@ -365,16 +361,13 @@
     <link href="https://mrrostam.github.io/2026/02/01/speech-5-listen-attend-spell/"/>
     <published>2026-02-01T18:00:00.000Z</published>
     <summary>
-      <![CDATA[<p><a href="/2026/01/11/speech-4-beam-search-language-model/">Part 4</a> found that a language model can’t fix a CTC model’s spelling unless a lexicon forces it to. The reason is built into CTC: each 20 ms output frame is predicted independently of the letters already written, so the model has no idea which words it is spelling.</p>
-<p>This post replaces CTC with an attention-based encoder-decoder, Listen, Attend and Spell (LAS; Chan et al., 2016). The decoder writes one character at a time and sees every character it has written so far, so it can learn spelling from the transcripts. I trained it twice on the same 100 hours as Part 3:</p>
-<ol>
-<li><strong>Plain LAS</strong> never learned to line up text with audio. In every utterance I checked, its attention stayed on the first 0.4 seconds, and its decoder wrote the same made-up opening phrase on a loop whatever the input: <strong>180.7% WER</strong> on test-clean.</li>
-<li><strong>LAS with an auxiliary CTC loss</strong> (weight 0.3) trained fine: <strong>19.8% WER</strong> greedy and <strong>16.9%</strong> with beam search on test-clean.</li>
-</ol>
-<p>Neither beats the Part 3 CTC model, which got 13.8% with greedy decoding in about the same training time.</p>]]>
+      <![CDATA[<p>I gave my new speech recognizer a recording of someone saying “hello bertie any good in your mind”. It wrote “and the stranger was a man of the stranger and the stranger was a man…” and kept going until it hit the length limit. Every one of the 100 test recordings I checked got the same opening phrase.</p>
+<p><audio controls="" preload="none" src="/audio/speech5/1089-134686-0003-hello-bertie.mp3"></audio></p>
+<p>Audio: LibriSpeech (CC BY 4.0), utterance 1089-134686-0003.</p>
+<p>During training, this model was getting up to two thirds of its next-character predictions right. This post is about how that’s possible, and what fixed it.</p>]]>
     </summary>
     <title>Speech Models, Part 5: Listen, Attend and Spell</title>
-    <updated>2026-12-29T01:16:21.148Z</updated>
+    <updated>2026-12-29T01:16:32.472Z</updated>
   </entry>
   <entry>
     <author>
@@ -404,7 +397,7 @@
 <p>This series builds text-to-speech (TTS) systems on one laptop GPU, starting with Griffin-Lim and the classic neural pipeline and ending with language-model TTS post-trained with RL. Every model will be judged by those three numbers, so before I trust them I wanted to know what they miss.</p>]]>
     </summary>
     <title>Text-to-Speech, Part 0: Why Broken Speech Can Get a Good Score</title>
-    <updated>2026-12-29T01:16:21.148Z</updated>
+    <updated>2026-12-29T01:16:32.473Z</updated>
   </entry>
   <entry>
     <author>
@@ -439,18 +432,11 @@
     <link href="https://mrrostam.github.io/2026/01/11/speech-4-beam-search-language-model/"/>
     <published>2026-01-11T18:00:00.000Z</published>
     <summary>
-      <![CDATA[<p><a href="/2025/12/28/speech-3-deepspeech2-librispeech/">Part 3</a> trained a 30M-parameter CTC recognizer on 100 hours of LibriSpeech and decoded it greedily: 13.8% WER on test-clean. 83% of its errors were substitutions, and two-thirds of those were within two letters of the right word (“brofels” for “brothels”). Part 3 predicted that a language model would fix these.</p>
-<p>This post keeps the model fixed and changes only the decoder:</p>
-<ol>
-<li>Greedy decoding (Part 3).</li>
-<li>CTC prefix beam search, written by hand, with no language model.</li>
-<li>Beam search with a KenLM n-gram language model, <strong>without</strong> a lexicon: any letter sequence is allowed.</li>
-<li>Beam search with the same language model <strong>and</strong> a lexicon: only dictionary words are allowed.</li>
-</ol>
-<p>The result wasn’t what I expected. The language model alone does nothing. The lexicon does most of the work.</p>]]>
+      <![CDATA[<p>In <a href="/2025/12/28/speech-3-deepspeech2-librispeech/">Part 3</a>, my speech recognizer wrote “brofels” instead of “brothels”. I predicted that a language model trained on 800 million words of book text would sort that out. When I added a word-level n-gram to my own beam search, WER barely moved. When I also restricted the search to dictionary words, test-clean WER dropped from 13.77% to 11.67%.</p>
+<p>I reused the Part 3 checkpoint for every run and changed only the decoder. This post walks through CTC beam search, what happened when I added the language model, and why “brofels” disappeared while “flower” survived.</p>]]>
     </summary>
     <title>Speech Models, Part 4: Beam Search and a Language Model</title>
-    <updated>2026-12-29T01:16:21.148Z</updated>
+    <updated>2026-12-29T01:16:32.472Z</updated>
   </entry>
   <entry>
     <author>
